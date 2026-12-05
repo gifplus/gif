@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GIF 工具箱</title>
+<title>GIF27-6</title>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;}
@@ -58,7 +58,9 @@
   .g-btn:disabled{opacity:.55;}
   .gate-msg{font-size:11.5px;color:var(--bad);text-align:center;margin-top:6px;min-height:14px;}
   .g-tip{font-size:10.5px;color:#98a6bb;margin-top:2px;line-height:1.6;text-align:center;}
-  .g-buy{margin-top:10px;font-size:11.5px;color:var(--brand);background:#eff6ff;border-radius:10px;padding:9px 10px;text-align:center;line-height:1.5;}
+  .g-buy{margin-top:10px;width:100%;border:0;background:#eff6ff;border-radius:12px;padding:11px 10px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:#1d4d8a;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .g-buy b{font-size:14.5px;font-weight:800;color:var(--brand);letter-spacing:.4px;}
+  .g-buy em{font-style:normal;font-size:10.5px;color:#fff;background:var(--brand);border-radius:6px;padding:3px 7px;}
   .g-cancel{margin-top:2px;width:100%;background:none;border:0;color:#9aa8bd;font-size:12.5px;padding:8px;cursor:pointer;}
 
   .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
@@ -113,11 +115,12 @@
 
   /* 复制提示 */
   .toast{
-    position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);
+    position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);white-space:pre-line;
     background:rgba(31,45,61,.94);color:#fff;font-size:13px;padding:11px 18px;border-radius:12px;
     opacity:0;pointer-events:none;transition:all .25s ease;z-index:99;max-width:80vw;text-align:center;
   }
   .toast.show{opacity:1;transform:translate(-50%,0);}
+  body.gate-open .toast{bottom:calc(56% + 14px);}
 
   .card{
     background:var(--card);border:1px solid var(--line);border-radius:24px;
@@ -370,11 +373,11 @@
   <div class="gate-mask hidden" id="gateMask">
     <div class="gate">
       <div class="g-title">请输入激活码</div>
-      <div class="g-desc">全部功能需卡密解锁，日卡 / 周卡 / 月卡 / 年卡，激活后开始计时</div>
-      <input class="g-input" id="codeInput" placeholder="GIFD-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="24">
+      <div class="g-desc">日卡 / 周卡 / 月卡 / 年卡，每张卡有固定到期日，激活后按到期日倒计时</div>
+      <input class="g-input" id="codeInput" placeholder="GIFD-261207-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="24">
       <div class="gate-msg" id="gateMsg"></div>
       <button class="g-btn" id="actBtn">激活并进入</button>
-      <div class="g-buy">获取卡密 添加微信：L88Z88C881</div>
+      <button class="g-buy" id="buyCopy">获取卡密 加微信 <b>L88Z88C881</b> <em>点击复制</em></button>
       <button class="g-cancel" id="gateClose">先看看别的</button>
     </div>
   </div>
@@ -754,9 +757,7 @@ $("backBtn").addEventListener("click", ()=>showView("home"));
 
 /* ============ 激活码系统（本地校验，卡密哈希表） ============ */
 const LIC_KEY="gifplus_lic_v1";
-const USE_KEY="gifplus_used_v1";
 const PLAN_NAMES={d:"日卡",w:"周卡",m:"月卡",y:"年卡"};
-const PLAN_DAYS={d:1,w:7,m:30,y:365};
 let codesCache=null, pendingView=null, timerId=null;
 
 const normCode = v => (v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
@@ -776,7 +777,6 @@ async function loadCodes(){
 }
 function getLic(){ try{ const o=JSON.parse(localStorage.getItem(LIC_KEY)||"null"); return (o&&o.exp)?o:null; }catch(e){ return null; } }
 function setLic(o){ localStorage.setItem(LIC_KEY, JSON.stringify(o)); }
-function getUsed(){ try{ return JSON.parse(localStorage.getItem(USE_KEY)||"{}"); }catch(e){ return {}; } }
 
 function fmtRemain(ms){
   if(ms<0) ms=0;
@@ -791,7 +791,7 @@ function renderTimer(){
   num.textContent=fmtRemain(lic.exp-Date.now()); num.classList.add("on");
   const d=new Date(lic.exp);
   const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-  sub.textContent=`${PLAN_NAMES[lic.p]||"会员"} · 有效期至 ${ds}`;
+  sub.textContent=`${PLAN_NAMES[lic.p]||"会员"} · 到期 ${ds}（到期自动失效）`;
 }
 function startTimer(){ clearInterval(timerId); renderTimer(); timerId=setInterval(renderTimer,1000); }
 function isActive(){ const l=getLic(); return !!l && Date.now()<l.exp; }
@@ -802,39 +802,69 @@ function gotoFeature(v){
   const mask=$("gateMask");
   $("gateMsg").textContent=""; $("codeInput").value="";
   mask.classList.remove("hidden");
+  document.body.classList.add("gate-open");
   setTimeout(()=>$("codeInput").focus(),120);
 }
-function closeGate(){ $("gateMask").classList.add("hidden"); pendingView=null; }
+function closeGate(){ $("gateMask").classList.add("hidden"); document.body.classList.remove("gate-open"); pendingView=null; }
+
+const PREFIX_PLAN={GIFD:"d",GIFW:"w",GIFM:"m",GIFY:"y"};
+
+function parseExp(stamp){
+  const yy=+stamp.slice(0,2), mm=+stamp.slice(2,4), dd=+stamp.slice(4,6);
+  const y=2000+yy;
+  const d=new Date(y, mm-1, dd, 23, 59, 59, 999);
+  if(d.getFullYear()!==y || d.getMonth()!==mm-1 || d.getDate()!==dd) return 0;
+  return d.getTime();
+}
 
 async function doActivate(){
   const msg=$("gateMsg"), btn=$("actBtn");
-  const code=normCode($("codeInput").value);
-  if(code.length<10){ msg.textContent="卡密格式不对，请完整输入"; return; }
+  const raw=($("codeInput").value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(raw.length!==18){ msg.textContent="卡密共 18 位，请完整输入（中间 6 位为到期日期）"; return; }
+  const pref=raw.slice(0,4), stamp=raw.slice(4,10), body=raw.slice(10);
+  const code=`${pref}-${stamp}-${body.slice(0,4)}-${body.slice(4)}`;
+  const plan=PREFIX_PLAN[pref];
+  if(!plan){ msg.textContent="卡密前缀不正确，请核对后再试"; return; }
+  const exp=parseExp(stamp);
+  if(!exp){ msg.textContent="卡密中的日期段不正确，请核对后再试"; return; }
+  if(Date.now()>=exp){ msg.textContent="这张卡密已过期，请使用新的卡密"; return; }
   btn.disabled=true; btn.textContent="校验中…"; msg.textContent="";
   try{
     const data=await loadCodes();
     const hash=await hashCode(code);
-    let plan=null;
-    for(const k of ["d","w","m","y"]){ if(data[k] && data[k].indexOf(hash)>=0){ plan=k; break; } }
-    if(!plan){ msg.textContent="卡密无效或已失效，请核对后重试"; btn.disabled=false; btn.textContent="激活并进入"; return; }
-    const used=getUsed();
-    if(used[hash]){ msg.textContent="这张卡密已在当前浏览器使用过，如需续期请联系微信"; btn.disabled=false; btn.textContent="激活并进入"; return; }
-    const now=Date.now(), exp=now+PLAN_DAYS[plan]*86400000;
-    setLic({c:code,p:plan,exp:exp,at:now});
-    used[hash]={p:plan,at:now,exp:exp};
-    localStorage.setItem(USE_KEY, JSON.stringify(used));
+    if(!data[plan] || data[plan].indexOf(hash)<0){
+      msg.textContent="卡密无效，请核对数字与字母"; btn.disabled=false; btn.textContent="激活并进入"; return;
+    }
+    const cur=getLic();
+    if(cur && cur.exp>=exp){
+      btn.disabled=false; btn.textContent="激活并进入";
+      $("gateMask").classList.add("hidden"); document.body.classList.remove("gate-open");
+      showToast("当前授权有效期更长，无需重复激活");
+      const pv0=pendingView; pendingView=null; if(pv0) setTimeout(()=>showView(pv0),260);
+      return;
+    }
+    setLic({c:code,p:plan,exp:exp,at:Date.now()});
     btn.disabled=false; btn.textContent="激活并进入";
-    $("gateMask").classList.add("hidden");
+    $("gateMask").classList.add("hidden"); document.body.classList.remove("gate-open");
     startTimer();
-    showToast(PLAN_NAMES[plan]+"激活成功，开始计时");
+    const d=new Date(exp);
+    showToast(PLAN_NAMES[plan]+"激活成功，到期日 "+`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`);
     const pv=pendingView; pendingView=null;
     if(pv) setTimeout(()=>showView(pv),260);
   }catch(e){
     msg.textContent="校验失败，请检查网络后重试"; btn.disabled=false; btn.textContent="激活并进入";
   }
 }
+
 $("actBtn").addEventListener("click", doActivate);
 $("gateClose").addEventListener("click", closeGate);
+$("buyCopy").addEventListener("click", ()=>{
+  const txt="L88Z88C881";
+  const done=()=>showToast("微信号已复制：L88Z88C881");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>{legacyCopy(txt);done();});
+  }else{ legacyCopy(txt); done(); }
+});
 $("codeInput").addEventListener("keydown", e=>{ if(e.key==="Enter") doActivate(); });
 $("gateMask").addEventListener("click", e=>{ if(e.target===$("gateMask")) closeGate(); });
 startTimer();
