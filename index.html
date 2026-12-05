@@ -40,6 +40,26 @@
   }
   .hero h1{font-size:24px;font-weight:900;letter-spacing:1px;}
   .hero p{color:var(--soft);font-size:12.5px;margin-top:4px;}
+  .timer-box{margin:1px 0 0;}
+  .timer-num{font-size:23px;font-weight:900;letter-spacing:.3px;color:#16375f;font-variant-numeric:tabular-nums;}
+  .timer-num.on{color:var(--brand);}
+  .timer-sub{font-size:11.5px;color:var(--soft);margin-top:4px;}
+
+  /* 激活弹层 */
+  .gate-mask{position:fixed;inset:0;background:rgba(18,32,52,.46);display:flex;align-items:flex-end;justify-content:center;z-index:95;}
+  .gate-mask.hidden{display:none;}
+  .gate{width:100%;max-width:430px;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 16px;animation:gateUp .22s ease;}
+  @keyframes gateUp{from{transform:translateY(18px);opacity:.6;}to{transform:none;opacity:1;}}
+  .g-title{font-size:17px;font-weight:800;color:#16375f;}
+  .g-desc{font-size:12px;color:var(--soft);margin-top:5px;line-height:1.55;}
+  .g-input{width:100%;margin-top:12px;border:1px solid var(--line);background:#f7fafd;border-radius:12px;padding:12px;font-size:15px;letter-spacing:1px;text-align:center;font-weight:700;color:#16375f;outline:none;text-transform:uppercase;}
+  .g-input:focus{border-color:var(--brand);background:#fff;}
+  .g-btn{width:100%;margin-top:10px;border:0;border-radius:12px;background:var(--grad);color:#fff;font-size:15px;font-weight:700;padding:13px;cursor:pointer;}
+  .g-btn:disabled{opacity:.55;}
+  .gate-msg{font-size:11.5px;color:var(--bad);text-align:center;margin-top:6px;min-height:14px;}
+  .g-tip{font-size:10.5px;color:#98a6bb;margin-top:2px;line-height:1.6;text-align:center;}
+  .g-buy{margin-top:8px;font-size:11.5px;color:var(--brand);background:#eff6ff;border-radius:10px;padding:9px 10px;text-align:center;line-height:1.5;}
+  .g-cancel{margin-top:2px;width:100%;background:none;border:0;color:#9aa8bd;font-size:12.5px;padding:8px;cursor:pointer;}
 
   .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
   .entry{
@@ -280,47 +300,50 @@
   <!-- ===== 首页：功能入口 ===== -->
   <section class="view" id="view-home">
     <div class="hero">
-      <div class="badge">● 本地处理 · 不上传</div>
-      <h1>GIF 工具箱</h1>
+      <div class="badge">● 本地处理 · 不上传 · 隐私保护</div>
+      <div class="timer-box">
+        <div class="timer-num" id="tNum">未激活</div>
+        <div class="timer-sub" id="tSub">点击下方任意功能，输入卡密开始使用</div>
+      </div>
       <p>选择需要使用的功能</p>
     </div>
     <div class="home-grid">
-      <button class="entry" onclick="showView('v2g')">
+      <button class="entry" onclick="gotoFeature('v2g')">
         <div class="e-icon">🎬</div>
         <div class="e-text">
           <h3>视频转 GIF</h3>
           <p>上传视频，抽帧合成动图，可设分辨率、帧率与循环</p>
         </div>
       </button>
-      <button class="entry" onclick="showView('img')">
+      <button class="entry" onclick="gotoFeature('img')">
         <div class="e-icon">🖼️</div>
         <div class="e-text">
           <h3>图片转 GIF</h3>
           <p>多张照片按顺序合成动图，支持透明与背景色</p>
         </div>
       </button>
-      <button class="entry" onclick="showView('bg')">
+      <button class="entry" onclick="gotoFeature('bg')">
         <div class="e-icon">🪄</div>
         <div class="e-text">
           <h3>GIF 背景去除</h3>
           <p>逐帧抠出主体，可换纯色或图片背景</p>
         </div>
       </button>
-      <button class="entry" onclick="showView('crop')">
+      <button class="entry" onclick="gotoFeature('crop')">
         <div class="e-icon">✂️</div>
         <div class="e-text">
           <h3>GIF 裁剪</h3>
           <p>拖动裁剪框选取画面，导出透明动图</p>
         </div>
       </button>
-      <button class="entry" onclick="showView('resize')">
+      <button class="entry" onclick="gotoFeature('resize')">
         <div class="e-icon">🔍</div>
         <div class="e-text">
           <h3>GIF 放大缩小</h3>
           <p>自由缩放动图尺寸，透明背景保留</p>
         </div>
       </button>
-      <button class="entry" onclick="showView('speed')">
+      <button class="entry" onclick="gotoFeature('speed')">
         <div class="e-icon">⚡</div>
         <div class="e-text">
           <h3>GIF 变速</h3>
@@ -333,7 +356,7 @@
       <img class="dev-avatar" src="dev-avatar.png" alt="向前">
       <div class="dev-info">
         <div class="dev-kicker">向前 <span class="dev-tag">开发者</span></div>
-        <div class="dev-desc">工具全部免费使用<br>如需定制 / 处理 GIF 可联系我</div>
+        <div class="dev-desc">遇问题请联系微信<br>定制 GIF 各种场景</div>
         <div class="dev-wechat">
           <span>微信号</span><b>L88Z88C881</b><span class="copy-ico">点击复制</span>
         </div>
@@ -341,6 +364,21 @@
     </div>
     <p class="dev-hint">GIF 工具箱 · 全部处理都在本机完成</p>
   </section>
+
+
+  <!-- ===== 激活弹层 ===== -->
+  <div class="gate-mask hidden" id="gateMask">
+    <div class="gate">
+      <div class="g-title">请输入激活码</div>
+      <div class="g-desc">全部功能需卡密解锁，日卡 / 周卡 / 月卡 / 年卡，激活后开始计时</div>
+      <input class="g-input" id="codeInput" placeholder="GIFD-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="24">
+      <div class="gate-msg" id="gateMsg"></div>
+      <button class="g-btn" id="actBtn">激活并进入</button>
+      <div class="g-tip">卡密仅在本浏览器生效，换浏览器需重新输入</div>
+      <div class="g-buy">还没有卡密？加微信 L88Z88C881 咨询获取</div>
+      <button class="g-cancel" id="gateClose">先看看别的</button>
+    </div>
+  </div>
 
   <!-- ===== 功能一：GIF 放大缩小 ===== -->
   <section class="view hidden" id="view-resize">
@@ -714,6 +752,94 @@ function showView(name){
   window.scrollTo(0,0);
 }
 $("backBtn").addEventListener("click", ()=>showView("home"));
+
+/* ============ 激活码系统（本地校验，卡密哈希表） ============ */
+const LIC_KEY="gifplus_lic_v1";
+const USE_KEY="gifplus_used_v1";
+const PLAN_NAMES={d:"日卡",w:"周卡",m:"月卡",y:"年卡"};
+const PLAN_DAYS={d:1,w:7,m:30,y:365};
+let codesCache=null, pendingView=null, timerId=null;
+
+const normCode = v => (v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+
+async function hashCode(v){
+  const buf=new TextEncoder().encode(normCode(v)+"|gifplus");
+  const dig=await crypto.subtle.digest("SHA-256",buf);
+  const b=new Uint8Array(dig).slice(0,8);
+  let str=""; for(const x of b) str+=String.fromCharCode(x);
+  return btoa(str).replace(/=+$/,"");
+}
+async function loadCodes(){
+  if(codesCache) return codesCache;
+  const r=await fetch("codes.json",{cache:"no-store"});
+  codesCache=await r.json();
+  return codesCache;
+}
+function getLic(){ try{ const o=JSON.parse(localStorage.getItem(LIC_KEY)||"null"); return (o&&o.exp)?o:null; }catch(e){ return null; } }
+function setLic(o){ localStorage.setItem(LIC_KEY, JSON.stringify(o)); }
+function getUsed(){ try{ return JSON.parse(localStorage.getItem(USE_KEY)||"{}"); }catch(e){ return {}; } }
+
+function fmtRemain(ms){
+  if(ms<0) ms=0;
+  const t=Math.floor(ms/1000), d=Math.floor(t/86400), h=Math.floor(t%86400/3600),
+        m=Math.floor(t%3600/60), sec=t%60;
+  return `剩余 ${d} 天 ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+}
+function renderTimer(){
+  const lic=getLic(), num=$("tNum"), sub=$("tSub");
+  if(!lic){ num.textContent="未激活"; num.classList.remove("on"); sub.textContent="点击下方任意功能，输入卡密开始使用"; return; }
+  if(Date.now()>=lic.exp){ localStorage.removeItem(LIC_KEY); num.textContent="已过期"; num.classList.remove("on"); sub.textContent="输入新的卡密继续使用"; return; }
+  num.textContent=fmtRemain(lic.exp-Date.now()); num.classList.add("on");
+  const d=new Date(lic.exp);
+  const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  sub.textContent=`${PLAN_NAMES[lic.p]||"会员"} · 有效期至 ${ds}`;
+}
+function startTimer(){ clearInterval(timerId); renderTimer(); timerId=setInterval(renderTimer,1000); }
+function isActive(){ const l=getLic(); return !!l && Date.now()<l.exp; }
+
+function gotoFeature(v){
+  if(isActive()){ showView(v); return; }
+  pendingView=v;
+  const mask=$("gateMask");
+  $("gateMsg").textContent=""; $("codeInput").value="";
+  mask.classList.remove("hidden");
+  setTimeout(()=>$("codeInput").focus(),120);
+}
+function closeGate(){ $("gateMask").classList.add("hidden"); pendingView=null; }
+
+async function doActivate(){
+  const msg=$("gateMsg"), btn=$("actBtn");
+  const code=normCode($("codeInput").value);
+  if(code.length<10){ msg.textContent="卡密格式不对，请完整输入"; return; }
+  btn.disabled=true; btn.textContent="校验中…"; msg.textContent="";
+  try{
+    const data=await loadCodes();
+    const hash=await hashCode(code);
+    let plan=null;
+    for(const k of ["d","w","m","y"]){ if(data[k] && data[k].indexOf(hash)>=0){ plan=k; break; } }
+    if(!plan){ msg.textContent="卡密无效或已失效，请核对后重试"; btn.disabled=false; btn.textContent="激活并进入"; return; }
+    const used=getUsed();
+    if(used[hash]){ msg.textContent="这张卡密已在当前浏览器使用过，如需续期请联系微信"; btn.disabled=false; btn.textContent="激活并进入"; return; }
+    const now=Date.now(), exp=now+PLAN_DAYS[plan]*86400000;
+    setLic({c:code,p:plan,exp:exp,at:now});
+    used[hash]={p:plan,at:now,exp:exp};
+    localStorage.setItem(USE_KEY, JSON.stringify(used));
+    btn.disabled=false; btn.textContent="激活并进入";
+    $("gateMask").classList.add("hidden");
+    startTimer();
+    showToast(PLAN_NAMES[plan]+"激活成功，开始计时");
+    const pv=pendingView; pendingView=null;
+    if(pv) setTimeout(()=>showView(pv),260);
+  }catch(e){
+    msg.textContent="校验失败，请检查网络后重试"; btn.disabled=false; btn.textContent="激活并进入";
+  }
+}
+$("actBtn").addEventListener("click", doActivate);
+$("gateClose").addEventListener("click", closeGate);
+$("codeInput").addEventListener("keydown", e=>{ if(e.key==="Enter") doActivate(); });
+$("gateMask").addEventListener("click", e=>{ if(e.target===$("gateMask")) closeGate(); });
+startTimer();
+
 
 /* ============ 开发者信息：点击复制微信号 ============ */
 const DEV_WECHAT = "L88Z88C881";
