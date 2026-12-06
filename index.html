@@ -1300,12 +1300,42 @@ function startResizePreview(){
 }
 
 const TRANS = {r:255,g:0,b:255};
-function mapTransparency(canvas){
+function hasAlphaPixels(canvas){
+  try{
+    const d=canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
+    for(let i=3;i<d.length;i+=4*4){ if(d[i]<120) return true; }
+    return false;
+  }catch(e){ return false; }
+}
+// 从画面里挑一个"不存在"的颜色做透明键控色，避免把画面中相近的颜色也抠成透明（黑点）
+function pickTransColor(canvases){
+  const cands=[{r:255,g:0,b:255},{r:0,g:255,b:0},{r:0,g:0,b:255},{r:255,g:255,b:0},{r:0,g:255,b:255},{r:255,g:0,b:0}];
+  const set=new Set();
+  canvases.forEach(c=>{
+    try{
+      const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;
+      for(let i=0;i<d.length;i+=4*9){ set.add(((d[i]>>4)<<8)|((d[i+1]>>4)<<4)|(d[i+2]>>4)); }
+    }catch(e){}
+  });
+  let best=cands[0], bestScore=1e9;
+  cands.forEach(k=>{
+    const kr=k.r>>4, kg=k.g>>4, kb=k.b>>4; let score=0;
+    for(const key of set){
+      const r=(key>>8)&15, g=(key>>4)&15, b=key&15;
+      const dr=Math.abs(r-kr), dg=Math.abs(g-kg), db=Math.abs(b-kb);
+      if(dr<=2 && dg<=2 && db<=2) score++;
+    }
+    if(score<bestScore){ bestScore=score; best=k; }
+  });
+  return best;
+}
+function mapTransparency(canvas, col){
+  const t = col || TRANS;
   const ctx = canvas.getContext("2d");
   const d = ctx.getImageData(0,0,canvas.width,canvas.height);
   const p = d.data;
   for(let i=0;i<p.length;i+=4){
-    if(p[i+3] < 128){ p[i]=TRANS.r; p[i+1]=TRANS.g; p[i+2]=TRANS.b; p[i+3]=255; }
+    if(p[i+3] < 128){ p[i]=t.r; p[i+1]=t.g; p[i+2]=t.b; p[i+3]=255; }
   }
   ctx.putImageData(d,0,0);
 }
@@ -1317,16 +1347,21 @@ $("downloadBtn").addEventListener("click", async ()=>{
   try{
     const wUrl = await ensureWorker();
     const nw = scaled[0].canvas.width, nh = scaled[0].canvas.height;
-    const gif = new GIF({
-      workers:2, quality:2, dither:false, width:nw, height:nh, workerScript:wUrl,
-      transparent:(TRANS.r<<16)|(TRANS.g<<8)|TRANS.b
-    });
-    scaled.forEach(f=>{
+    const rCs = scaled.map(f=>{
       const cc = document.createElement("canvas");
       cc.width=f.canvas.width; cc.height=f.canvas.height;
       cc.getContext("2d").drawImage(f.canvas,0,0);
-      mapTransparency(cc);
-      gif.addFrame(cc,{delay:f.delay,copy:true});
+      return cc;
+    });
+    const rTrans = rCs.some(hasAlphaPixels);
+    const rCol = rTrans ? pickTransColor(rCs) : null;
+    const gif = new GIF({
+      workers:2, quality:2, dither:false, width:nw, height:nh, workerScript:wUrl,
+      ...(rTrans?{transparent:(rCol.r<<16)|(rCol.g<<8)|rCol.b}:{})
+    });
+    rCs.forEach((cc,i)=>{
+      if(rTrans) mapTransparency(cc,rCol);
+      gif.addFrame(cc,{delay:scaled[i].delay,copy:true});
     });
     gif.on("progress", p=>{ progBar.style.width=Math.round(p*100)+"%"; status.textContent="正在编码 GIF… "+Math.round(p*100)+"%"; });
     gif.on("finished", blob=>{
@@ -1625,19 +1660,23 @@ $("cSave").addEventListener("click", async ()=>{
     const sx=cCrop.x*cW, sy=cCrop.y*cH, sw=cCrop.w*cW, sh=cCrop.h*cH;
     const outW=Math.max(1,Math.round(sw)), outH=Math.max(1,Math.round(sh));
     const wUrl=await ensureWorker();
-    const gif=new GIF({
-      workers:2, quality:2, dither:false, width:outW, height:outH, workerScript:wUrl,
-      transparent:(TRANS.r<<16)|(TRANS.g<<8)|TRANS.b
-    });
-    cFrames.forEach((fd,i)=>{
+    const cDst=cFrames.map(fd=>{
       const src=document.createElement("canvas");
       src.width=cW; src.height=cH;
       src.getContext("2d").putImageData(fd,0,0);
       const dst=document.createElement("canvas");
       dst.width=outW; dst.height=outH;
-      const dctx=dst.getContext("2d");
-      dctx.drawImage(src,sx,sy,sw,sh,0,0,outW,outH);
-      mapTransparency(dst);
+      dst.getContext("2d").drawImage(src,sx,sy,sw,sh,0,0,outW,outH);
+      return dst;
+    });
+    const cTrans = cDst.some(hasAlphaPixels);
+    const cCol = cTrans ? pickTransColor(cDst) : null;
+    const gif=new GIF({
+      workers:2, quality:2, dither:false, width:outW, height:outH, workerScript:wUrl,
+      ...(cTrans?{transparent:(cCol.r<<16)|(cCol.g<<8)|cCol.b}:{})
+    });
+    cDst.forEach((dst,i)=>{
+      if(cTrans) mapTransparency(dst,cCol);
       gif.addFrame(dst,{delay:cDelays[i],copy:true});
     });
     gif.on("progress", p=>{ progBar.style.width=Math.round(p*100)+"%"; status.textContent="正在编码 GIF… "+Math.round(p*100)+"%"; });
@@ -1804,23 +1843,31 @@ $("iConvertBtn").addEventListener("click", async ()=>{
   progWrap.classList.remove("hidden"); progBar.style.width="0%";
   try{
     const {w,h}=imgSize();
-    const transparent=$("iTransparent").checked;
+    const transparentWant=$("iTransparent").checked;
     const bg=$("iColor").value;
     const delay=Number($("iSpeed").value)*100;
     const loop=$("iLoop").checked;
     const wUrl=await ensureWorker();
-    const gif=new GIF({
-      workers:2, quality:2, dither: transparent?false:"FloydSteinberg", width:w, height:h, workerScript:wUrl,
-      repeat: loop?0:-1,
-      ...(transparent?{transparent:(TRANS.r<<16)|(TRANS.g<<8)|TRANS.b}:{})
-    });
-    iImages.forEach(it=>{
+    // 先按同一规则把每帧画出来
+    const frameCs=iImages.map(it=>{
       const c=document.createElement("canvas");
       c.width=w; c.height=h;
       const ctx=c.getContext("2d");
-      if(!transparent){ ctx.fillStyle=bg; ctx.fillRect(0,0,w,h); }
+      if(!transparentWant){ ctx.fillStyle=bg; ctx.fillRect(0,0,w,h); }
       drawImgFrame(ctx,it.img,w,h,iMode);
-      if(transparent) mapTransparency(c);
+      return c;
+    });
+    // 只有画面里真的存在透明区域时才启用透明索引（否则会把画面里相近的颜色抠成黑洞）
+    let transparent=false, transCol=null;
+    if(transparentWant && frameCs.some(hasAlphaPixels)){ transparent=true; transCol=pickTransColor(frameCs); }
+    const gif=new GIF({
+      workers:2, quality:2, dither: transparent?false:"FloydSteinberg", width:w, height:h, workerScript:wUrl,
+      repeat: loop?0:-1,
+      ...(transparent?{transparent:(transCol.r<<16)|(transCol.g<<8)|transCol.b}:{})
+    });
+    frameCs.forEach(c=>{
+      if(!transparentWant){ /* 已填底 */ }
+      if(transparent){ mapTransparency(c,transCol); }
       gif.addFrame(c,{delay,copy:true});
     });
     gif.on("progress", p=>{ progBar.style.width=Math.round(p*100)+"%"; status.textContent="正在编码 GIF… "+Math.round(p*100)+"%"; });
@@ -2351,10 +2398,23 @@ $("bExportBtn").addEventListener("click", async ()=>{
 
   try{
     const wUrl = await ensureWorker();
+    let bCol=null;
+    if(transparent){
+      const probe=document.createElement("canvas"); probe.width=bW; probe.height=bH;
+      probe.getContext("2d").putImageData(new ImageData(bProc[0], bW, bH),0,0);
+      if(hasAlphaPixels(probe)){
+        const list=bProc.slice(0,3).map(buf=>{
+          const c2=document.createElement("canvas"); c2.width=bW; c2.height=bH;
+          c2.getContext("2d").putImageData(new ImageData(buf,bW,bH),0,0); return c2;
+        });
+        bCol=pickTransColor(list);
+      }
+    }
+    const bUseTrans = !!bCol;
     const gif = new GIF({
-      workers:2, quality:2, dither: transparent?false:"FloydSteinberg", width:bW, height:bH, workerScript:wUrl,
+      workers:2, quality:2, dither: bUseTrans?false:"FloydSteinberg", width:bW, height:bH, workerScript:wUrl,
       repeat,
-      ...(transparent ? {transparent:(TRANS.r<<16)|(TRANS.g<<8)|TRANS.b} : {})
+      ...(bUseTrans ? {transparent:(bCol.r<<16)|(bCol.g<<8)|bCol.b} : {})
     });
     const srcCv = document.createElement("canvas");
     srcCv.width=bW; srcCv.height=bH;
@@ -2367,7 +2427,7 @@ $("bExportBtn").addEventListener("click", async ()=>{
       if(mode==="solid"){ cx.fillStyle=bgColor; cx.fillRect(0,0,bW,bH); }
       else if(mode==="image" && bBgImg){ bgCover(cx, bBgImg); }
       cx.drawImage(srcCv, 0, 0);
-      if(transparent) mapTransparency(c);
+      if(bUseTrans) mapTransparency(c,bCol);
       gif.addFrame(c, {delay:delayUnit[i], copy:true});
     }
     gif.on("progress", p=>{ bar.style.width=Math.round(p*100)+"%"; status.textContent="正在编码 GIF… "+Math.round(p*100)+"%"; });
@@ -2521,15 +2581,20 @@ $("sExportBtn").addEventListener("click", async ()=>{
   wrap.classList.remove("hidden"); bar.style.width="0%";
   try{
     const wUrl = await ensureWorker();
-    const gif = new GIF({
-      workers:2, quality:2, dither:false, width:sW, height:sH, workerScript:wUrl,
-      repeat, transparent:(TRANS.r<<16)|(TRANS.g<<8)|TRANS.b
-    });
-    sCanvases.forEach(c=>{
+    const sCs = sCanvases.map(c=>{
       const cc = document.createElement("canvas");
       cc.width = sW; cc.height = sH;
       cc.getContext("2d").drawImage(c,0,0);
-      mapTransparency(cc);
+      return cc;
+    });
+    const sTrans = sCs.some(hasAlphaPixels);
+    const sCol = sTrans ? pickTransColor(sCs) : null;
+    const gif = new GIF({
+      workers:2, quality:2, dither:false, width:sW, height:sH, workerScript:wUrl,
+      repeat, ...(sTrans?{transparent:(sCol.r<<16)|(sCol.g<<8)|sCol.b}:{})
+    });
+    sCs.forEach((cc,i)=>{
+      if(sTrans) mapTransparency(cc,sCol);
       gif.addFrame(cc, {delay:perFrame, copy:true});
     });
     gif.on("progress", p=>{ bar.style.width=Math.round(p*100)+"%"; status.textContent="正在编码 GIF… "+Math.round(p*100)+"%"; });
