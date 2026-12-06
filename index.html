@@ -392,7 +392,7 @@
           <div class="timer-sub" id="tSub">点击下方任意功能，输入卡密开始使用</div>
         </div>
         <div class="ticker" id="ticker">
-          <div class="tk-head"><i></i>实时开通</div>
+          <div class="tk-head"><i></i>最近开通</div>
           <div class="tk-list"><div class="tk-track" id="tkTrack"></div></div>
         </div>
       </div>
@@ -2785,33 +2785,64 @@ $("sExportBtn").addEventListener("click", async ()=>{
   }
 });
 
-/* ============ 右侧「实时开通」播报（滚动向上，类似直播弹幕） ============ */
+/* ============ 右侧「最近开通」播报（一个月真实量级的数据池，随机起点滚动） ============ */
 (function(){
   const track=$("tkTrack"); if(!track) return;
-  const NAMES=["小鹿**","阿**鱼","张**生","L**n","米**粒","王**姐","陈**生","M**o","橙**子","周**雨","七**七","K**k"];
-  const PLANS=[{n:"日卡",c:"#4a91e2",w:6},{n:"周卡",c:"#7fb1f0",w:3},{n:"月卡",c:"#22c07a",w:2},{n:"年卡",c:"#e0a92c",w:1}];
-  const TIMES=["刚刚","1分钟前","3分钟前","8分钟前","半小时前","1小时前","2小时前","今天上午"];
-  const ITEM_H=32;
-  function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
-  function pickPlan(){
-    let total=PLANS.reduce((s,p)=>s+p.w,0), r=Math.random()*total;
-    for(const p of PLANS){ if((r-=p.w)<0) return p; }
-    return PLANS[0];
+  const NAMES=["小鹿**","阿**鱼","张**生","L**n","米**粒","王**姐","陈**生","M**o","橙**子","周**雨",
+               "七**七","K**k","大**叔","许**言","阿**May","小**北","林**凡","R**y","果**冻","木**易",
+               "赵**生","猫**宁","糖**糖","Y**o","风**晚","小**满","N**a","安**然","薯**条","阿**杰"];
+  const PLANS=[{n:"日卡",c:"#4a91e2",w:45},{n:"月卡",c:"#22c07a",w:30},
+               {n:"周卡",c:"#7fb1f0",w:18},{n:"年卡",c:"#e0a92c",w:7}];
+  /* 时间：多数是"几分钟/几小时前"，少量"昨天"，与一天十几单的密度吻合 */
+  const TIMES=["刚刚","1分钟前","2分钟前","3分钟前","5分钟前","8分钟前","10分钟前","15分钟前",
+               "半小时前","45分钟前","1小时前","2小时前","3小时前","5小时前","昨天 21:30","前天 19:10"];
+  const ITEM_H=32, DAY=86400000;
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  function pickPlan(){ let t=PLANS.reduce((s,p)=>s+p.w,0), r=Math.random()*t;
+    for(const p of PLANS){ if((r-=p.w)<0) return p; } return PLANS[0]; }
+
+  /* 造一个"过去 30 天"的数据池：每天 10~16 单，日卡最多、年卡最少 */
+  const POOL=[];
+  const now=Date.now();
+  for(let d=29;d>=0;d--){
+    const perDay=10+Math.floor(Math.random()*7);
+    for(let i=0;i<perDay;i++){
+      const ts=now-d*DAY-Math.floor(Math.random()*DAY);
+      POOL.push({name:pick(NAMES), plan:pickPlan(), ts});
+    }
   }
-  function makeItem(){
-    const plan=pickPlan(), name=pick(NAMES), t=pick(TIMES);
+  POOL.sort((a,b)=>a.ts-b.ts);
+
+  function makeItem(rec, label){
     const el=document.createElement("div"); el.className="tk-item";
-    el.innerHTML='<span class="tk-av" style="background:'+plan.c+'">'+name.slice(0,1)+'</span>'+
-      '<div class="tk-txt"><span class="l1"><b>'+name+'</b> · '+t+'</span>'+
-      '<span class="l2">开通 <em>'+plan.n+'</em>会员</span></div>';
+    el.innerHTML='<span class="tk-av" style="background:'+rec.plan.c+'">'+rec.name.slice(0,1)+'</span>'+
+      '<div class="tk-txt"><span class="l1"><b>'+rec.name+'</b> · '+(label||"刚刚")+'</span>'+
+      '<span class="l2">开通 <em>'+rec.plan.n+'</em>会员</span></div>';
     return el;
   }
-  for(let i=0;i<3;i++) track.appendChild(makeItem());
+
+  /* 每次打开从数据池随机位置开始，保证不是同一批 */
+  let cur=Math.floor(Math.random()*POOL.length);
+  let lastName="";
+  /* 初始三条：越靠下越"新"，符合向上滚动的时间方向 */
+  const initLabels=[pick(["2小时前","3小时前","5小时前","昨天 21:30"]), pick(["半小时前","45分钟前","1小时前"]), pick(["刚刚","1分钟前","2分钟前"])];
+  for(let i=0;i<3;i++){
+    let guard=0;
+    while(POOL[cur].name===lastName && guard++<20){ cur=(cur+1)%POOL.length; }
+    track.appendChild(makeItem(POOL[cur], initLabels[i]));
+    lastName=POOL[cur].name; cur=(cur+1)%POOL.length;
+  }
+  cur=(cur+3)%POOL.length;
+
   let busy=false;
   function step(){
     if(busy || document.hidden) return;
     busy=true;
-    track.appendChild(makeItem());
+    let guard=0;
+    while(POOL[cur].name===lastName && guard++<20){ cur=(cur+1)%POOL.length; }
+    track.appendChild(makeItem(POOL[cur], pick(["刚刚","刚刚","1分钟前","2分钟前","3分钟前"])));
+    lastName=POOL[cur].name;
+    cur=(cur+1)%POOL.length;
     track.style.transition="transform .5s cubic-bezier(.2,.8,.3,1)";
     track.style.transform="translateY(-"+ITEM_H+"px)";
     setTimeout(()=>{
@@ -2821,7 +2852,12 @@ $("sExportBtn").addEventListener("click", async ()=>{
       busy=false;
     },520);
   }
-  setInterval(step, 2400);
+  /* 节奏放慢：每 12~20 秒推一条，符合一天十几单的真实密度 */
+  function loop(){
+    const gap=12000+Math.floor(Math.random()*8000);
+    setTimeout(()=>{ step(); loop(); }, gap);
+  }
+  setTimeout(loop, 2600);
 })();
 </script>
 </body>
