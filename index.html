@@ -533,7 +533,7 @@
           <div class="t-name">色彩还原</div>
           <div class="t-desc">抖动算法，颜色过渡更自然</div>
         </div>
-        <label class="switch"><input type="checkbox" id="vDither"><span class="track"></span></label>
+        <label class="switch"><input type="checkbox" id="vDither" checked><span class="track"></span></label>
       </div>
 
       <div class="size-out" id="vSizeOut"></div>
@@ -1318,7 +1318,7 @@ $("downloadBtn").addEventListener("click", async ()=>{
     const wUrl = await ensureWorker();
     const nw = scaled[0].canvas.width, nh = scaled[0].canvas.height;
     const gif = new GIF({
-      workers:2, quality:10, width:nw, height:nh, workerScript:wUrl,
+      workers:2, quality:2, dither:false, width:nw, height:nh, workerScript:wUrl,
       transparent:(TRANS.r<<16)|(TRANS.g<<8)|TRANS.b
     });
     scaled.forEach(f=>{
@@ -1371,7 +1371,8 @@ function vErrShow(msg){ const e=$("vErr"); e.textContent=msg; e.classList.remove
 function vErrClear(){ $("vErr").classList.add("hidden"); }
 
 function curSize(){
-  const h = RES_LEVELS[Number($("vRes").value)];
+  const want = RES_LEVELS[Number($("vRes").value)];
+  const h = Math.min(want, vH || want);
   const w = Math.max(1, Math.round(vW * h / vH));
   return {w, h, label: h+"p"};
 }
@@ -1450,7 +1451,7 @@ async function convertVideo(download){
 
     const wUrl = await ensureWorker();
     const gif = new GIF({
-      workers:2, quality: compress?10:5,
+      workers:2, quality: compress?6:2,
       width:w, height:h, workerScript:wUrl,
       repeat: loop?0:-1,
       dither: dither?"FloydSteinberg":false
@@ -1625,7 +1626,7 @@ $("cSave").addEventListener("click", async ()=>{
     const outW=Math.max(1,Math.round(sw)), outH=Math.max(1,Math.round(sh));
     const wUrl=await ensureWorker();
     const gif=new GIF({
-      workers:2, quality:10, width:outW, height:outH, workerScript:wUrl,
+      workers:2, quality:2, dither:false, width:outW, height:outH, workerScript:wUrl,
       transparent:(TRANS.r<<16)|(TRANS.g<<8)|TRANS.b
     });
     cFrames.forEach((fd,i)=>{
@@ -1676,8 +1677,9 @@ iDrop.addEventListener("drop", e=>{ const f=e.dataTransfer.files; if(f.length) a
 function iErrShow(msg){ const el=$("iErr"); el.textContent=msg; el.classList.remove("hidden"); }
 
 function imgSize(){
-  const h=RES_LEVELS[Number($("iRes").value)];
   const first=iImages[0].img;
+  const want=RES_LEVELS[Number($("iRes").value)];
+  const h=Math.min(want, first.height || want);   // 不放大：最大取原图高度
   const ratio=first.width/first.height;
   return {w:Math.max(1,Math.round(h*ratio)), h};
 }
@@ -1808,7 +1810,7 @@ $("iConvertBtn").addEventListener("click", async ()=>{
     const loop=$("iLoop").checked;
     const wUrl=await ensureWorker();
     const gif=new GIF({
-      workers:2, quality:10, width:w, height:h, workerScript:wUrl,
+      workers:2, quality:2, dither: transparent?false:"FloydSteinberg", width:w, height:h, workerScript:wUrl,
       repeat: loop?0:-1,
       ...(transparent?{transparent:(TRANS.r<<16)|(TRANS.g<<8)|TRANS.b}:{})
     });
@@ -2350,7 +2352,7 @@ $("bExportBtn").addEventListener("click", async ()=>{
   try{
     const wUrl = await ensureWorker();
     const gif = new GIF({
-      workers:2, quality:10, width:bW, height:bH, workerScript:wUrl,
+      workers:2, quality:2, dither: transparent?false:"FloydSteinberg", width:bW, height:bH, workerScript:wUrl,
       repeat,
       ...(transparent ? {transparent:(TRANS.r<<16)|(TRANS.g<<8)|TRANS.b} : {})
     });
@@ -2520,7 +2522,7 @@ $("sExportBtn").addEventListener("click", async ()=>{
   try{
     const wUrl = await ensureWorker();
     const gif = new GIF({
-      workers:2, quality:10, width:sW, height:sH, workerScript:wUrl,
+      workers:2, quality:2, dither:false, width:sW, height:sH, workerScript:wUrl,
       repeat, transparent:(TRANS.r<<16)|(TRANS.g<<8)|TRANS.b
     });
     sCanvases.forEach(c=>{
