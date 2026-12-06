@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="prefetch" href="codes.json">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -856,11 +857,22 @@ async function hashCode(v){
   let str=""; for(const x of b) str+=String.fromCharCode(x);
   return btoa(str).replace(/=+$/,"");
 }
-async function loadCodes(){
-  if(codesCache) return codesCache;
-  const r=await fetch("codes.json",{cache:"no-store"});
-  codesCache=await r.json();
-  return codesCache;
+let codesPromise=null;
+function loadCodes(){
+  if(codesCache) return Promise.resolve(codesCache);
+  if(codesPromise) return codesPromise;
+  try{
+    const c=sessionStorage.getItem("gifplus_codes_v1");
+    if(c){ codesCache=JSON.parse(c); return Promise.resolve(codesCache); }
+  }catch(e){}
+  codesPromise=(async()=>{
+    const r=await fetch("codes.json");
+    const d=await r.json();
+    codesCache=d;
+    try{ sessionStorage.setItem("gifplus_codes_v1",JSON.stringify(d)); }catch(e){}
+    return d;
+  })().catch(e=>{ codesPromise=null; throw e; });
+  return codesPromise;
 }
 function getLic(){ try{ const o=JSON.parse(localStorage.getItem(LIC_KEY)||"null"); return (o&&o.exp)?o:null; }catch(e){ return null; } }
 function setLic(o){ localStorage.setItem(LIC_KEY, JSON.stringify(o)); }
@@ -986,7 +998,7 @@ function showVipSuccess(plan, exp, cb){
   };
   $("vipGo").onclick=close;
   mask.onclick=e=>{ if(e.target===mask) close(); };
-  vipTimer=setTimeout(close, 2600);
+  vipTimer=setTimeout(close, 3500);
 }
 
 function gotoFeature(v){
@@ -1048,6 +1060,7 @@ async function doActivate(){
 }
 
 $("actBtn").addEventListener("click", doActivate);
+setTimeout(()=>{ loadCodes().catch(()=>{}); }, 600);
 $("gateClose").addEventListener("click", closeGate);
 $("buyCopy").addEventListener("click", ()=>{
   const txt="L88Z88C881";
