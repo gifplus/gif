@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="prefetch" href="codes.json">
+
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -1012,7 +1012,6 @@ function showVipSuccess(plan, exp, cb){
 function gotoFeature(v){
   if(isActive()){ showView(v); return; }
   pendingView=v;
-  prefetchCodes();
   const mask=$("gateMask");
   $("gateMsg").textContent=""; $("codeInput").value="";
   mask.classList.remove("hidden");
@@ -1069,7 +1068,6 @@ async function doActivate(){
 }
 
 $("actBtn").addEventListener("click", doActivate);
-setTimeout(()=>{ prefetchCodes(); }, 1200);
 $("codeInput") && $("codeInput").addEventListener("input", ()=>{
   const v=($("codeInput").value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
   const p=PREFIX_PLAN[v.slice(0,4)];
