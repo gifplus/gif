@@ -2857,7 +2857,7 @@ $("sExportBtn").addEventListener("click", async ()=>{
     const gap=12000+Math.floor(Math.random()*8000);
     setTimeout(()=>{ step(); loop(); }, gap);
   }
-  setTimeout(loop, 2600);
+  setTimeout(()=>{ step(); loop(); }, 2600);
 })();
 </script>
 </body>
