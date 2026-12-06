@@ -113,7 +113,7 @@
     background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 12px 13px;
     cursor:pointer;transition:all .15s ease;text-align:left;width:100%;
   }
-  .entry:hover{border-color:var(--brand);box-shadow:0 12px 30px rgba(35,66,110,.12);transform:translateY(-2px);}
+  @media (hover:hover){ .entry:hover{border-color:var(--brand);box-shadow:0 12px 30px rgba(35,66,110,.12);transform:translateY(-2px);} }
   .entry:active{transform:scale(.98);}
   .entry .e-icon{
     width:34px;height:34px;border-radius:11px;background:var(--grad);flex:none;
@@ -132,7 +132,7 @@
     background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 13px;
     cursor:pointer;transition:all .15s ease;position:relative;overflow:hidden;
   }
-  .dev-card:hover{border-color:var(--brand);box-shadow:0 10px 26px rgba(35,66,110,.12);}
+  @media (hover:hover){ .dev-card:hover{border-color:var(--brand);box-shadow:0 10px 26px rgba(35,66,110,.12);} }
   .dev-card:active{transform:scale(.99);}
   .dev-avatar{
     width:54px;height:54px;border-radius:15px;object-fit:cover;flex:none;
@@ -1040,6 +1040,8 @@ function gotoFeature(v){
   $("gateMsg").textContent=""; $("codeInput").value="";
   mask.classList.remove("hidden");
   mask.classList.add("open");
+  void mask.offsetHeight;
+  requestAnimationFrame(()=>{ requestAnimationFrame(()=>{ if(mask.classList.contains("open")) mask.classList.add("painted"); }); });
   document.body.classList.add("gate-open");
   if(window.matchMedia && window.matchMedia("(hover:hover)").matches){
     setTimeout(()=>{ if(mask.classList.contains("open")) $("codeInput").focus({preventScroll:true}); },260);
