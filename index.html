@@ -504,9 +504,9 @@
 
       <div class="slider-label">
         <span class="name">分辨率</span>
-        <span class="val" id="resVal">高清 / 600p</span>
+        <span class="val" id="resVal">清晰度 / 720p</span>
       </div>
-      <input type="range" id="vRes" min="0" max="4" step="1" value="4">
+      <input type="range" id="vRes" min="0" max="7" step="1" value="5">
 
       <div class="slider-label" style="margin-top:20px;">
         <span class="name">播放帧数</span>
@@ -645,9 +645,9 @@
 
       <div class="slider-label" style="margin-top:20px;">
         <span class="name">分辨率</span>
-        <span class="val" id="iResVal">高清 / 1080p</span>
+        <span class="val" id="iResVal">清晰度 / 720p</span>
       </div>
-      <input type="range" id="iRes" min="0" max="4" step="1" value="4">
+      <input type="range" id="iRes" min="0" max="7" step="1" value="5">
 
       <div class="slider-label" style="margin-top:20px;">
         <span class="name">播放速度</span>
@@ -1269,13 +1269,14 @@ function buildScaled(ratio, nw, nh){
     c.width = nw; c.height = nh;
     const sctx = c.getContext("2d");
     sctx.clearRect(0,0,nw,nh);
-    sctx.imageSmoothingEnabled = true;
-    sctx.imageSmoothingQuality = "high";
     if(ratio >= 1){
+      sctx.imageSmoothingEnabled = true;
+      sctx.imageSmoothingQuality = "high";
       sctx.drawImage(src, 0, 0, nw, nh);
     }else{
-      const dw = gifWidth*ratio, dh = gifHeight*ratio;
-      sctx.drawImage(src, (nw-dw)/2, (nh-dh)/2, dw, dh);
+      const dw = Math.round(gifWidth*ratio), dh = Math.round(gifHeight*ratio);
+      const sm = hqCanvas(src, dw, dh);
+      sctx.drawImage(sm, Math.round((nw-dw)/2), Math.round((nh-dh)/2));
     }
     return {canvas:c, delay:0};
   });
@@ -1393,7 +1394,7 @@ $("resetBtn").addEventListener("click", ()=>{
    功能二：视频转 GIF
    ============================================================ */
 const vDrop=$("vDrop"), vFile=$("vFile"), vVideo=$("vVideo");
-const RES_LEVELS = [240, 360, 480, 720, 1080];
+const RES_LEVELS = [160, 240, 320, 480, 600, 720, 960, 1080];
 let vObjUrl = null, vName = "video", vDuration = 0, vW = 0, vH = 0;
 
 vDrop.addEventListener("click", ()=>vFile.click());
@@ -1413,6 +1414,74 @@ function curSize(){
 }
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
+// 高质量缩放：缩小走"逐级减半"，放大走插值，始终不放大超过源尺寸
+function unsharp(canvas, amount){
+  const w=canvas.width, h=canvas.height;
+  if(w<3||h<3) return canvas;
+  const ctx=canvas.getContext("2d");
+  const img=ctx.getImageData(0,0,w,h);
+  const d=img.data, n=w*h;
+  const blur=new Uint8ClampedArray(d.length);
+  // 水平方向 1-2-1
+  for(let y=0;y<h;y++){
+    const row=y*w*4;
+    for(let x=0;x<w;x++){
+      const i=row+x*4;
+      const l=x>0?i-4:i, r=x<w-1?i+4:i;
+      for(let k=0;k<3;k++) blur[i+k]=(d[l+k]+2*d[i+k]+d[r+k])>>2;
+      blur[i+3]=d[i+3];
+    }
+  }
+  // 垂直方向 1-2-1
+  const tmp=new Uint8ClampedArray(blur.length);
+  for(let y=0;y<h;y++){
+    const up=y>0?blur.subarray((y-1)*w*4,y*w*4):blur.subarray(0,w*4);
+    const mid=blur.subarray(y*w*4,(y+1)*w*4);
+    const dn=y<h-1?blur.subarray((y+1)*w*4,(y+2)*w*4):blur.subarray((h-1)*w*4,h*w*4);
+    const out=y*w*4;
+    for(let i=0;i<w*4;i++){
+      const c=(up[i]+2*mid[i]+dn[i])>>2;
+      tmp[out+i]=c;
+    }
+  }
+  for(let i=0;i<d.length;i+=4){
+    for(let k=0;k<3;k++){
+      let v=d[i+k]+amount*(d[i+k]-tmp[i+k]);
+      d[i+k]=v<0?0:(v>255?255:v);
+    }
+  }
+  ctx.putImageData(img,0,0);
+  return canvas;
+}
+
+function hqCanvas(src, dw, dh){
+  const sw = src.width || src.videoWidth, sh = src.height || src.videoHeight;
+  const out = document.createElement("canvas");
+  out.width = dw; out.height = dh;
+  const octx = out.getContext("2d");
+  octx.imageSmoothingEnabled = true;
+  octx.imageSmoothingQuality = "high";
+  if(dw >= sw || dh >= sh){
+    octx.drawImage(src, 0, 0, dw, dh);
+    return out;
+  }
+  let cw = sw, ch = sh;
+  let cur = document.createElement("canvas");
+  cur.width = cw; cur.height = ch;
+  cur.getContext("2d").drawImage(src, 0, 0);
+  while(cw >= dw*2 && ch >= dh*2){
+    const nw = Math.max(dw, Math.round(cw/2)), nh = Math.max(dh, Math.round(ch/2));
+    const t = document.createElement("canvas"); t.width = nw; t.height = nh;
+    const tc = t.getContext("2d");
+    tc.imageSmoothingEnabled = true; tc.imageSmoothingQuality = "high";
+    tc.drawImage(cur, 0, 0, nw, nh);
+    cur = t; cw = nw; ch = nh;
+  }
+  octx.drawImage(cur, 0, 0, cw, ch, 0, 0, dw, dh);
+  try{ unsharp(out, 0.35); }catch(e){}
+  return out;
+}
+
 function updateSizeEstimate(){
   if(!vW) return;
   const {w,h} = curSize();
@@ -1422,9 +1491,17 @@ function updateSizeEstimate(){
   $("vSizeOut").innerHTML = `预计约 <b>${mb.toFixed(1)} MB</b> · ${frames} 帧 · ${w} × ${h}`;
 }
 
+function syncVResLabel(){
+  const want=Number($("vRes").value), lv=RES_LEVELS[want];
+  const {w,h,label}=curSize();
+  const capped = vH && lv>vH;
+  $("resVal").textContent = vW
+    ? `清晰度 / ${label} · ${w}×${h}${capped?"（原片尺寸）":""}`
+    : `清晰度 / ${lv}p`;
+  $("vRes").style.setProperty("--fill", (want/7*100)+"%");
+}
 $("vRes").addEventListener("input", ()=>{
-  $("resVal").textContent = "高清 / " + RES_LEVELS[Number($("vRes").value)] + "p";
-  $("vRes").style.setProperty("--fill", (Number($("vRes").value)/4*100)+"%");
+  syncVResLabel();
   updateSizeEstimate();
 });
 $("vFps").addEventListener("input", ()=>{
@@ -1452,7 +1529,7 @@ function loadVideo(file){
       `<div class="chip">时长：<b>${vDuration.toFixed(1)} 秒</b></div>`+
       `<div class="chip">尺寸：<b>${vW} × ${vH}</b></div>`;
     $("vTool").classList.remove("hidden");
-    $("resVal").textContent = "高清 / " + RES_LEVELS[Number($("vRes").value)] + "p";
+    syncVResLabel();
     updateSizeEstimate();
   };
   vVideo.onerror = ()=>vErrShow("视频无法解码，请换一个文件试试。");
@@ -1497,6 +1574,7 @@ async function convertVideo(download){
       const c=document.createElement("canvas");
       c.width=w; c.height=h;
       const ctx=c.getContext("2d");
+      ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
       ctx.drawImage(vVideo, 0, 0, vW, vH, 0, 0, w, h);
       gif.addFrame(c,{delay,copy:true});
       progBar.style.width = Math.round((i+1)/times.length*60)+"%";
@@ -1664,9 +1742,10 @@ $("cSave").addEventListener("click", async ()=>{
       const src=document.createElement("canvas");
       src.width=cW; src.height=cH;
       src.getContext("2d").putImageData(fd,0,0);
-      const dst=document.createElement("canvas");
-      dst.width=outW; dst.height=outH;
-      dst.getContext("2d").drawImage(src,sx,sy,sw,sh,0,0,outW,outH);
+      const cut=document.createElement("canvas");
+      cut.width=Math.max(1,Math.round(sw)); cut.height=Math.max(1,Math.round(sh));
+      cut.getContext("2d").drawImage(src,sx,sy,sw,sh,0,0,cut.width,cut.height);
+      const dst=hqCanvas(cut,outW,outH);
       return dst;
     });
     const cTrans = cDst.some(hasAlphaPixels);
@@ -1724,15 +1803,19 @@ function imgSize(){
 }
 
 function drawImgFrame(ctx, img, cw, ch, mode){
-  if(mode==="fill"){ ctx.drawImage(img,0,0,cw,ch); return; }
-  const ir=img.width/img.height, cr=cw/ch;
-  let dw,dh;
-  if(mode==="cover"){
-    if(ir>cr){ dh=ch; dw=ch*ir; } else { dw=cw; dh=cw/ir; }
-  }else{
-    if(ir>cr){ dw=cw; dh=cw/ir; } else { dh=ch; dw=ch*ir; }
+  let dw,dh,dx,dy;
+  if(mode==="fill"){ dw=cw; dh=ch; dx=0; dy=0; }
+  else{
+    const ir=img.width/img.height, cr=cw/ch;
+    if(mode==="cover"){
+      if(ir>cr){ dh=ch; dw=ch*ir; } else { dw=cw; dh=cw/ir; }
+    }else{
+      if(ir>cr){ dw=cw; dh=cw/ir; } else { dh=ch; dw=ch*ir; }
+    }
+    dx=(cw-dw)/2; dy=(ch-dh)/2;
   }
-  ctx.drawImage(img,(cw-dw)/2,(ch-dh)/2,dw,dh);
+  const tmp=hqCanvas(img, Math.round(dw), Math.round(dh));
+  ctx.drawImage(tmp, Math.round(dx), Math.round(dy), Math.round(dw), Math.round(dh));
 }
 
 function paintBackground(ctx,cw,ch){
@@ -1775,6 +1858,7 @@ function updateImgMeta(){
   if(!iImages.length) return;
   const {w,h}=imgSize();
   $("iMeta").innerHTML=`<div class="chip">照片：<b>${iImages.length} 张</b></div><div class="chip">导出：<b>${w} × ${h}</b></div>`;
+  syncIResLabel();
 }
 
 function startImgPreview(){
@@ -1824,9 +1908,15 @@ document.querySelectorAll("#iModes .preset").forEach(b=>{
   });
 });
 
+function syncIResLabel(){
+  $("iRes").style.setProperty("--fill",(Number($("iRes").value)/7*100)+"%");
+  if(!iImages.length){ $("iResVal").textContent="清晰度 / "+RES_LEVELS[Number($("iRes").value)]+"p"; return; }
+  const {w,h}=imgSize();
+  const capped = h < RES_LEVELS[Number($("iRes").value)];
+  $("iResVal").textContent=`清晰度 / ${h}p · ${w}×${h}${capped?"（原图尺寸）":""}`;
+}
 $("iRes").addEventListener("input", ()=>{
-  $("iResVal").textContent="高清 / "+RES_LEVELS[Number($("iRes").value)]+"p";
-  $("iRes").style.setProperty("--fill",(Number($("iRes").value)/4*100)+"%");
+  syncIResLabel();
   updateImgMeta(); startImgPreview();
 });
 $("iSpeed").addEventListener("input", ()=>{
