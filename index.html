@@ -89,7 +89,9 @@
   .vip-btn:active{transform:scale(.98);}
 
   /* 激活弹层 */
-  .gate-mask{position:fixed;inset:0;background:rgba(18,32,52,.46);display:flex;align-items:flex-end;justify-content:center;z-index:95;}
+  .gate-mask{position:fixed;inset:0;background:rgba(18,32,52,.46);display:flex;align-items:flex-end;justify-content:center;z-index:95;
+    opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease,visibility .16s ease;will-change:opacity;}
+  .gate-mask.open{opacity:1;visibility:visible;pointer-events:auto;}
   .gate-mask.hidden{display:none;}
   .gate{width:100%;max-width:430px;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 16px;animation:gateUp .22s ease;}
   @keyframes gateUp{from{transform:translateY(18px);opacity:.6;}to{transform:none;opacity:1;}}
@@ -405,7 +407,7 @@
     </div>
 
     <div class="dev-card" id="devCard">
-      <img class="dev-avatar" src="dev-avatar.png" alt="向前">
+      <img class="dev-avatar" src="data:image/webp;base64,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" alt="向前" decoding="async">
       <div class="dev-info">
         <div class="dev-kicker">向前 <span class="dev-tag">开发者</span></div>
         <div class="dev-desc">遇问题请联系微信<br>定制 GIF 各种场景</div>
@@ -1015,10 +1017,13 @@ function gotoFeature(v){
   const mask=$("gateMask");
   $("gateMsg").textContent=""; $("codeInput").value="";
   mask.classList.remove("hidden");
+  mask.classList.add("open");
   document.body.classList.add("gate-open");
-  setTimeout(()=>$("codeInput").focus(),120);
+  if(window.matchMedia && window.matchMedia("(hover:hover)").matches){
+    setTimeout(()=>{ if(mask.classList.contains("open")) $("codeInput").focus({preventScroll:true}); },260);
+  }
 }
-function closeGate(){ $("gateMask").classList.add("hidden"); document.body.classList.remove("gate-open"); pendingView=null; }
+function closeGate(){ const gm=$("gateMask"); gm.classList.remove("open"); setTimeout(()=>gm.classList.add("hidden"),170); document.body.classList.remove("gate-open"); pendingView=null; }
 
 const PREFIX_PLAN={GIFD:"d",GIFW:"w",GIFM:"m",GIFY:"y"};
 
@@ -1051,14 +1056,14 @@ async function doActivate(){
     const cur=getLic();
     if(cur && cur.exp>=exp){
       btn.disabled=false; btn.textContent="激活并进入";
-      $("gateMask").classList.add("hidden"); document.body.classList.remove("gate-open");
+      $("gateMask").classList.remove("open"); $("gateMask").classList.add("hidden"); document.body.classList.remove("gate-open");
       showToast("当前授权有效期更长，无需重复激活");
       const pv0=pendingView; pendingView=null; if(pv0) setTimeout(()=>showView(pv0),260);
       return;
     }
     setLic({c:code,p:plan,exp:exp,at:Date.now()});
     btn.disabled=false; btn.textContent="激活并进入";
-    $("gateMask").classList.add("hidden"); document.body.classList.remove("gate-open");
+    $("gateMask").classList.remove("open"); $("gateMask").classList.add("hidden"); document.body.classList.remove("gate-open");
     startTimer();
     const pv=pendingView; pendingView=null;
     showVipSuccess(plan, exp, ()=>{ if(pv) showView(pv); });
