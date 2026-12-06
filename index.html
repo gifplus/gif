@@ -1415,7 +1415,8 @@ function curSize(){
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
 // 高质量缩放：缩小走"逐级减半"，放大走插值，始终不放大超过源尺寸
-function unsharp(canvas, amount){
+function unsharp(canvas, amount, threshold){
+  threshold = threshold || 0;
   const w=canvas.width, h=canvas.height;
   if(w<3||h<3) return canvas;
   const ctx=canvas.getContext("2d");
@@ -1445,6 +1446,8 @@ function unsharp(canvas, amount){
     }
   }
   for(let i=0;i<d.length;i+=4){
+    const diff=(d[i]-tmp[i])+(d[i+1]-tmp[i+1])+(d[i+2]-tmp[i+2]);
+    if(threshold && Math.abs(diff)<threshold*3) continue;   // 平坦区不增强，避免噪点和光晕
     for(let k=0;k<3;k++){
       let v=d[i+k]+amount*(d[i+k]-tmp[i+k]);
       d[i+k]=v<0?0:(v>255?255:v);
@@ -1452,6 +1455,29 @@ function unsharp(canvas, amount){
   }
   ctx.putImageData(img,0,0);
   return canvas;
+}
+
+
+/* 判断画面是否"细节/文字型"：边缘密集（截图、聊天记录、文字海报）时关掉抖动，
+   抖动会在平坦色块上撒入杂点，反而让文字发毛发糊；照片类保留抖动保渐层。 */
+function preferDither(canvas){
+  const w=canvas.width, h=canvas.height;
+  if(w<8||h<8) return false;
+  const d=canvas.getContext("2d").getImageData(0,0,w,h).data;
+  let edge=0, flat=0, total=0;
+  for(let y=1;y<h-1;y+=2){
+    for(let x=1;x<w-1;x+=2){
+      const i=(y*w+x)*4;
+      const g=Math.abs(d[i]-d[i-4])+Math.abs(d[i+1]-d[i+5])+Math.abs(d[i]-d[i+w*4])+Math.abs(d[i+1]-d[i+w*4+1]);
+      if(g>45) edge++;
+      if(g<10) flat++;
+      total++;
+    }
+  }
+  if(!total) return false;
+  const fr=flat/total;
+  // 大块纯色占比高 = 界面截图 / 聊天记录 / 文字海报：抖动只会在这些平色块上撒杂点，关掉
+  return fr < 0.40;
 }
 
 function hqCanvas(src, dw, dh){
@@ -1478,7 +1504,11 @@ function hqCanvas(src, dw, dh){
     cur = t; cw = nw; ch = nh;
   }
   octx.drawImage(cur, 0, 0, cw, ch, 0, 0, dw, dh);
-  try{ unsharp(out, 0.35); }catch(e){}
+  try{
+    const scale=Math.min(dw/sw, dh/sh);
+    const amt=Math.min(1, 0.5 + 0.6*(1-scale));   // 缩得越小，锐化越强，找回细节
+    unsharp(out, amt, 3);
+  }catch(e){}
   return out;
 }
 
@@ -1574,8 +1604,8 @@ async function convertVideo(download){
       const c=document.createElement("canvas");
       c.width=w; c.height=h;
       const ctx=c.getContext("2d");
-      ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
-      ctx.drawImage(vVideo, 0, 0, vW, vH, 0, 0, w, h);
+      const hq=hqCanvas(vVideo, w, h);
+      ctx.drawImage(hq, 0, 0);
       gif.addFrame(c,{delay,copy:true});
       progBar.style.width = Math.round((i+1)/times.length*60)+"%";
       status.textContent = `正在抽取帧… ${i+1}/${times.length}`;
@@ -1950,8 +1980,9 @@ $("iConvertBtn").addEventListener("click", async ()=>{
     // 只有画面里真的存在透明区域时才启用透明索引（否则会把画面里相近的颜色抠成黑洞）
     let transparent=false, transCol=null;
     if(transparentWant && frameCs.some(hasAlphaPixels)){ transparent=true; transCol=pickTransColor(frameCs); }
+    const ditherOn = !transparent && preferDither(frameCs[0]);
     const gif=new GIF({
-      workers:2, quality:2, dither: transparent?false:"FloydSteinberg", width:w, height:h, workerScript:wUrl,
+      workers:2, quality:2, dither: ditherOn?"FloydSteinberg":false, width:w, height:h, workerScript:wUrl,
       repeat: loop?0:-1,
       ...(transparent?{transparent:(transCol.r<<16)|(transCol.g<<8)|transCol.b}:{})
     });
