@@ -434,11 +434,11 @@
   <div class="gate-mask hidden" id="gateMask">
     <div class="gate">
       <div class="g-title">请输入激活码</div>
-      <div class="g-desc">日卡 / 周卡 / 月卡 / 年卡，每张卡有固定到期日，激活后按到期日倒计时</div>
+      <div class="g-desc">日卡 / 周卡 / 月卡 / 年卡，每张卡有固定时效，激活后进入倒计时</div>
       <input class="g-input" id="codeInput" placeholder="GIFD-261207-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="24">
       <div class="gate-msg" id="gateMsg"></div>
       <button class="g-btn" id="actBtn">激活并进入</button>
-      <button class="g-buy" id="buyCopy">获取卡密 加微信 <b>L88Z88C881</b> <em>点击复制</em></button>
+      <button class="g-buy" id="buyCopy">获取卡密 微信 <b>L88Z88C881</b> <em>点击复制</em></button>
       <button class="g-cancel" id="gateClose">先看看别的</button>
     </div>
   </div>
@@ -858,21 +858,29 @@ async function hashCode(v){
   return btoa(str).replace(/=+$/,"");
 }
 let codesPromise=null;
-function loadCodes(){
-  if(codesCache) return Promise.resolve(codesCache);
-  if(codesPromise) return codesPromise;
+const PLAN_FILE={d:"codes-d.json",w:"codes-w.json",m:"codes-m.json",y:"codes-y.json"};
+const codesBank={}, codesJobs={};
+
+function loadCodes(plan){
+  plan=plan||"y";
+  if(codesBank[plan]) return Promise.resolve(codesBank[plan]);
+  if(codesJobs[plan]) return codesJobs[plan];
   try{
-    const c=sessionStorage.getItem("gifplus_codes_v1");
-    if(c){ codesCache=JSON.parse(c); return Promise.resolve(codesCache); }
+    const c=sessionStorage.getItem("gifplus_codes_"+plan);
+    if(c){ codesBank[plan]=JSON.parse(c); return Promise.resolve(codesBank[plan]); }
   }catch(e){}
-  codesPromise=(async()=>{
-    const r=await fetch("codes.json");
+  const url=PLAN_FILE[plan]||PLAN_FILE.y;
+  codesJobs[plan]=fetch(url,{cache:"force-cache"}).then(async r=>{
     const d=await r.json();
-    codesCache=d;
-    try{ sessionStorage.setItem("gifplus_codes_v1",JSON.stringify(d)); }catch(e){}
-    return d;
-  })().catch(e=>{ codesPromise=null; throw e; });
-  return codesPromise;
+    const list=Array.isArray(d)?d:(d[plan]||[]);
+    codesBank[plan]=list;
+    try{ sessionStorage.setItem("gifplus_codes_"+plan,JSON.stringify(list)); }catch(e){}
+    return list;
+  }).catch(e=>{ codesJobs[plan]=null; throw e; });
+  return codesJobs[plan];
+}
+function prefetchCodes(){
+  Object.keys(PLAN_FILE).forEach(p=>{ loadCodes(p).catch(()=>{}); });
 }
 function getLic(){ try{ const o=JSON.parse(localStorage.getItem(LIC_KEY)||"null"); return (o&&o.exp)?o:null; }catch(e){ return null; } }
 function setLic(o){ localStorage.setItem(LIC_KEY, JSON.stringify(o)); }
@@ -1004,6 +1012,7 @@ function showVipSuccess(plan, exp, cb){
 function gotoFeature(v){
   if(isActive()){ showView(v); return; }
   pendingView=v;
+  prefetchCodes();
   const mask=$("gateMask");
   $("gateMsg").textContent=""; $("codeInput").value="";
   mask.classList.remove("hidden");
@@ -1035,9 +1044,9 @@ async function doActivate(){
   if(Date.now()>=exp){ msg.textContent="这张卡密已过期，请使用新的卡密"; return; }
   btn.disabled=true; btn.textContent="校验中…"; msg.textContent="";
   try{
-    const data=await loadCodes();
+    const list=await loadCodes(plan);
     const hash=await hashCode(code);
-    if(!data[plan] || data[plan].indexOf(hash)<0){
+    if(list.indexOf(hash)<0){
       msg.textContent="卡密无效，请核对数字与字母"; btn.disabled=false; btn.textContent="激活并进入"; return;
     }
     const cur=getLic();
@@ -1060,7 +1069,12 @@ async function doActivate(){
 }
 
 $("actBtn").addEventListener("click", doActivate);
-setTimeout(()=>{ loadCodes().catch(()=>{}); }, 600);
+setTimeout(()=>{ prefetchCodes(); }, 1200);
+$("codeInput") && $("codeInput").addEventListener("input", ()=>{
+  const v=($("codeInput").value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const p=PREFIX_PLAN[v.slice(0,4)];
+  if(p) loadCodes(p).catch(()=>{});
+});
 $("gateClose").addEventListener("click", closeGate);
 $("buyCopy").addEventListener("click", ()=>{
   const txt="L88Z88C881";
