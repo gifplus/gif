@@ -69,6 +69,7 @@
     background:rgba(12,22,38,.55);backdrop-filter:blur(3px);opacity:0;transition:opacity .22s;}
   .vip-mask.show{opacity:1;}
   .vip-mask.hidden{display:none;}
+  .vip-mask canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
   .vip-card{position:relative;width:290px;border-radius:24px;padding:26px 22px 22px;text-align:center;
     background:linear-gradient(180deg,#ffffff 0%,#fffaf0 62%,#fff4d8 100%);
     box-shadow:0 22px 60px rgba(10,24,44,.35),inset 0 0 0 1px rgba(255,255,255,.9);
@@ -418,6 +419,7 @@
 
   <!-- ===== 会员到账弹窗 ===== -->
   <div class="vip-mask hidden" id="vipMask">
+    <canvas id="vipFx"></canvas>
     <div class="vip-card">
       <div class="vip-seal">👑</div>
       <div class="vip-title">会员已到账</div>
@@ -888,18 +890,97 @@ function renderTimer(){
 function startTimer(){ clearInterval(timerId); renderTimer(); timerId=setInterval(renderTimer,1000); }
 function isActive(){ const l=getLic(); return !!l && Date.now()<l.exp; }
 
-let vipTimer=null;
+let vipTimer=null, vipFxRaf=null;
+const VIP_COLORS = ["#FFD75E","#F6C94A","#FFE9A6","#E9B536","#FFF6D8"];
+let vipParticles = [];
+function vipSpawn(w, h, initial){
+  const list = [];
+  const n = 46;
+  for(let i=0;i<n;i++){
+    list.push({
+      x: Math.random()*w,
+      y: initial ? Math.random()*h*0.85 - h*0.1 : -20 - Math.random()*60,
+      r: 1.6 + Math.random()*2.4,
+      vy: 0.5 + Math.random()*1.3,
+      swayA: 8 + Math.random()*16,
+      swayW: 0.6 + Math.random()*1.2,
+      ph: Math.random()*Math.PI*2,
+      rot: Math.random()*Math.PI*2,
+      vr: (Math.random()-0.5)*0.06,
+      color: VIP_COLORS[Math.floor(Math.random()*VIP_COLORS.length)],
+      star: Math.random() < 0.35,
+      alpha: 0.55 + Math.random()*0.45,
+    });
+  }
+  return list;
+}
+function drawStar(ctx, r, rot){
+  ctx.beginPath();
+  for(let i=0;i<10;i++){
+    const rad = (i%2===0) ? r : r*0.45;
+    const a = rot + i*Math.PI/5 - Math.PI/2;
+    const px = Math.cos(a)*rad, py = Math.sin(a)*rad;
+    i===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+  }
+  ctx.closePath();
+}
+function startVipFx(){
+  const cv = $("vipFx"), ctx = cv.getContext("2d");
+  const w = cv.clientWidth || window.innerWidth, h = cv.clientHeight || window.innerHeight;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = w*dpr; cv.height = h*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  vipParticles = vipSpawn(w, h, true);
+  let t0 = performance.now(), acc = 0;
+  cancelAnimationFrame(vipFxRaf);
+  function loop(t){
+    const dt = Math.min(50, t - t0) / 16.7;
+    t0 = t;
+    acc += dt;
+    ctx.clearRect(0,0,w,h);
+    // 持续补充：让整屏一直有飘落的粒子
+    if(acc > 26 && vipParticles.length < 110){
+      acc = 0;
+      vipParticles = vipParticles.concat(vipSpawn(w,h,false));
+    }
+    for(const p of vipParticles){
+      p.y += p.vy*dt;
+      p.ph += 0.02*dt;
+      p.x += Math.sin(p.ph)*p.swayW*0.12*dt;
+      p.rot += p.vr*dt;
+      if(p.y > h+14){ p.y = -14; p.x = Math.random()*w; }
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      if(p.star){ ctx.shadowBlur = 8; ctx.shadowColor = "rgba(246,201,74,.55)"; drawStar(ctx, p.r*1.9, p.rot); ctx.fill(); }
+      else { ctx.beginPath(); ctx.arc(0,0,p.r,0,Math.PI*2); ctx.fill(); }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    vipFxRaf = requestAnimationFrame(loop);
+  }
+  vipFxRaf = requestAnimationFrame(loop);
+}
+function stopVipFx(){
+  cancelAnimationFrame(vipFxRaf); vipFxRaf = null;
+  const cv = $("vipFx");
+  if(cv){ const ctx = cv.getContext("2d"); ctx.clearRect(0,0,cv.width,cv.height); }
+  vipParticles = [];
+}
+
 function showVipSuccess(plan, exp, cb){
   $("vipPlanText").textContent = PLAN_NAMES[plan] + "会员";
   const d=new Date(exp);
   $("vipExpText").textContent = `有效期至 ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} · 到期自动失效`;
   const mask=$("vipMask");
   mask.classList.remove("hidden");
-  requestAnimationFrame(()=>mask.classList.add("show"));
+  requestAnimationFrame(()=>{ mask.classList.add("show"); startVipFx(); });
   let done=false;
   const close=()=>{
     if(done) return; done=true;
     clearTimeout(vipTimer);
+    stopVipFx();
     mask.classList.remove("show");
     setTimeout(()=>{ mask.classList.add("hidden"); cb && cb(); }, 220);
   };
