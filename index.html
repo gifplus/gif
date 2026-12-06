@@ -1010,7 +1010,7 @@ function showVipSuccess(plan, exp, cb){
   vipTimer=setTimeout(close, 3500);
 }
 
-let lastGateAt=-9999;
+let lastGateAt=-9999, gateOpenedAt=-9999;
 function _quickGate(e){
   const el=e.target && e.target.closest ? e.target.closest(".entry") : null;
   if(!el || !el.dataset.view) return;
@@ -1038,6 +1038,7 @@ function gotoFeature(v){
   const mask=$("gateMask");
   if(mask.classList.contains("open") && pendingView===v) return;
   $("gateMsg").textContent=""; $("codeInput").value="";
+  gateOpenedAt=performance.now();
   mask.classList.remove("hidden");
   mask.classList.add("open");
   void mask.offsetHeight;
@@ -1111,7 +1112,13 @@ $("buyCopy").addEventListener("click", ()=>{
   }else{ legacyCopy(txt); done(); }
 });
 $("codeInput").addEventListener("keydown", e=>{ if(e.key==="Enter") doActivate(); });
-$("gateMask").addEventListener("click", e=>{ if(e.target===$("gateMask")) closeGate(); });
+/* 打开面板的那一下，手指抬起时点击目标已经变成遮罩本身，
+   合成的 click 会立刻把刚弹出的面板关掉（表现为"点了没反应"，必须再滑一下才出来）。
+   500ms 内的遮罩点击一律忽略。 */
+$("gateMask").addEventListener("click", e=>{
+  if(performance.now()-gateOpenedAt < 500) return;
+  if(e.target===$("gateMask")) closeGate();
+});
 startTimer();
 
 
