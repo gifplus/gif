@@ -182,6 +182,11 @@
   .size-out b{color:var(--ink);}
 
   /* 预览 / 视频 */
+  .tipbox{margin-top:14px;background:#f4f8fd;border:1px solid #e2ecf7;border-radius:14px;padding:12px 13px;font-size:11.5px;line-height:1.7;color:#5b6f88;}
+  .tipbox b{color:#1d4d8a;font-weight:800;}
+  .tipbox .dot{color:#8fa3bd;}
+  .pick-row{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:#5b6f88;line-height:1.5;}
+  .pick-dot{flex:0 0 auto;width:26px;height:26px;border-radius:9px;border:1px solid #dbe5f0;background:#eef3f8;}
   .preview-stage{
     margin-top:22px;border-radius:18px;padding:24px;
     background:
@@ -636,6 +641,13 @@
     <div class="card hidden" id="bTool">
       <div class="meta" id="bMeta"></div>
 
+      <div class="tipbox">
+        <b>抠图说明：</b>这个功能按「背景接近纯色、且跟主体颜色有明显差别」来抠，动图背景越干净效果越好。<br>
+        <span class="dot">①</span> 先切到「原动图」，确认背景确实是一块纯色；<br>
+        <span class="dot">②</span> 自动识别不准时，切到「手动吸管」，在「原动图」上点一下背景，只把那个颜色抠掉；<br>
+        <span class="dot">③</span> 背景和主体颜色接近（白底配白色主体、黑底配深色主体）容易误抠或抠不干净，建议换对比更明显的原图。
+      </div>
+
       <div class="section-label" style="margin-top:0;">预览</div>
       <div class="presets" id="bTabs">
         <button class="preset active" data-tab="src">原动图</button>
@@ -649,6 +661,24 @@
         <button class="preset active" data-mode="transparent">透明背景</button>
         <button class="preset" data-mode="solid">纯色背景</button>
         <button class="preset" data-mode="image">图片背景</button>
+      </div>
+
+      <div class="section-label">取色方式</div>
+      <div class="presets" id="bPickModes">
+        <button class="preset active" data-pick="auto">自动识别</button>
+        <button class="preset" data-pick="manual">手动吸管</button>
+      </div>
+      <div class="bg-picker hidden" id="bPickBox">
+        <div class="pick-row">
+          <span class="pick-dot" id="bPickDot"></span>
+          <span id="bPickInfo">还没取色：点一下「原动图」里的背景即可吸色</span>
+        </div>
+        <div class="slider-label" style="margin-top:16px;">
+          <span class="name">颜色容差</span>
+          <span class="val" id="bTolVal">中</span>
+        </div>
+        <input type="range" id="bTol" min="0" max="100" step="1" value="30">
+        <p class="note" style="text-align:left;margin-top:8px;">容差越大，被判定为背景的颜色范围越宽；主体边缘被误抠时适当调小</p>
       </div>
 
       <div class="bg-picker hidden" id="bSolidBox">
@@ -671,11 +701,13 @@
       </div>
 
       <div class="section-label">边缘微调</div>
-      <div class="slider-label">
-        <span class="name">抠图严格度</span>
-        <span class="val" id="bThrVal">中</span>
+      <div id="bStrictBox">
+        <div class="slider-label" style="margin-top:16px;">
+          <span class="name">抠图严格度</span>
+          <span class="val" id="bThrVal">中</span>
+        </div>
+        <input type="range" id="bThr" min="0" max="100" step="1" value="50">
       </div>
-      <input type="range" id="bThr" min="0" max="100" step="1" value="50">
       <div class="slider-label" style="margin-top:18px;">
         <span class="name">边缘柔化</span>
         <span class="val" id="bSoftVal">中</span>
@@ -1612,6 +1644,7 @@ const B_SWATCHES = ["#ffffff","#000000","#f4f6f8","#ffe9b3","#ffd6e0","#d8ecff",
 let bFrames = [], bDelays = [], bW = 0, bH = 0, bLoop = -1, bName = "gif";
 let bProc = [], bReady = false, bBusy = false;
 let bMode = "transparent", bTab = "src", bBgImg = null;
+let bPickMode = "auto", bPickColor = null;
 let bRaf = null, bIdx = 0, bLastT = null;
 let bTmp = null, bTmpCtx = null;
 
@@ -1864,11 +1897,23 @@ async function processGif(){
   await new Promise(r=>setTimeout(r,40));
 
   try{
-    const palette = buildPalette();
+    const manual = (bPickMode==="manual" && bPickColor);
+    const palette = manual ? [] : buildPalette();
     const lo = 0.05 + Number($("bThr").value)/100*0.33;
     const hi = lo + 0.03 + Number($("bSoft").value)/100*0.20;
 
-    if(!palette.length){
+    if(manual){
+      const tol = 16 + Number($("bTol").value)/100*110;
+      const softW = 8 + Number($("bSoft").value)/100*48;
+      status.textContent = "正在按取色颜色去掉背景…";
+      bProc = [];
+      for(let i=0;i<bFrames.length;i++){
+        bProc.push(processFrameManual(bFrames[i], bPickColor, tol, tol+softW));
+        bar.style.width = Math.round((i+1)/bFrames.length*100)+"%";
+        if(i%4===3) await new Promise(r=>setTimeout(r,0));
+      }
+      temporalSmooth(bProc);
+    }else if(!palette.length){
       bProc = bFrames.map(fd=>{
         const cp = new Uint8ClampedArray(fd.data.length);
         cp.set(fd.data); return cp;
@@ -1889,12 +1934,15 @@ async function processGif(){
     let op=0, cut=0;
     for(let i=3;i<hold.length;i+=4){ if(hold[i]>247) op++; else cut++; }
     const ratio = op/(op+cut);
+    const hintLow = manual ? "请把颜色容差调小后重试。" : "请把抠图严格度调低后重试。";
+    const hintHigh = manual ? "可适当调大颜色容差，或重新吸取更准的背景色。" : "可适当调高抠图严格度。";
     if(ratio < 0.01){
-      status.className="status bad"; status.textContent="主体几乎被整体去除，请把抠图严格度调低后重试。";
+      status.className="status bad"; status.textContent="主体几乎被整体去除，" + hintLow;
     }else if(ratio > 0.97){
-      status.className="status"; status.textContent="背景几乎未被去除，可适当调高抠图严格度。";
+      status.className="status"; status.textContent="背景几乎未被去除，" + hintHigh;
     }else{
-      status.className="status ok"; status.textContent="✅ 主体识别完成，可切换预览或导出。";
+      status.className="status ok";
+      status.textContent = manual ? "✅ 已按取色抠除背景，可切到「处理结果」查看或导出。" : "✅ 主体识别完成，可切换预览或导出。";
     }
     setTab("out");
   }catch(err){
@@ -1925,9 +1973,13 @@ function startPreview(){
   pc.width = bW; pc.height = bH;
   bIdx = 0; bLastT = null;
   const out = bTab==="out" && bReady;
+  if(bPickMode==="manual" && !out){
+    $("bPreviewNote").textContent = "在动图上点一下要抠掉的背景颜色";
+  }else{
   $("bPreviewNote").textContent = out
     ? (bMode==="transparent" ? "棋盘格表示透明区域，导出保持透明" : "当前为替换背景后的效果")
     : "原动图预览";
+  }
   function loop(t){
     if(!bFrames.length) return;
     ctx.clearRect(0,0,bW,bH);
@@ -1968,6 +2020,73 @@ function syncBSwatch(){
 syncBSwatch();
 $("bColor").addEventListener("input", ()=>{ syncBSwatch(); startPreview(); });
 
+/* ---------- 手动吸管：按取色颜色抠背景 ---------- */
+function processFrameManual(fd, color, lo, hi){
+  const src = fd.data;
+  const out = new Uint8ClampedArray(src.length);
+  out.set(src);
+  const cr = color[0], cg = color[1], cb = color[2];
+  const span = Math.max(1, hi - lo);
+  for(let i=0;i<src.length;i+=4){
+    const a0 = src[i+3];
+    if(a0 < 4){ out[i+3] = 0; continue; }
+    const dr = src[i]-cr, dg = src[i+1]-cg, db = src[i+2]-cb;
+    const dist = Math.sqrt(dr*dr + dg*dg + db*db);
+    let a;
+    if(dist <= lo) a = 0;
+    else if(dist >= hi) a = 255;
+    else a = Math.round(255*((dist-lo)/span));
+    out[i+3] = Math.min(a0, a);
+  }
+  return out;
+}
+
+function syncPickUI(){
+  $("bPickBox").classList.toggle("hidden", bPickMode!=="manual");
+  $("bStrictBox").classList.toggle("hidden", bPickMode==="manual");
+  $("bTolVal").textContent = tolWord(Number($("bTol").value));
+  $("bTol").style.setProperty("--fill", Number($("bTol").value)+"%");
+  if(bPickMode==="manual" && bPickColor){
+    $("bPickDot").style.background = `rgb(${bPickColor[0]},${bPickColor[1]},${bPickColor[2]})`;
+  }
+}
+function tolWord(v){ return v<20 ? "小" : v<45 ? "偏小" : v<65 ? "中" : v<85 ? "偏大" : "大"; }
+
+document.querySelectorAll("#bPickModes .preset").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    bPickMode = btn.dataset.pick;
+    document.querySelectorAll("#bPickModes .preset").forEach(x=>x.classList.toggle("active", x===btn));
+    syncPickUI();
+    if(bPickMode==="manual"){
+      bTab = "src"; setTab("src");
+      $("bPreviewNote").textContent = "在动图上点一下要抠掉的背景颜色";
+      showToast("点一下预览里的背景，即可吸色抠除");
+    }else{
+      $("bPreviewNote").textContent = "棋盘格表示透明区域，导出保持透明";
+      processGif();
+    }
+  });
+});
+
+$("bPreview").addEventListener("click", e=>{
+  if(bPickMode!=="manual" || !bFrames.length) return;
+  if(bTab!=="src"){ bTab="src"; setTab("src"); }
+  const c = $("bPreview"), ctx = c.getContext("2d");
+  const r = c.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left)/r.width * c.width);
+  const y = Math.floor((e.clientY - r.top)/r.height * c.height);
+  if(x<0||y<0||x>=c.width||y>=c.height) return;
+  const px = ctx.getImageData(x, y, 1, 1).data;
+  if(px[3] < 30){ $("bPickInfo").textContent = "这里已经是透明区域，请点背景的实色部分"; return; }
+  bPickColor = [px[0], px[1], px[2]];
+  $("bPickDot").style.background = `rgb(${px[0]},${px[1]},${px[2]})`;
+  $("bPickInfo").textContent = `已取色 RGB(${px[0]}, ${px[1]}, ${px[2]})｜再点一下可换颜色`;
+  processGif();
+});
+
+$("bTol").addEventListener("input", ()=>{ syncPickUI(); });
+$("bTol").addEventListener("change", ()=>{ if(bReady && bPickMode==="manual") processGif(); });
+
 /* 模式切换 */
 document.querySelectorAll("#bModes .preset").forEach(b=>{
   b.addEventListener("click", ()=>{
@@ -2005,6 +2124,7 @@ function syncBSliders(){
   $(id).addEventListener("change", ()=>{ if(bReady) processGif(); });
 });
 syncBSliders();
+syncPickUI();
 
 $("bProcessBtn").addEventListener("click", ()=>{ processGif(); });
 
