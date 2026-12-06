@@ -89,10 +89,8 @@
   .vip-btn:active{transform:scale(.98);}
 
   /* 激活弹层 */
-  .gate-mask{position:fixed;inset:0;background:rgba(18,32,52,.46);display:flex;align-items:flex-end;justify-content:center;z-index:95;
-    opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease,visibility .16s ease;will-change:opacity;}
-  .gate-mask.open{opacity:1;visibility:visible;pointer-events:auto;}
-  .gate-mask.hidden{display:none;}
+  .gate-mask{position:fixed;inset:0;background:rgba(18,32,52,.46);display:none;align-items:flex-end;justify-content:center;z-index:95;}
+  .gate-mask.open{display:flex;}
   .gate{width:100%;max-width:430px;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 16px;animation:gateUp .22s ease;}
   @keyframes gateUp{from{transform:translateY(18px);opacity:.6;}to{transform:none;opacity:1;}}
   .g-title{font-size:17px;font-weight:800;color:#16375f;}
@@ -110,6 +108,7 @@
 
   .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
   .entry{
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
     display:flex;flex-direction:column;align-items:flex-start;gap:8px;
     background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 12px 13px;
     cursor:pointer;transition:all .15s ease;text-align:left;width:100%;
@@ -362,42 +361,42 @@
       <p id="heroTip">选择需要使用的功能</p>
     </div>
     <div class="home-grid">
-      <button class="entry" onclick="gotoFeature('v2g')">
+      <button class="entry" data-view="v2g">
         <div class="e-icon">🎬</div>
         <div class="e-text">
           <h3>视频转 GIF</h3>
           <p>上传视频，抽帧合成动图，可设分辨率、帧率与循环</p>
         </div>
       </button>
-      <button class="entry" onclick="gotoFeature('img')">
+      <button class="entry" data-view="img">
         <div class="e-icon">🖼️</div>
         <div class="e-text">
           <h3>图片转 GIF</h3>
           <p>多张照片按顺序合成动图，支持透明与背景色</p>
         </div>
       </button>
-      <button class="entry" onclick="gotoFeature('bg')">
+      <button class="entry" data-view="bg">
         <div class="e-icon">🪄</div>
         <div class="e-text">
           <h3>GIF 背景去除</h3>
           <p>逐帧抠出主体，可换纯色或图片背景</p>
         </div>
       </button>
-      <button class="entry" onclick="gotoFeature('crop')">
+      <button class="entry" data-view="crop">
         <div class="e-icon">✂️</div>
         <div class="e-text">
           <h3>GIF 裁剪</h3>
           <p>拖动裁剪框选取画面，导出透明动图</p>
         </div>
       </button>
-      <button class="entry" onclick="gotoFeature('resize')">
+      <button class="entry" data-view="resize">
         <div class="e-icon">🔍</div>
         <div class="e-text">
           <h3>GIF 放大缩小</h3>
           <p>自由缩放动图尺寸，透明背景保留</p>
         </div>
       </button>
-      <button class="entry" onclick="gotoFeature('speed')">
+      <button class="entry" data-view="speed">
         <div class="e-icon">⚡</div>
         <div class="e-text">
           <h3>GIF 变速</h3>
@@ -1011,10 +1010,33 @@ function showVipSuccess(plan, exp, cb){
   vipTimer=setTimeout(close, 3500);
 }
 
+let lastGateAt=-9999;
+function _quickGate(e){
+  const el=e.target && e.target.closest ? e.target.closest(".entry") : null;
+  if(!el || !el.dataset.view) return;
+  const v=el.dataset.view;
+  if(isActive()){ showView(v); return; }
+  const now=performance.now();
+  if(now-lastGateAt < 1200) return;
+  lastGateAt=now;
+  gotoFeature(v);
+}
+if(window.PointerEvent){ document.addEventListener("pointerdown", _quickGate, {capture:true, passive:true}); }
+document.addEventListener("touchstart", _quickGate, {capture:true, passive:true});
+document.addEventListener("click", function(e){
+  const el=e.target && e.target.closest ? e.target.closest(".entry") : null;
+  if(!el || !el.dataset.view) return;
+  if(performance.now()-lastGateAt < 1200) return;
+  lastGateAt=performance.now();
+  if(isActive()){ showView(el.dataset.view); return; }
+  gotoFeature(el.dataset.view);
+});
+
 function gotoFeature(v){
   if(isActive()){ showView(v); return; }
   pendingView=v;
   const mask=$("gateMask");
+  if(mask.classList.contains("open") && pendingView===v) return;
   $("gateMsg").textContent=""; $("codeInput").value="";
   mask.classList.remove("hidden");
   mask.classList.add("open");
@@ -1023,7 +1045,7 @@ function gotoFeature(v){
     setTimeout(()=>{ if(mask.classList.contains("open")) $("codeInput").focus({preventScroll:true}); },260);
   }
 }
-function closeGate(){ const gm=$("gateMask"); gm.classList.remove("open"); setTimeout(()=>gm.classList.add("hidden"),170); document.body.classList.remove("gate-open"); pendingView=null; }
+function closeGate(){ const gm=$("gateMask"); gm.classList.remove("open"); gm.classList.add("hidden"); document.body.classList.remove("gate-open"); pendingView=null; }
 
 const PREFIX_PLAN={GIFD:"d",GIFW:"w",GIFM:"m",GIFY:"y"};
 
@@ -1056,14 +1078,14 @@ async function doActivate(){
     const cur=getLic();
     if(cur && cur.exp>=exp){
       btn.disabled=false; btn.textContent="激活并进入";
-      $("gateMask").classList.remove("open"); $("gateMask").classList.add("hidden"); document.body.classList.remove("gate-open");
+      $("gateMask").classList.remove("open"); document.body.classList.remove("gate-open");
       showToast("当前授权有效期更长，无需重复激活");
       const pv0=pendingView; pendingView=null; if(pv0) setTimeout(()=>showView(pv0),260);
       return;
     }
     setLic({c:code,p:plan,exp:exp,at:Date.now()});
     btn.disabled=false; btn.textContent="激活并进入";
-    $("gateMask").classList.remove("open"); $("gateMask").classList.add("hidden"); document.body.classList.remove("gate-open");
+    $("gateMask").classList.remove("open"); document.body.classList.remove("gate-open");
     startTimer();
     const pv=pendingView; pendingView=null;
     showVipSuccess(plan, exp, ()=>{ if(pv) showView(pv); });
