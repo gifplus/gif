@@ -41,7 +41,7 @@
   .topnav .title{font-weight:700;font-size:17px;}
 
   /* 首页 */
-  .hero{text-align:center;margin:0 0 14px;}
+  .hero{text-align:center;margin:0 0 8px;}
   .hero .badge{
     display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--brand);
     background:#eaf2fc;border-radius:99px;padding:5px 12px;margin-bottom:8px;letter-spacing:1px;
@@ -50,8 +50,41 @@
   .hero p{color:var(--soft);font-size:12.5px;margin-top:4px;}
   .timer-box{margin:1px 0 0;}
   .timer-num{font-size:23px;font-weight:900;letter-spacing:.3px;color:#16375f;font-variant-numeric:tabular-nums;}
-  .timer-num.on{color:var(--brand);}
+  .timer-num.on{color:var(--brand);font-size:18.5px;}
   .timer-sub{font-size:11.5px;color:var(--soft);margin-top:4px;}
+  .timer-sub.on{font-size:10.5px;color:#93a2b8;margin-top:5px;}
+  .vip-pill{display:none;align-items:center;gap:6px;margin:0 auto 7px;width:max-content;
+    padding:4px 13px 4px 9px;border-radius:999px;
+    background:linear-gradient(135deg,#fff6d8 0%,#ffe08a 46%,#f6c94a 100%);
+    box-shadow:0 5px 14px rgba(203,155,44,.30),inset 0 0 0 1px rgba(255,255,255,.55);
+    color:#6b4a06;}
+  .vip-pill.show{display:inline-flex;}
+  .vip-pill .crown{font-size:13px;line-height:1;}
+  .vip-pill b{font-size:17px;font-weight:900;letter-spacing:1.6px;
+    background:linear-gradient(180deg,#8a5d05,#5c3c02);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .vip-pill i{font-style:normal;font-size:10.5px;font-weight:800;color:#8a6413;letter-spacing:.5px;}
+
+  /* 会员到账弹窗 */
+  .vip-mask{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;
+    background:rgba(12,22,38,.55);backdrop-filter:blur(3px);opacity:0;transition:opacity .22s;}
+  .vip-mask.show{opacity:1;}
+  .vip-mask.hidden{display:none;}
+  .vip-card{position:relative;width:290px;border-radius:24px;padding:26px 22px 22px;text-align:center;
+    background:linear-gradient(180deg,#ffffff 0%,#fffaf0 62%,#fff4d8 100%);
+    box-shadow:0 22px 60px rgba(10,24,44,.35),inset 0 0 0 1px rgba(255,255,255,.9);
+    transform:translateY(10px) scale(.94);transition:transform .26s cubic-bezier(.2,.9,.3,1.2);}
+  .vip-mask.show .vip-card{transform:none;}
+  .vip-seal{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:30px;background:linear-gradient(140deg,#ffe9a6,#f6c94a 55%,#e0a92c);
+    box-shadow:0 8px 20px rgba(214,164,42,.42),inset 0 0 0 2px rgba(255,255,255,.6);}
+  .vip-title{font-size:19px;font-weight:900;color:#243b56;letter-spacing:.5px;}
+  .vip-plan{margin-top:8px;display:inline-block;padding:3px 12px;border-radius:999px;font-size:11.5px;font-weight:800;
+    color:#7a5510;background:linear-gradient(135deg,#fff0c2,#ffdf8f);letter-spacing:.5px;}
+  .vip-exp{margin-top:10px;font-size:11.5px;color:#8c9ab0;line-height:1.6;}
+  .vip-btn{margin-top:18px;width:100%;border:0;border-radius:14px;padding:13px;font-size:14.5px;font-weight:800;color:#6b4a06;
+    background:linear-gradient(135deg,#ffe9a6,#f6c94a 55%,#e9b536);cursor:pointer;
+    box-shadow:0 8px 18px rgba(210,160,40,.35);}
+  .vip-btn:active{transform:scale(.98);}
 
   /* 激活弹层 */
   .gate-mask{position:fixed;inset:0;background:rgba(18,32,52,.46);display:flex;align-items:flex-end;justify-content:center;z-index:95;}
@@ -318,10 +351,11 @@
     <div class="hero">
       <div class="badge">● 本地处理 · 不上传 · 隐私保护</div>
       <div class="timer-box">
+        <div class="vip-pill" id="vipPill"><span class="crown">👑</span><b>VIP</b><i id="vipPlan">会员</i></div>
         <div class="timer-num" id="tNum">未激活</div>
         <div class="timer-sub" id="tSub">点击下方任意功能，输入卡密开始使用</div>
       </div>
-      <p>选择需要使用的功能</p>
+      <p id="heroTip">选择需要使用的功能</p>
     </div>
     <div class="home-grid">
       <button class="entry" onclick="gotoFeature('v2g')">
@@ -381,6 +415,17 @@
     <p class="dev-hint">GIF 工具箱 · 全部处理都在本机完成</p>
   </section>
 
+
+  <!-- ===== 会员到账弹窗 ===== -->
+  <div class="vip-mask hidden" id="vipMask">
+    <div class="vip-card">
+      <div class="vip-seal">👑</div>
+      <div class="vip-title">会员已到账</div>
+      <div class="vip-plan" id="vipPlanText">月卡会员</div>
+      <div class="vip-exp" id="vipExpText">有效期至 2026-12-31</div>
+      <button class="vip-btn" id="vipGo">开始使用</button>
+    </div>
+  </div>
 
   <!-- ===== 激活弹层 ===== -->
   <div class="gate-mask hidden" id="gateMask">
@@ -825,16 +870,43 @@ function fmtRemain(ms){
   return `剩余 ${d} 天 ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
 }
 function renderTimer(){
-  const lic=getLic(), num=$("tNum"), sub=$("tSub");
-  if(!lic){ num.textContent="未激活"; num.classList.remove("on"); sub.textContent="点击下方任意功能，输入卡密开始使用"; return; }
-  if(Date.now()>=lic.exp){ localStorage.removeItem(LIC_KEY); num.textContent="已过期"; num.classList.remove("on"); sub.textContent="输入新的卡密继续使用"; return; }
-  num.textContent=fmtRemain(lic.exp-Date.now()); num.classList.add("on");
+  const lic=getLic(), num=$("tNum"), sub=$("tSub"), pill=$("vipPill");
+  const off = ()=>{
+    num.textContent=""; sub.textContent=""; pill.classList.remove("show");
+    num.classList.remove("on"); sub.classList.remove("on"); $("heroTip").classList.remove("hidden");
+  };
+  if(!lic){ off(); num.textContent="未激活"; sub.textContent="点击下方任意功能，输入卡密开始使用"; return; }
+  if(Date.now()>=lic.exp){ localStorage.removeItem(LIC_KEY); off(); num.textContent="已过期"; sub.textContent="输入新的卡密继续使用"; return; }
+  pill.classList.add("show"); $("heroTip").classList.add("hidden");
+  $("vipPlan").textContent = (PLAN_NAMES[lic.p]||"会员") + "会员";
+  num.textContent=fmtRemain(lic.exp-Date.now());
+  num.classList.add("on"); sub.classList.add("on");
   const d=new Date(lic.exp);
   const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-  sub.textContent=`${PLAN_NAMES[lic.p]||"会员"} · 到期 ${ds}（到期自动失效）`;
+  sub.textContent=`到期 ${ds} · 到期后自动失效`;
 }
 function startTimer(){ clearInterval(timerId); renderTimer(); timerId=setInterval(renderTimer,1000); }
 function isActive(){ const l=getLic(); return !!l && Date.now()<l.exp; }
+
+let vipTimer=null;
+function showVipSuccess(plan, exp, cb){
+  $("vipPlanText").textContent = PLAN_NAMES[plan] + "会员";
+  const d=new Date(exp);
+  $("vipExpText").textContent = `有效期至 ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} · 到期自动失效`;
+  const mask=$("vipMask");
+  mask.classList.remove("hidden");
+  requestAnimationFrame(()=>mask.classList.add("show"));
+  let done=false;
+  const close=()=>{
+    if(done) return; done=true;
+    clearTimeout(vipTimer);
+    mask.classList.remove("show");
+    setTimeout(()=>{ mask.classList.add("hidden"); cb && cb(); }, 220);
+  };
+  $("vipGo").onclick=close;
+  mask.onclick=e=>{ if(e.target===mask) close(); };
+  vipTimer=setTimeout(close, 2600);
+}
 
 function gotoFeature(v){
   if(isActive()){ showView(v); return; }
@@ -887,10 +959,8 @@ async function doActivate(){
     btn.disabled=false; btn.textContent="激活并进入";
     $("gateMask").classList.add("hidden"); document.body.classList.remove("gate-open");
     startTimer();
-    const d=new Date(exp);
-    showToast(PLAN_NAMES[plan]+"激活成功，到期日 "+`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`);
     const pv=pendingView; pendingView=null;
-    if(pv) setTimeout(()=>showView(pv),260);
+    showVipSuccess(plan, exp, ()=>{ if(pv) showView(pv); });
   }catch(e){
     msg.textContent="校验失败，请检查网络后重试"; btn.disabled=false; btn.textContent="激活并进入";
   }
