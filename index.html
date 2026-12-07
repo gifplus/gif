@@ -447,6 +447,10 @@
   .col-drop .t2{font-size:10.5px;color:#7d8ca3;margin-top:2px;}
   .col-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
   .col-thumbs img{width:44px;height:44px;object-fit:cover;border-radius:8px;box-shadow:0 2px 6px rgba(30,60,100,.14);}
+  .col-tools{display:flex;gap:8px;margin-top:10px;}
+  .col-tools button{flex:1;border:1px dashed #bcd6f5;background:#f5f9ff;color:#1668f0;font-size:12px;font-weight:800;
+    padding:9px 0;border-radius:10px;cursor:pointer;font-family:inherit;}
+  .col-tools button:active{background:#e8f1ff;}
   .tmpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px;}
   .tmpl{border:1.5px solid #e2ecf7;border-radius:14px;padding:11px 12px;background:#fff;text-align:left;cursor:pointer;
     display:flex;align-items:center;gap:10px;transition:.18s;font-family:inherit;}
@@ -612,10 +616,14 @@
       <div class="col-drop" id="colDrop">
         <div class="icon">🧩</div>
         <div class="t1">点击选择或拖入照片（最多 64 张）</div>
-        <div class="t2">长图 / 横向 / 宫格 / 心形，全部本地合成</div>
+        <div class="t2">可反复添加照片，最多 64 张；手机一次只能选一张也能叠加</div>
         <input type="file" id="colFile" accept="image/*" multiple hidden>
       </div>
       <div class="col-thumbs" id="colThumbs"></div>
+      <div class="col-tools hidden" id="colTools">
+        <button id="colMore">＋ 继续添加照片</button>
+        <button id="colReset">清空重选</button>
+      </div>
 
       <div class="section-label" style="margin-top:16px;">拼图模板</div>
       <div class="tmpl-grid" id="colTmpl">
@@ -3271,23 +3279,45 @@ $("sExportBtn").addEventListener("click", async ()=>{
   }
 
   /* ---------- 读取照片 ---------- */
-  input.addEventListener("change", e=>{ if(e.target.files.length) loadFiles(e.target.files); input.value=""; });
+  input.addEventListener("change", e=>{ if(e.target.files.length) loadFiles(e.target.files,{append:true}); input.value=""; });
   drop.addEventListener("click", ()=>input.click());
   ["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.style.background="#eef6ff";}));
   ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.style.background="#f8fbff";}));
-  drop.addEventListener("drop", e=>{ if(e.dataTransfer.files.length) loadFiles(e.dataTransfer.files); });
+  drop.addEventListener("drop", e=>{ if(e.dataTransfer.files.length) loadFiles(e.dataTransfer.files,{append:true}); });
 
-  function loadFiles(list){
+  function loadFiles(list, opts){
+    opts=opts||{};
     let files=[...list].filter(f=>/^image\//.test(f.type));
     if(!files.length){ status.className="status"; status.textContent="请选择图片文件（JPG / PNG / WebP）。"; return; }
-    if(files.length>64) files=files.slice(0,64);
+    /* 追加模式：不清空已有照片，按 文件名+大小 去重 */
+    const base = opts.append ? items : [];
+    const seen = new Set(base.map(it=>it.key));
+    files = files.filter(f=>{
+      const k=(f.name||"img")+"|"+f.size;
+      if(seen.has(k)) return false;
+      seen.add(k); return true;
+    });
+    let room = 64 - base.length;
+    if(room<=0){ status.className="status"; status.textContent="已经有 64 张了，先删掉几张再加。"; return; }
+    if(files.length>room){
+      files=files.slice(0,room);
+      status.className="status"; status.textContent="最多 64 张，多出的已忽略。";
+    }
     const arr=new Array(files.length).fill(null);
     let done=0;
+    if(!files.length){ status.className="status"; status.textContent="这些照片已经在列表里了，不用重复添加。"; return; }
     files.forEach((f,i)=>{
       const url=URL.createObjectURL(f);
       const im=new Image();
-      im.onload=()=>{ arr[i]={img:im,url}; if(++done===files.length){ items=arr.filter(Boolean); afterLoad(); } };
-      im.onerror=()=>{ if(++done===files.length){ items=arr.filter(Boolean); afterLoad(); } };
+      const finish=(ok)=>{
+        if(ok) arr[i]={img:im,url,key:(f.name||"img")+"|"+f.size,file:f};
+        if(++done===files.length){
+          items = base.concat(arr.filter(Boolean));
+          afterLoad();
+        }
+      };
+      im.onload=()=>finish(true);
+      im.onerror=()=>{ URL.revokeObjectURL(url); finish(false); };
       im.src=url;
     });
   }
@@ -3298,9 +3328,19 @@ $("sExportBtn").addEventListener("click", async ()=>{
       im.addEventListener("click", ()=>{ items.splice(i,1); afterLoad(); });
       thumbs.appendChild(im);
     });
-    if(items.length){ wrap.classList.remove("hidden"); drawAll(); status.className="status ok"; status.textContent=`已加载 ${items.length} 张，点缩略图可移除`; }
-    else { wrap.classList.add("hidden"); status.textContent=""; }
+    if(items.length){
+      wrap.classList.remove("hidden"); $("colTools").classList.remove("hidden"); drawAll();
+      status.className="status ok"; status.textContent=`已加载 ${items.length} 张，点缩略图可移除，可继续添加`;
+    }
+    else { wrap.classList.add("hidden"); $("colTools").classList.add("hidden"); status.textContent=""; }
   }
+
+  $("colMore").addEventListener("click", ()=>input.click());
+  $("colReset").addEventListener("click", ()=>{
+    items.forEach(it=>{ try{URL.revokeObjectURL(it.url);}catch(_){}} );
+    items=[]; afterLoad();
+    status.className="status"; status.textContent="已清空，重新选择照片吧。";
+  });
 
   /* ---------- 工具 ---------- */
   function rr(ctx,x,y,w,h,r){
