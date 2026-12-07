@@ -422,6 +422,12 @@
   .img-row .dot{width:17px;height:17px;border-radius:50%;border:2px solid #cfdcf0;flex:0 0 17px;background:#fff;}
   .img-row.sel{border-color:#8fc0ff;background:#edf5ff;}
   .img-row.sel .dot{border-color:#1668f0;background:#1668f0;box-shadow:inset 0 0 0 3px #fff;}
+  .name-input{width:100%;margin-top:6px;border:1px solid #dbe6f4;background:#fff;border-radius:10px;
+    padding:10px 12px;font-size:12px;color:#2a3f59;font-family:inherit;}
+  .name-input:focus{outline:none;border-color:#8fc0ff;box-shadow:0 0 0 3px rgba(22,104,240,.10);}
+  .img-row .rn{width:100%;border:1px dashed #cfdcf0;background:#fff;border-radius:7px;padding:4px 7px;
+    font-size:11px;font-weight:800;color:#2a3f59;font-family:inherit;}
+  .img-row .rn:focus{outline:none;border-color:#1668f0;border-style:solid;}
   .img-row .pct{font-size:10px;font-weight:900;color:#0f9d6a;background:#e9f8f1;border-radius:8px;
     padding:3px 6px;flex:0 0 auto;}
   .img-row .dl{border:1px solid #dbe6f4;background:#fff;color:#1668f0;font-size:10.5px;font-weight:800;
@@ -693,7 +699,11 @@
         <button data-fmt="webp">WebP</button>
         <button data-fmt="png">PNG</button>
       </div>
-      <p class="note" id="cmpFmtTip">默认与上传的图片格式一致：PNG 来 PNG 走（有透明底照样保留），WebP 来 WebP 走。</p>
+      <div class="slider-label" style="margin-top:18px;">
+        <span class="name">自定义命名</span><span class="val" id="cmpNameCnt"></span>
+      </div>
+      <input class="name-input" id="cmpName" placeholder="留空＝沿用原文件名，压缩后可直接改" autocomplete="off" spellcheck="false">
+      <p class="note">压缩完成后，每张的文件名会变成可编辑输入框，点上去直接改；多张时自动加 -1、-2 后缀。</p>
 
       <div class="actions">
         <button class="btn primary" id="cmpRun">开始压缩</button>
@@ -3411,7 +3421,20 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
       const dot=document.createElement("span"); dot.className="dot";
       const th=document.createElement("img"); th.src=it.url; th.alt="";
       const m=document.createElement("div"); m.className="m";
-      const n=document.createElement("div"); n.className="n"; n.textContent=it.name;
+      let n;
+      if(it.out && !it.out.passthrough){
+        n=document.createElement("input");
+        n.className="rn"; n.value=it.out.name; n.spellcheck=false; n.autocomplete="off";
+        n.addEventListener("click",e=>e.stopPropagation());
+        n.addEventListener("input",()=>{
+          const v=n.value.trim();
+          if(!v){ it.out.name=""; return; }
+          it.out.name = ensureExt(v, extOf(it.out.mime || "image/jpeg"));
+        });
+        n.addEventListener("blur",()=>{ if(!n.value.trim()){ it.out.name=defaultOutName(it, items.indexOf(it)); n.value=it.out.name; } });
+      }else{
+        n=document.createElement("div"); n.className="n"; n.textContent=it.name;
+      }
       const s=document.createElement("div"); s.className="s";
       s.innerHTML = it.out
         ? `${it.w}×${it.h} · ${fmtSize(it.size)}<br>→ <b>${it.out.w}×${it.out.h} · ${fmtSize(it.out.blob.size)}</b>`
@@ -3489,10 +3512,7 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
   document.querySelectorAll("#cmpFmt button").forEach(b=>b.addEventListener("click",()=>{
     fmt=b.dataset.fmt;
     document.querySelectorAll("#cmpFmt button").forEach(x=>x.classList.toggle("active",x===b));
-    $("cmpFmtTip").textContent = fmt==="auto"
-      ? "默认与上传的图片格式一致：PNG 来 PNG 走（有透明底照样保留），WebP 来 WebP 走。"
-      : fmt==="png" ? "PNG 为无损格式，画质参数不生效，只能靠缩尺寸变小。"
-      : fmt==="jpeg" ? "JPEG 不支持透明，透明区域会填白底。" : "WebP 支持透明，同体积下通常比 JPG 更清晰。";
+    $("cmpNameCnt").textContent = fmt==="png" ? "PNG 无损，体积有限" : "";
   }));
 
   /* 输出格式：自动 = 与源图格式一致 */
@@ -3526,6 +3546,17 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
     return cv;
   }
   const toBlob=(cv,mime,q)=>new Promise(r=>cv.toBlob(b=>r(b),mime,q));
+  function extFromName(n){ const m=/\.([a-z0-9]+)$/i.exec(n||""); return m?m[1].toLowerCase():"jpg"; }
+  function ensureExt(v, ext){
+    const base=v.replace(/\.(jpe?g|png|webp)$/i,"");
+    return `${base}.${ext}`;
+  }
+  function defaultOutName(it, idx){
+    const g=($("cmpName").value||"").trim();
+    const ext=extFromName(it.out && it.out.name);
+    if(g) return ensureExt(items.length>1 ? `${g}-${idx+1}` : g, ext);
+    return `${baseName(it.name)}_压缩.${ext}`;
+  }
   /* 重编码反而变大时（小图/纯色图常见），保持原图不动 */
   function keepIfBigger(res, it, fmt){
     if(fmt==="auto" && res.blob && it.size && res.blob.size>=it.size){
@@ -3592,9 +3623,14 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
     if(!items.length){ st.className="status"; st.textContent="请先添加图片。"; return; }
     running=true;
     st.className="status"; st.textContent="压缩中…";
-    for(const it of items){
+    const idx=items.length;
+    for(let i=0;i<idx;i++){
+      const it=items[i];
       it.out=null;
       try{ it.out=await runOne(it); }catch(e){}
+      if(it.out && !it.out.passthrough){
+        try{ it.out.name=defaultOutName(it,i); }catch(e){}
+      }
     }
     render();
     const before=items.reduce((a,b)=>a+(b.size||0),0);
