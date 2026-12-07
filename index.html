@@ -397,6 +397,14 @@
 
 
   /* ============ 图片压缩 / 格式转换 ============ */
+  .presets4{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin-top:8px;}
+  .presets4 button{border:1px solid #dbe6f4;background:#f7faff;color:#3f5673;font-size:12px;font-weight:800;
+    padding:10px 4px;border-radius:11px;cursor:pointer;transition:all .15s;}
+  .presets4 button.active{background:#1668f0;border-color:#1668f0;color:#fff;box-shadow:0 4px 12px rgba(22,104,240,.26);}
+  .img-info{margin-top:10px;background:#f2f8ff;border:1px solid #dbeafb;border-radius:12px;padding:10px 12px;
+    font-size:11px;color:#40597a;line-height:1.65;}
+  .img-info b{color:#1257c8;font-weight:900;}
+  .img-info i{font-style:normal;color:#8b9ab0;}
   #view-compress .actions,#view-convert .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;}
   #view-compress .actions .btn.primary,#view-convert .actions .btn.primary{grid-column:1/-1;}
   #view-compress .actions .btn,#view-convert .actions .btn{padding:13px 10px;font-size:13.5px;letter-spacing:.5px;}
@@ -407,9 +415,11 @@
   .img-row img{width:40px;height:40px;object-fit:cover;border-radius:8px;flex:0 0 40px;background:#eef3f9;}
   .img-row .m{flex:1;min-width:0;}
   .img-row .n{font-size:11.5px;font-weight:800;color:#2a3f59;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .img-row .s{font-size:10.5px;color:#7d8ca3;margin-top:3px;line-height:1.45;}
+  .img-row .s{font-size:10px;color:#7d8ca3;margin-top:3px;line-height:1.5;letter-spacing:-.1px;}
   .img-row .s b{color:#0f9d6a;}
   .img-row .x{border:0;background:transparent;color:#b3c2d6;font-size:17px;line-height:1;cursor:pointer;padding:4px;}
+  .img-row .pct{font-size:10px;font-weight:900;color:#0f9d6a;background:#e9f8f1;border-radius:8px;
+    padding:3px 6px;flex:0 0 auto;}
   .img-row .dl{border:1px solid #dbe6f4;background:#fff;color:#1668f0;font-size:10.5px;font-weight:800;
     border-radius:8px;padding:5px 8px;cursor:pointer;flex:0 0 auto;}
 
@@ -645,35 +655,31 @@
         <div class="t2">支持 JPG / PNG / WebP，全部本地处理，不上传</div>
         <input type="file" id="cmpFile" accept="image/*" multiple hidden>
       </div>
+
+      <div class="img-info hidden" id="cmpInfo"></div>
       <div class="img-list" id="cmpList"></div>
 
-      <div class="section-label" style="margin-top:16px;">压缩方式</div>
-      <div class="seg" id="cmpMode">
-        <button class="active" data-mode="q">按画质</button>
-        <button data-mode="size">按体积</button>
-      </div>
-
-      <div id="cmpQBox">
-        <div class="slider-label" style="margin-top:18px;">
-          <span class="name">画质</span><span class="val" id="cmpQVal">80</span>
-        </div>
-        <input type="range" id="cmpQ" min="30" max="95" step="5" value="80">
+      <div class="section-label" style="margin-top:18px;">快速压缩到</div>
+      <div class="presets4" id="cmpPreset">
+        <button data-kb="200">200KB</button>
+        <button data-kb="500">500KB</button>
+        <button data-kb="1024">1MB</button>
+        <button data-kb="3072">3MB</button>
+        <button data-kb="0">自定义</button>
       </div>
 
       <div id="cmpSizeBox" class="hidden">
-        <div class="slider-label" style="margin-top:18px;">
+        <div class="slider-label" style="margin-top:16px;">
           <span class="name">目标体积</span><span class="val" id="cmpSizeVal">300 KB</span>
         </div>
-        <input type="range" id="cmpSize" min="50" max="2000" step="10" value="300">
+        <input type="range" id="cmpSize" min="50" max="3000" step="10" value="300">
       </div>
 
-      <div class="section-label" style="margin-top:16px;">最大边长</div>
-      <div class="seg" id="cmpEdge">
-        <button class="active" data-edge="0">不改变</button>
-        <button data-edge="1080">1080px</button>
-        <button data-edge="1440">1440px</button>
-        <button data-edge="2048">2048px</button>
+      <div class="slider-label" style="margin-top:18px;">
+        <span class="name">压缩质量</span><span class="val" id="cmpQVal">75</span>
       </div>
+      <input type="range" id="cmpQ" min="30" max="95" step="5" value="75">
+      <p class="note">数值越小压得越狠、画质损失越大；点上面「快速压缩到」会按目标体积自动试画质。</p>
 
       <div class="section-label" style="margin-top:16px;">输出格式</div>
       <div class="seg" id="cmpFmt">
@@ -3369,24 +3375,23 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
 
 /* ============ 图片压缩 ============ */
 (function(){
-  const drop=$("cmpDrop"), inp=$("cmpFile"), listEl=$("cmpList"), st=$("cmpStatus");
-  let items=[], mode="q", edge=0, fmt="auto";
+  const drop=$("cmpDrop"), inp=$("cmpFile"), listEl=$("cmpList"), st=$("cmpStatus"), info=$("cmpInfo");
+  let items=[], mode="q", fmt="auto", presetKB=0;
+  const qs=$("cmpQ"), sz=$("cmpSize");
 
   function addFiles(fs){
     const arr=[...fs].slice(0,10);
     if(!arr.length) return;
     if(items.length+arr.length>10){
       st.className="status"; st.textContent="最多 10 张，已只取前 10 张。";
+      arr.length=Math.max(0,10-items.length);
     }
-    let todo=arr.length;
     arr.forEach(f=>{
-      readImgFile(f).then(it=>{
-        it.file=f;
-        items.push(it);
-        render();
-      }).catch(()=>{
-        st.className="status"; st.textContent=`「${f.name}」打不开，可能是 HEIC 等浏览器不支持格式，请先转成 JPG。`;
-      }).finally(()=>{ if(--todo===0) render(); });
+      readImgFile(f).then(it=>{ it.file=f; items.push(it); render(); })
+        .catch(()=>{
+          st.className="status";
+          st.textContent=`「${f.name}」打不开，可能是 HEIC 等浏览器不支持格式，请先转成 JPG。`;
+        }).finally(render);
     });
   }
 
@@ -3398,15 +3403,18 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
       const m=document.createElement("div"); m.className="m";
       const n=document.createElement("div"); n.className="n"; n.textContent=it.name;
       const s=document.createElement("div"); s.className="s";
-      s.textContent=`${it.w}×${it.h} · ${fmtSize(it.size)}`;
-      if(it.out){
-        const rate=it.size? Math.round((1-it.out.blob.size/it.size)*100) : 0;
-        s.innerHTML=`${it.out.w}×${it.out.h} · <b>${fmtSize(it.out.blob.size)}</b>（省 ${rate}%）`;
-      }
+      s.innerHTML = it.out
+        ? `${it.w}×${it.h} · ${fmtSize(it.size)}<br>→ <b>${it.out.w}×${it.out.h} · ${fmtSize(it.out.blob.size)}</b>`
+        : `${it.w}×${it.h} · ${fmtSize(it.size)}`;
       m.appendChild(n); m.appendChild(s);
       const x=document.createElement("button"); x.className="x"; x.textContent="✕";
       x.addEventListener("click",()=>{ items.splice(i,1); render(); });
       row.appendChild(th); row.appendChild(m);
+      if(it.out && it.size){
+        const p=document.createElement("span"); p.className="pct";
+        p.textContent = it.out.passthrough ? "已达标" : "−"+Math.max(0,Math.round((1-it.out.blob.size/it.size)*100))+"%";
+        row.appendChild(p);
+      }
       if(it.out){
         const dl=document.createElement("button"); dl.className="dl"; dl.textContent="保存";
         dl.addEventListener("click",()=>saveBlob(it.out.blob, it.out.name));
@@ -3415,6 +3423,26 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
       row.appendChild(x);
       listEl.appendChild(row);
     });
+    renderInfo();
+  }
+
+  function renderInfo(){
+    if(!items.length){ info.classList.add("hidden"); return; }
+    const total=items.reduce((a,b)=>a+b.size,0);
+    const wmin=Math.min(...items.map(i=>i.w)), wmax=Math.max(...items.map(i=>i.w));
+    const hmin=Math.min(...items.map(i=>i.h)), hmax=Math.max(...items.map(i=>i.h));
+    const sizeTxt = (wmin===wmax&&hmin===hmax) ? `${items[0].w}×${items[0].h}` : `${wmin}×${hmin} ~ ${wmax}×${hmax}`;
+    let html=`原图 <b>${items.length}</b> 张 · 共 <b>${fmtSize(total)}</b> · 像素 ${sizeTxt}`;
+    const done=items.filter(i=>i.out);
+    if(done.length){
+      const after=done.reduce((a,b)=>a+b.out.blob.size,0);
+      const ow=done.map(i=>i.out.w), oh=done.map(i=>i.out.h);
+      const owmin=Math.min(...ow), owmax=Math.max(...ow), ohmin=Math.min(...oh), ohmax=Math.max(...oh);
+      const oTxt=(owmin===owmax&&ohmin===ohmax)?`${owmin}×${ohmin}`:`${owmin}×${ohmin} ~ ${owmax}×${ohmax}`;
+      html+=`<br>输出 <b>${done.length}</b> 张 · 共 <b>${fmtSize(after)}</b> · 像素 ${oTxt} <i>（总体积 −${Math.round((1-after/total)*100)}%）</i>`;
+    }
+    info.innerHTML=html;
+    info.classList.remove("hidden");
   }
 
   drop.addEventListener("click",()=>inp.click());
@@ -3423,25 +3451,45 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
   drop.addEventListener("dragleave",()=>drop.style.borderColor="");
   drop.addEventListener("drop",e=>{e.preventDefault();drop.style.borderColor=""; if(e.dataTransfer.files.length) addFiles(e.dataTransfer.files);});
 
-  document.querySelectorAll("#cmpMode button").forEach(b=>b.addEventListener("click",()=>{
-    mode=b.dataset.mode;
-    document.querySelectorAll("#cmpMode button").forEach(x=>x.classList.toggle("active",x===b));
-    $("cmpQBox").classList.toggle("hidden",mode!=="q");
-    $("cmpSizeBox").classList.toggle("hidden",mode!=="size");
+  function markPreset(kb){
+    document.querySelectorAll("#cmpPreset button").forEach(b=>b.classList.toggle("active", Number(b.dataset.kb)===kb));
+  }
+
+  document.querySelectorAll("#cmpPreset button").forEach(b=>b.addEventListener("click",()=>{
+    const kb=Number(b.dataset.kb);
+    presetKB=kb;
+    markPreset(kb);
+    if(kb===0){
+      mode="size";
+      $("cmpSizeBox").classList.remove("hidden");
+      sz.style.setProperty("--fill",(sz.value-50)/(2950)*100+"%");
+      return;
+    }
+    mode="size";
+    $("cmpSizeBox").classList.add("hidden");
+    if(items.length) runAll();
   }));
-  document.querySelectorAll("#cmpEdge button").forEach(b=>b.addEventListener("click",()=>{
-    edge=Number(b.dataset.edge);
-    document.querySelectorAll("#cmpEdge button").forEach(x=>x.classList.toggle("active",x===b));
-  }));
+
+  sz.addEventListener("input",()=>{
+    $("cmpSizeVal").textContent=sz.value+" KB";
+    sz.style.setProperty("--fill",(sz.value-50)/(2950)*100+"%");
+    presetKB=Number(sz.value);
+    markPreset(presetKB);
+  });
+
+  qs.addEventListener("input",()=>{
+    mode="q"; presetKB=0; markPreset(-1);
+    $("cmpSizeBox").classList.add("hidden");
+    $("cmpQVal").textContent=qs.value;
+    qs.style.setProperty("--fill",(qs.value-30)/65*100+"%");
+  });
+
   document.querySelectorAll("#cmpFmt button").forEach(b=>b.addEventListener("click",()=>{
     fmt=b.dataset.fmt;
     document.querySelectorAll("#cmpFmt button").forEach(x=>x.classList.toggle("active",x===b));
   }));
-  const qs=$("cmpQ"), sz=$("cmpSize");
-  qs.addEventListener("input",()=>{ $("cmpQVal").textContent=qs.value; qs.style.setProperty("--fill",((qs.value-30)/65*100)+"%"); });
-  sz.addEventListener("input",()=>{ $("cmpSizeVal").textContent=sz.value+" KB"; sz.style.setProperty("--fill",((sz.value-50)/1950*100)+"%"); });
 
-  function pickMime(it,quality){
+  function pickMime(it){
     if(fmt!=="auto") return "image/"+fmt;
     if(mode==="size") return WEBP_OK?"image/webp":"image/jpeg";
     if(it.type==="image/png"||it.type==="image/webp") return WEBP_OK?"image/webp":"image/jpeg";
@@ -3452,42 +3500,54 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
     let mime=pickMime(it);
     if(fmt==="png") mime="image/png";
     if(mode==="q"){
-      const q=Number(qs.value)/100;
-      const r=await encodeImg(it,{maxEdge:edge,mime,quality:q,});
+      const r=await encodeImg(it,{maxEdge:0,mime,quality:Number(qs.value)/100});
       return {...r,name:`${baseName(it.name)}_压缩.${extOf(mime)}`};
     }
-    /* 按体积：先按画质二分，再必要时缩小尺寸 */
-    const target=Number(sz.value)*1024;
-    let maxEdge=edge, best=null;
-    for(let edgePass=0; edgePass<3; edgePass++){
-      let lo=0.25, hi=0.96, found=null, fallback=null;
+    /* 按目标体积：先二分画质，压不下去再等比缩尺寸 */
+    const target=(presetKB||Number(sz.value))*1024;
+    if(it.size && it.size<=target && fmt==="auto"){
+      const srcMime=it.type||"image/jpeg";
+      return {blob:it.file, w:it.w, h:it.h, name:it.name, passthrough:true, mime:srcMime};
+    }
+    let maxEdge=0, best=null;
+    for(let pass=0; pass<4; pass++){
+      let lo=0.18, hi=0.96, found=null, fallback=null;
       for(let i=0;i<7;i++){
         const q=(lo+hi)/2;
-        const r=await encodeImg(it,{maxEdge:maxEdge,mime,quality:q});
+        const r=await encodeImg(it,{maxEdge,mime,quality:q});
         if(!fallback || r.blob.size<fallback.blob.size) fallback=r;
         if(r.blob.size<=target){ found=r; lo=q; } else { hi=q; }
       }
       best=found||fallback;
-      if(found || maxEdge) break;
-      maxEdge=Math.round(Math.max(it.w,it.h)*0.75);
-      if(maxEdge<400) break;
+      if(found) break;
+      const next = maxEdge ? Math.round(maxEdge*0.72) : Math.round(Math.max(it.w,it.h)*0.8);
+      if(next<420) break;
+      maxEdge=next;
     }
     return {...best,name:`${baseName(it.name)}_压缩.${extOf(mime)}`};
   }
 
-  $("cmpRun").addEventListener("click",async()=>{
+  let running=false;
+  async function runAll(){
+    if(running) return;
     if(!items.length){ st.className="status"; st.textContent="请先添加图片。"; return; }
+    running=true;
     st.className="status"; st.textContent="压缩中…";
-    for(const it of items){ try{ it.out=await runOne(it); }catch(e){ it.out=null; } }
+    for(const it of items){
+      it.out=null;
+      try{ it.out=await runOne(it); }catch(e){}
+    }
     render();
     const before=items.reduce((a,b)=>a+(b.size||0),0);
     const after=items.reduce((a,b)=>a+(b.out?b.out.blob.size:0),0);
     st.className="status ok";
-    st.textContent=`完成 ${items.filter(i=>i.out).length}/${items.length} 张，总体积 ${fmtSize(before)} → ${fmtSize(after)}`;
-    if(fmt==="png") st.textContent+="（PNG 为无损格式，画质参数不生效，想明显变小请用 WebP 或 JPG）";
-  });
+    st.textContent=`完成 ${items.filter(i=>i.out).length}/${items.length} 张，${fmtSize(before)} → ${fmtSize(after)}`;
+    if(fmt==="png") st.textContent+="（PNG 无损，画质参数无效，想明显变小请用 WebP 或 JPG）";
+    running=false;
+  }
 
-  $("cmpAll").addEventListener("click",()=>{
+  $("cmpRun").addEventListener("click", runAll);
+  $("cmpAll").addEventListener("click", ()=>{
     const done=items.filter(i=>i.out);
     if(!done.length){ st.className="status"; st.textContent="还没有压缩结果，先点「开始压缩」。"; return; }
     done.forEach((it,i)=>setTimeout(()=>saveBlob(it.out.blob,it.out.name), i*500));
