@@ -7,12 +7,12 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<title>白菜服务 · 图片与动图工具箱</title>
+<title>白菜服务</title>
 <meta name="description" content="视频转 GIF、图片转 GIF、背景去除、裁剪、压缩、格式转换等 11 个工具，全部在本机处理，文件不上传。">
 <meta name="theme-color" content="#f5f6f8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="白菜服务">
-<meta property="og:title" content="白菜服务 · 图片与动图工具箱">
+<meta property="og:title" content="白菜服务">
 <meta property="og:description" content="11 个图片与动图工具，全部在本机处理，文件不离开你的设备。">
 <meta property="og:image" content="og-share.png">
 <meta property="og:image:width" content="1200">
@@ -2128,7 +2128,7 @@ input[type=range]{height:26px;}
         <b>关于退款</b>
         <p>虚拟商品一经兑换即生效，原则上不支持无理由退款；兑换码未使用、重复购买或码本身有问题的，可联系换发同等时长。</p>
         <b>版权与许可</b>
-        <p>界面字体基于 Noto Sans CJK SC 子集化并改名（SIL OFL 1.1）；GIF 编解码使用 gif.js、omggif（MIT）；TIFF 解析使用 UTIF.js（MIT）；本地抠图使用 Google MediaPipe（Apache-2.0）。全部为允许商用的开源许可，逐项原文见 <a href="licenses.txt" target="_blank" rel="noopener">第三方许可声明</a>。</p>
+        <p>界面字体基于 Noto Sans CJK SC 子集化并改名（SIL OFL 1.1）；GIF 编解码使用 gif.js、omggif（MIT）；TIFF 解析使用 UTIF.js（MIT）；本地抠图使用 Google MediaPipe（Apache-2.0）。全部为允许商用的开源许可，逐项原文见 <a href="licenses.html">第三方许可声明</a>。</p>
       </div>
       <button class="svc-ok" id="svcOk" type="button">我知道了</button>
     </div>
@@ -2148,7 +2148,7 @@ const NAV = { home:null, gifhub:"动图工具", imghub:"图片工具", collage:"
   resize:"GIF 放大缩小", v2g:"视频转 GIF", crop:"GIF 裁剪", img:"图片转 GIF", bg:"GIF 背景去除", speed:"GIF 变速" };
 const ALL_VIEWS = ["home","gifhub","imghub","collage","compress","convert","icrop","idphoto","resize","v2g","crop","img","bg","speed"];
 const FEATURE_HUB = { resize:"gifhub", v2g:"gifhub", crop:"gifhub", img:"gifhub", bg:"gifhub", speed:"gifhub", collage:"imghub", compress:"imghub", convert:"imghub", icrop:"imghub", idphoto:"imghub" };
-let backTarget = "home";
+let backTarget = "home", curView = "home";
 /* 滑块填充同步：没点过时 <input range> 的 --fill 还是默认 50%，
    会导致「已填充色条」和「圆点」之间留一段空白或溢出 */
 function syncRangeFill(r){
@@ -2201,6 +2201,7 @@ function hidePageLoading(){
   }, wait);
 }
 function doShowView(name){
+  curView = name;
   ALL_VIEWS.forEach(v=>{ const el=$("view-"+v); if(el) el.classList.toggle("hidden", v!==name); });
   backTarget = FEATURE_HUB[name] || "home";
   const nav=$("topnav");
@@ -2209,12 +2210,31 @@ function doShowView(name){
   window.scrollTo(0,0);
   try{ syncAllRanges(); }catch(e){}
 }
-function showView(name){
-  const fire=()=>{ try{ window.dispatchEvent(new CustomEvent("viewshown",{detail:name})); }catch(e){} };
-  /* 视图全部常驻 DOM，切换零成本：直接切，不挂过渡遮罩（延迟感全来自原来的假进度条） */
-  doShowView(name); fire();
+function fireView(name){
+  try{ window.dispatchEvent(new CustomEvent("viewshown",{detail:name})); }catch(e){}
 }
-$("backBtn").addEventListener("click", ()=>showView(backTarget));
+function showView(name){
+  /* 视图全部常驻 DOM，切换零成本：直接切，不挂过渡遮罩（延迟感全来自原来的假进度条） */
+  const changed = name!==curView;
+  doShowView(name); fireView(name);
+  /* 记一条历史，手机自带返回/侧滑才能退回上一级，而不是退出页面 */
+  if(changed){ try{ history.pushState({v:name},""); }catch(e){} }
+}
+/* 系统返回 / 侧滑 / 左上角按钮 统一走这里 */
+function goBack(){
+  if(history.length>1 && history.state && (history.state.v || history.state.m)){ history.back(); }
+  else if(curView!=="home"){ showView(backTarget); }
+}
+$("backBtn").addEventListener("click", goBack);
+window.addEventListener("popstate", function(e){
+  const st=e.state||{};
+  /* 浮层先收掉 */
+  try{ if(typeof closeGateSilent==="function") closeGateSilent(); }catch(x){}
+  try{ if(typeof closeSvcSilent==="function") closeSvcSilent(); }catch(x){}
+  try{ if(typeof closeVipSilent==="function") closeVipSilent(); }catch(x){}
+  const v=st.v||"home";
+  if(v!==curView){ doShowView(v); fireView(v); }
+});
 
 /* ============ 激活码系统（本地校验，卡密哈希表） ============ */
 const LIC_KEY_OLD="gifplus_lic_v1";
@@ -2399,6 +2419,13 @@ function openGateFor(msg){
   void mask.offsetHeight;
   requestAnimationFrame(()=>{ requestAnimationFrame(()=>{ if(mask.classList.contains("open")) mask.classList.add("painted"); }); });
   document.body.classList.add("gate-open");
+  try{ history.pushState({v:curView,m:"gate"},""); }catch(e){}
+}
+function closeGateSilent(){
+  const gm=$("gateMask"); if(!gm) return;
+  gm.classList.remove("open"); gm.classList.add("hidden");
+  document.body.classList.remove("gate-open");
+  (typeof progReset==="function") && progReset();
 }
 let gatePendingEl=null;
 function vipGuard(label){
@@ -2545,7 +2572,12 @@ function gotoFeature(v){
   /* 现在所有功能都可以直接进去用（预览/上传/调参免费），只在导出时校验会员 */
   showView(v);
 }
-function closeGate(){ const gm=$("gateMask"); gm.classList.remove("open"); gm.classList.add("hidden"); document.body.classList.remove("gate-open"); pendingView=null; (typeof progReset==="function") && progReset(); }
+function closeGate(){
+  const hadState = history.state && history.state.m==="gate";
+  closeGateSilent();
+  pendingView=null;
+  if(hadState){ try{ history.back(); }catch(e){} }
+}
 
 const PREFIX_PLAN={GIFD:"d",GIFW:"w",GIFM:"m",GIFY:"y"};
 
@@ -2626,6 +2658,7 @@ async function doActivate(){
   btn.disabled=false; btn.textContent=(isActive()?"续费":"开通会员");
   $("gateMask").classList.remove("open"); document.body.classList.remove("gate-open");
   startTimer();
+try{ history.replaceState({v:"home"},""); }catch(e){}
   const pv=pendingView; pendingView=null;
   const replay=()=>{ const el=gatePendingEl; gatePendingEl=null; if(el){ try{ el.click(); }catch(e){} } };
   showVipSuccess(plan, exp, ()=>{ if(pv) showView(pv); else setTimeout(replay,120); });
@@ -6664,8 +6697,11 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
 (function(){
   const m=document.getElementById("svcMask"), b=document.getElementById("svcBtn"), ok=document.getElementById("svcOk");
   if(!m||!b) return;
-  const open=()=>{ m.classList.remove("hidden"); requestAnimationFrame(()=>m.classList.add("show")); document.body.classList.add("gate-open"); };
-  const close=()=>{ m.classList.remove("show"); setTimeout(()=>m.classList.add("hidden"),200); document.body.classList.remove("gate-open"); };
+  function hideSvc(){ m.classList.remove("show"); setTimeout(()=>m.classList.add("hidden"),200); document.body.classList.remove("gate-open"); }
+  window.closeSvcSilent = hideSvc;
+  const open=()=>{ m.classList.remove("hidden"); requestAnimationFrame(()=>m.classList.add("show")); document.body.classList.add("gate-open");
+                   try{ history.pushState({v:curView,m:"svc"},""); }catch(e){} };
+  const close=()=>{ const had=history.state && history.state.m==="svc"; hideSvc(); if(had){ try{ history.back(); }catch(e){} } };
   b.addEventListener("click", open);
   ok && ok.addEventListener("click", close);
   m.addEventListener("click", e=>{ if(e.target===m) close(); });
