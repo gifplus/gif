@@ -521,6 +521,7 @@
 
 
   /* ---------- 图片裁剪页 ---------- */
+  #idpStage{height:248px;}
   .ic-stage{position:relative;margin-top:12px;height:320px;border-radius:14px;overflow:hidden;
     background:#e9eff8;touch-action:none;box-shadow:inset 0 1px 3px rgba(30,60,100,.08);}
   .ic-stage canvas{display:block;width:100%;height:100%;}
@@ -606,6 +607,7 @@
   #view-idphoto .actions .btn.primary{grid-column:1/-1;}
   #view-idphoto .actions .btn{padding:13px 10px;font-size:13.5px;letter-spacing:.5px;}
 
+  .dev-tag{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:6px;background:#fff2dd;color:#c07a1c;font-size:10px;font-weight:700;font-style:normal;vertical-align:1px;}
   /* 证件照：抠图模型加载进度条 */
   .idp-load{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#f2f7ff;border:1px solid #dbe9ff;}
   .idp-load.hidden{display:none;}
@@ -1122,7 +1124,7 @@
         </div>
         <div class="idp-seg" id="idpMode">
           <button class="on" data-m="orig"><b>保持原背景</b><small>不抠图，原样输出</small></button>
-          <button data-m="cut"><b>更换背景</b><small>抠出人像，换标准底色</small></button>
+          <button data-m="cut"><b>更换背景<i class="dev-tag">开发中</i></b><small>抠出人像，换标准底色</small></button>
         </div>
         <div id="idpBgBox" class="hidden">
           <div class="idp-sw" id="idpSw"></div>
