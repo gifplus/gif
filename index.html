@@ -1623,11 +1623,12 @@ function doShowView(name){
   try{ syncAllRanges(); }catch(e){}
 }
 function showView(name){
-  if(name==="home"){ doShowView(name); return; }
+  const fire=()=>{ try{ window.dispatchEvent(new CustomEvent("viewshown",{detail:name})); }catch(e){} };
+  if(name==="home"){ doShowView(name); fire(); return; }
   const ok=showPageLoading(NAV[name]||"");
   if(!ok){ doShowView(name); return; }
   requestAnimationFrame(()=>{ requestAnimationFrame(()=>{
-    doShowView(name);
+    doShowView(name); fire();
     requestAnimationFrame(()=>requestAnimationFrame(hidePageLoading));
   }); });
 }
@@ -4889,6 +4890,7 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
   const bgBox=document.getElementById("idpBgBox"), volBox=document.getElementById("idpVol");
   const volHint=document.getElementById("idpVolHint"), certSub=document.getElementById("idpCertSub");
   const zb=document.getElementById("idpZoom"), zVal=document.getElementById("idpZoomVal");
+  window.addEventListener("viewshown", e=>{ if(e.detail==="idphoto" && !segBad) loadSeg().catch(()=>{}); });
 
   const LABEL={0:"底色不限",1:"白底",2:"蓝底或白底",3:"白底或淡蓝"};
   const SUGGEST={0:"#FFFFFF",1:"#FFFFFF",2:"#2E7CD6",3:"#FFFFFF"};
@@ -5300,81 +5302,93 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
     const w=Math.max(2,Math.round(nw*k)), h=Math.max(2,Math.round(nh*k));
     const wc=document.createElement("canvas"); wc.width=w; wc.height=h;
     const ctx=wc.getContext("2d",{willReadFrequently:true});
+    ctx.imageSmoothingQuality="high";
     ctx.drawImage(source,0,0,w,h);
     const d=ctx.getImageData(0,0,w,h).data;
+    const N=w*h;
 
     const ref=borderRef(d,w,h);
     const R=ref.R, G=ref.G, B=ref.B;
 
-    const bg=new Uint8Array(w*h);
-    const stack=[];
-    const push=(x,y)=>{
-      const i=y*w+x;
-      if(bg[i]) return;
-      const p=i*4;
-      const dist=Math.abs(d[p]-R)+Math.abs(d[p+1]-G)+Math.abs(d[p+2]-B);
-      if(dist>tol) return;
-      bg[i]=1; stack.push(i);
-    };
-    for(let x=0;x<w;x++){ push(x,0); push(x,h-1); }
-    for(let y=0;y<h;y++){ push(0,y); push(w-1,y); }
-    while(stack.length){
-      const i=stack.pop(), x=i%w, y=(i-x)/w;
-      if(x>0) push(x-1,y);
-      if(x<w-1) push(x+1,y);
-      if(y>0) push(x,y-1);
-      if(y<h-1) push(x,y+1);
-    }
-    /* 二次生长：把贴边阴影/渐变背景收进来（只在已判定背景的相邻处扩，不会越过人像边界） */
-    const tol2=Math.max(110, Math.min(126, tol*2.3));
-    for(let pass=0;pass<14;pass++){
-      let changed=false;
-      for(let i=0;i<w*h;i++){
-        if(bg[i]) continue;
-        const x=i%w;
-        if((x>0&&bg[i-1])||(x<w-1&&bg[i+1])||(i>=w&&bg[i-w])||(i<w*h-w&&bg[i+w])){
-          const p=i*4;
-          const dd=Math.abs(d[p]-R)+Math.abs(d[p+1]-G)+Math.abs(d[p+2]-B);
-          if(dd<=tol2){ bg[i]=1; changed=true; }
-        }
-      }
-      if(!changed) break;
-    }
-    /* 收缩 1px：去掉边缘混色，换底色后不留彩边（基于快照，避免逐格连锁扩散） */
-    const bgSnap=bg.slice();
+    /* 逐像素色差 + 局部梯度：梯度大的地方视为人像轮廓，泛洪不许越过 */
+    const dist=new Int32Array(N), grad=new Uint8Array(N);
     for(let y=0;y<h;y++){
       for(let x=0;x<w;x++){
-        const i=y*w+x; if(bgSnap[i]) continue;
-        if((x>0&&bgSnap[i-1])||(x<w-1&&bgSnap[i+1])||(y>0&&bgSnap[i-w])||(y<h-1&&bgSnap[i+w])) bg[i]=1;
+        const i=y*w+x, p=i*4;
+        dist[i]=Math.abs(d[p]-R)+Math.abs(d[p+1]-G)+Math.abs(d[p+2]-B);
+        let g=0;
+        if(x<w-1){
+          const q=p+4;
+          g=Math.max(g, Math.abs(d[p]-d[q]), Math.abs(d[p+1]-d[q+1]), Math.abs(d[p+2]-d[q+2]));
+        }
+        if(y<h-1){
+          const q=p+w*4;
+          g=Math.max(g, Math.abs(d[p]-d[q]), Math.abs(d[p+1]-d[q+1]), Math.abs(d[p+2]-d[q+2]));
+        }
+        grad[i]=Math.min(255,g);
       }
     }
+    const GT=42, CAP=132;
+    const mask=new Uint8Array(N);
+    const stack=new Int32Array(N);
+    let sp=0;
+    const seed=(i)=>{
+      if(mask[i]) return;
+      if(dist[i]<=tol && grad[i]<=GT){ mask[i]=1; stack[sp++]=i; }
+    };
+    for(let x=0;x<w;x++){ seed(x); seed((h-1)*w+x); }
+    for(let y=0;y<h;y++){ seed(y*w); seed(y*w+w-1); }
+    while(sp>0){
+      const i=stack[--sp], x=i%w, y=(i-x)/w;
+      const nb=[x>0?i-1:-1, x<w-1?i+1:-1, y>0?i-w:-1, y<h-1?i+w:-1];
+      for(let t=0;t<4;t++){
+        const j=nb[t]; if(j<0||mask[j]) continue;
+        if(dist[j]<=tol && grad[j]<=GT){ mask[j]=1; stack[sp++]=j; }
+      }
+    }
+    /* 补边：贴着背景、颜色仍接近、且不是边缘的像素，收 2 轮（处理渐变/阴影过渡） */
+    for(let round=0;round<2;round++){
+      const add=[];
+      for(let i=0;i<N;i++){
+        if(mask[i]) continue;
+        const x=i%w;
+        let n=0;
+        if(x>0&&mask[i-1]) n++;
+        if(x<w-1&&mask[i+1]) n++;
+        if(i>=w&&mask[i-w]) n++;
+        if(i<N-w&&mask[i+w]) n++;
+        if(n>=3 && dist[i]<=CAP && grad[i]<=GT) add.push(i);
+      }
+      add.forEach(i=>{ mask[i]=1; });
+    }
+    /* 收缩 1px：去掉轮廓上的混色边，换底色后不留彩边 */
+    const snap=mask.slice();
+    for(let y=0;y<h;y++){
+      for(let x=0;x<w;x++){
+        const i=y*w+x; if(snap[i]) continue;
+        if((x>0&&snap[i-1])||(x<w-1&&snap[i+1])||(y>0&&snap[i-w])||(y<h-1&&snap[i+w])) mask[i]=1;
+      }
+    }
+
+    /* 边界碎片度 */
+    let remain=0, edge=0;
+    for(let i=0;i<N;i++){
+      if(mask[i]) continue;
+      remain++;
+      const x=i%w;
+      if((x>0&&mask[i-1])||(x<w-1&&mask[i+1])||(i>=w&&mask[i-w])||(i<N-w&&mask[i+w])) edge++;
+    }
+    const frag=edge/Math.max(1,4*Math.sqrt(Math.max(1,remain)));
+
     const mc=document.createElement("canvas"); mc.width=w; mc.height=h;
     const mctx=mc.getContext("2d");
     const md=mctx.createImageData(w,h);
-    let remain=0;
-    for(let i=0;i<w*h;i++){
-      const a=bg[i]?0:255;
-      md.data[i*4]=255; md.data[i*4+1]=255; md.data[i*4+2]=255; md.data[i*4+3]=a;
-      if(!bg[i]) remain++;
+    for(let i=0;i<N;i++){
+      md.data[i*4]=255; md.data[i*4+1]=255; md.data[i*4+2]=255;
+      md.data[i*4+3]=mask[i]?0:255;
     }
     mctx.putImageData(md,0,0);
-    /* 边界碎片度：人像轮廓应是连续一圈，碎成渣说明背景太杂 */
-    let edge=0;
-    for(let y=0;y<h;y++){
-      for(let x=0;x<w;x++){
-        const i=y*w+x; if(bg[i]) continue;
-        if((x>0&&bg[i-1])||(x<w-1&&bg[i+1])||(y>0&&bg[i-w])||(y<h-1&&bg[i+w])) edge++;
-      }
-    }
-    const frag=edge/Math.max(1,4*Math.sqrt(Math.max(1,remain)));
-    let residue=0;
-    const rtol=Math.max(tol*1.35,100);
-    for(let i=0;i<w*h;i++){
-      if(bg[i]) continue;
-      const p=i*4;
-      if(Math.abs(d[p]-R)+Math.abs(d[p+1]-G)+Math.abs(d[p+2]-B)<=rtol) residue++;
-    }
-    return {canvas:mc, keep:remain/(w*h), share:ref.share, spread:ref.spread, frag:frag, residue:residue/(w*h)};
+    return {canvas:mc, keep:remain/N, share:ref.share, spread:ref.spread, frag:frag};
   }
 
   function maskScore(k){
@@ -5382,27 +5396,76 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
     return k<0.25 ? k*60 : (1-k)*60;
   }
 
+  /* ---------- AI 人像分割（MediaPipe selfie） ---------- */
+  let segModel=null, segLoad=null, segBad=false;
+  function loadSeg(){
+    if(segModel) return Promise.resolve(segModel);
+    if(segLoad) return segLoad;
+    segLoad=(async()=>{
+      const mod=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
+      const fs=await mod.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+      segModel=await mod.ImageSegmenter.createFromOptions(fs,{
+        baseOptions:{modelAssetPath:"selfie_segmenter.tflite"},
+        outputCategoryMask:false, outputConfidenceMasks:true, runningMode:"IMAGE"
+      });
+      return segModel;
+    })().catch(e=>{ segBad=true; segLoad=null; throw e; });
+    return segLoad;
+  }
+
+  function segMask(source){
+    const res=segModel.segment(source);
+    const list=res.confidenceMasks||[];
+    if(!list.length){ if(res.close) res.close(); throw new Error("no mask"); }
+    const m=list[list.length-1];
+    const mw=m.width, mh=m.height;
+    const v=m.getAsFloat32Array();
+    const mc=document.createElement("canvas"); mc.width=mw; mc.height=mh;
+    const mx=mc.getContext("2d");
+    const id=mx.createImageData(mw,mh);
+    let person=0;
+    for(let i=0;i<mw*mh;i++){
+      let p=v[i];
+      p=p<0?0:p>1?1:p;
+      id.data[i*4]=255; id.data[i*4+1]=255; id.data[i*4+2]=255;
+      id.data[i*4+3]=Math.round(p*255);
+      if(p>0.5) person++;
+    }
+    mx.putImageData(id,0,0);
+    if(res.close) res.close();
+    return {canvas:mc, keep:person/(mw*mh)};
+  }
+
   async function ensureCut(){
     if(!img) return null;
     if(cut) return cut;
     if(cutPromise) return cutPromise;
-    st.className="status"; st.textContent="正在抠出人像…";
-    await new Promise(r=>setTimeout(r,40));
+    st.className="status"; st.textContent="正在准备抠图…";
+    await new Promise(r=>setTimeout(r,30));
     const ver=++seq;
     cutPromise=(async()=>{
       try{
-        /* 容差基线：按四角背景散布估计，纯背景约 95；再逐步回退防止把人像吃掉 */
-        const probe=buildMask(img,60);
-        let tol=Math.max(62,Math.min(118, Math.round(probe.spread*2.6+78)));
-        let m=buildMask(img,tol);
-        if(m.keep<0.30){
-          for(const t of [Math.round(tol*0.72), Math.round(tol*0.5), 45]){
+        let mask=null, ai=false;
+        if(!segBad){
+          if(!segModel){ st.className="status"; st.textContent="首次使用 AI 抠图，正在下载人像模型（约 1MB）…"; }
+          try{
+            await Promise.race([loadSeg(), new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),20000))]);
             if(ver!==seq) return null;
-            const mm=buildMask(img,t);
-            if(mm.keep>=0.30){ m=mm; tol=t; break; }
-          }
+            st.className="status"; st.textContent="正在识别人像…";
+            const m=segMask(img);
+            if(m.keep>0.12 && m.keep<0.96){ mask=m; ai=true; }
+          }catch(e){ console.warn("[seg]",e); }
         }
-        const mask=m;
+        if(!mask){
+          if(ver!==seq) return null;
+          st.className="status"; st.textContent="正在按背景颜色抠图…";
+          await new Promise(r=>setTimeout(r,30));
+          const probe=buildMask(img,40);
+          const tol=Math.max(30,Math.min(58,Math.round(28+probe.spread*1.5)));
+          mask=(tol===40)?probe:buildMask(img,tol);
+        }
+        if(ver!==seq||!mask) return null;
+
         const nw=img.naturalWidth||img.width, nh=img.naturalHeight||img.height;
         const long=Math.min(Math.max(nw,nh), 1600);
         const k=long/Math.max(nw,nh);
@@ -5416,20 +5479,25 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
         cctx.drawImage(mask.canvas,0,0,cw,ch);
         cctx.globalCompositeOperation="source-over";
         cut={canvas:cc,w:cw,h:ch,keep:mask.keep};
-        cutWarn = mask.keep<0.14 ? "没识别出明显背景，可能是背景和人物颜色太接近；建议换一张纯色背景的照片。"
-                 : mask.keep>0.92 ? "背景范围识别过大，可能把人像也算进背景了；建议换张背景更干净的照片。"
-                 : mask.frag>3.2 ? "这张背景比较杂，抠出来的边缘会比较碎；建议换纯色墙面前拍的照片，效果更稳。"
-                 : "";
+
+        if(mask.keep<0.12){
+          cutWarn="没识别到人像，可能这张照片里人太小或角度太偏；换一张正面照再试。";
+        } else if(mask.keep>0.96){
+          cutWarn="整张都被判成人像了，换张背景更干净的照片会更稳。";
+        } else {
+          cutWarn="";
+        }
         st.className=cutWarn?"status bad":"status ok";
-        st.textContent=cutWarn||"抠图完成，可以换个底色了";
-      }catch(e){ console.error(e); st.className="status bad"; st.textContent="抠图失败，可以先按原背景保存"; }
-      finally{ cutPromise=null; }
+        st.textContent=cutWarn||(ai?"AI 抠图完成，可以换个底色了":"抠图完成（AI 模型没加载成功，用的是颜色抠图，复杂背景可能不准）");
+      }catch(e){
+        console.error(e);
+        st.className="status bad"; st.textContent="抠图失败，可以先按原背景保存";
+      }finally{ cutPromise=null; }
       return cut;
     })();
     return cutPromise;
   }
 
-  /* ---------- 几何 ---------- */
   function src(){ return (mode==="cut"&&cut)?cut:{w:srcW,h:srcH}; }
   function rectOf(){
     const sp=src(); if(!sp.w) return null;
