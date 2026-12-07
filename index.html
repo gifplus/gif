@@ -746,11 +746,6 @@
       </div>
       <input type="range" id="cnvQ" min="40" max="100" step="2" value="88">
 
-      <div class="slider-label" style="margin-top:16px;">
-        <span class="name">透明区域的底色</span><span class="val" id="cnvBgVal">#FFFFFF</span>
-      </div>
-      <p class="s-hint">转 JPG / BMP / ICO 时，透明部分会被这个颜色填上</p>
-      <input type="color" id="cnvBg" value="#ffffff" style="width:100%;height:44px;border:1px solid #dbe6f4;border-radius:12px;padding:4px;background:#fff;cursor:pointer;">
 
       <div class="slider-label" style="margin-top:16px;">
         <span class="name">自定义命名</span><span class="val"></span>
@@ -3816,10 +3811,10 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
   }
 
   const FMT_HINT={
-    jpeg:"JPG：有损压缩、体积最小、到处都能打开；不支持透明，透明区会填成底色。",
+    jpeg:"JPG：有损压缩、体积最小；JPG 不支持透明通道，原图有透明的会自动填白。",
     png:"PNG：无损、保留透明，体积偏大；适合截图、Logo、要反复编辑的图。",
     webp:"WebP：同样画质下比 JPG 小 25–35%，支持透明，现代浏览器与微信都认。",
-    bmp:"BMP：无损且不压缩，体积最大，只用于特殊老系统或打印软件的导入。",
+    bmp:"BMP：无损且不压缩，体积最大，只用于特殊老系统或打印软件的导入；不支持透明，透明处自动填白。",
     ico:"ICO：Windows 图标格式，会自动缩到 256px 以内并保留透明，适合做 favicon。"
   };
   const FMT_EXT={jpeg:"jpg",png:"png",webp:"webp",bmp:"bmp",ico:"ico"};
@@ -3877,7 +3872,7 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
   }
   async function convertOne(it, idx){
     const q=Number($("cnvQ").value)/100;
-    const bg=$("cnvBg").value;
+    const bg="#ffffff";
     if(fmt==="bmp"){
       const c=fitCanvas(it, bg);
       return {blob:canvasToBMP(c), w:c.width, h:c.height, mime:"image/bmp"};
@@ -3957,7 +3952,6 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
     items=[]; render(); st.textContent=""; st.className="status";
   });
 
-  $("cnvBg").addEventListener("input",()=>{ $("cnvBgVal").textContent=$("cnvBg").value.toUpperCase(); });
   $("cnvFmtHint").textContent=FMT_HINT.jpeg;
 })();
 </script>
