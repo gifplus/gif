@@ -1113,7 +1113,7 @@
         </div>
         <div id="idpBgBox" class="hidden">
           <div class="idp-sw" id="idpSw"></div>
-          <p class="s-hint" id="idpBgHint" style="margin-top:9px;text-align:left;">自动识别纯色背景；背景杂乱的合照效果会差，建议用纯色墙面前拍的照片。</p>
+          <p class="s-hint" id="idpBgHint" style="margin-top:9px;text-align:left;">AI 自动识别人像轮廓；纯色背景效果最好，合影建议只放一个人。</p>
         </div>
 
         <div class="section-label">保存选项</div>
@@ -5402,14 +5402,25 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
     if(segModel) return Promise.resolve(segModel);
     if(segLoad) return segLoad;
     segLoad=(async()=>{
-      const mod=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
-      const fs=await mod.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
-      segModel=await mod.ImageSegmenter.createFromOptions(fs,{
-        baseOptions:{modelAssetPath:"selfie_segmenter.tflite"},
-        outputCategoryMask:false, outputConfidenceMasks:true, runningMode:"IMAGE"
-      });
-      return segModel;
-    })().catch(e=>{ segBad=true; segLoad=null; throw e; });
+      const bases=[
+        "./",
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14",
+        "https://unpkg.com/@mediapipe/tasks-vision@0.10.14"
+      ];
+      let lastErr=null;
+      for(const base of bases){
+        try{
+          const mod=await import((base==="./"?"./":base+"/")+"vision_bundle.mjs");
+          const fs=await mod.FilesetResolver.forVisionTasks(base==="./"?"./":base+"/wasm");
+          segModel=await mod.ImageSegmenter.createFromOptions(fs,{
+            baseOptions:{modelAssetPath:"selfie_segmenter.tflite"},
+            outputCategoryMask:false, outputConfidenceMasks:true, runningMode:"IMAGE"
+          });
+          return segModel;
+        }catch(e){ lastErr=e; console.warn("[seg] cdn failed",base,e&&e.message); }
+      }
+      throw lastErr||new Error("seg load failed");
+    })().catch(e=>{ segLoad=null; throw e; });
     return segLoad;
   }
 
@@ -5436,6 +5447,102 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
     return {canvas:mc, keep:person/(mw*mh)};
   }
 
+  /* 用 AI 掩膜做边缘精修：半透明像素按背景色反解原色（去蓝边/光环），并轻度收边 */
+  function refineCut(source, mask, cw, ch){
+    const c=document.createElement("canvas"); c.width=cw; c.height=ch;
+    const x=c.getContext("2d");
+    x.imageSmoothingQuality="high";
+    x.drawImage(source,0,0,cw,ch);
+    const srcData=x.getImageData(0,0,cw,ch);
+    const al=document.createElement("canvas"); al.width=cw; al.height=ch;
+    const ax=al.getContext("2d");
+    ax.imageSmoothingQuality="high";
+    ax.drawImage(mask.canvas,0,0,cw,ch);
+    const am=ax.getImageData(0,0,cw,ch).data;
+
+    // 背景色栅格估计（32×32 单元，取纯背景像素均值）
+    const GX=96, GY=96;
+    const bgR=new Float32Array(GX*GY), bgG=new Float32Array(GX*GY), bgB=new Float32Array(GX*GY), bgN=new Float32Array(GX*GY);
+    for(let y=0;y<ch;y++){
+      const gy=Math.min(GY-1,(y*GY/ch)|0);
+      for(let xx=0;xx<cw;xx++){
+        const i=(y*cw+xx)*4;
+        if(am[i+3]<14){
+          const g=gy*GX+Math.min(GX-1,(xx*GX/cw)|0);
+          bgR[g]+=srcData.data[i]; bgG[g]+=srcData.data[i+1]; bgB[g]+=srcData.data[i+2]; bgN[g]++;
+        }
+      }
+    }
+    // 补齐空单元（用周围均值）
+    for(let g=0;g<GX*GY;g++){
+      if(bgN[g]>0){ bgR[g]/=bgN[g]; bgG[g]/=bgN[g]; bgB[g]/=bgN[g]; }
+    }
+    for(let g=0;g<GX*GY;g++){
+      if(bgN[g]>0) continue;
+      let r=0,gg=0,b=0,n=0;
+      const gx=g%GX, gy=(g/GX)|0;
+      for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
+        const nx=gx+dx, ny=gy+dy;
+        if(nx<0||ny<0||nx>=GX||ny>=GY) continue;
+        const k=ny*GX+nx; if(bgN[k]>0){ r+=bgR[k]; gg+=bgG[k]; b+=bgB[k]; n++; }
+      }
+      if(n){ bgR[g]=r/n; bgG[g]=gg/n; bgB[g]=b/n; bgN[g]=1; }
+    }
+    // 前景色栅格估计（用于未知区判断前景/背景）
+    const fgR=new Float32Array(GX*GY), fgG=new Float32Array(GX*GY), fgB=new Float32Array(GX*GY), fgN=new Float32Array(GX*GY);
+    for(let y=0;y<ch;y++){
+      const gy=Math.min(GY-1,(y*GY/ch)|0);
+      for(let xx=0;xx<cw;xx++){
+        const i=(y*cw+xx)*4;
+        if(am[i+3]>230){
+          const g=gy*GX+Math.min(GX-1,(xx*GX/cw)|0);
+          fgR[g]+=srcData.data[i]; fgG[g]+=srcData.data[i+1]; fgB[g]+=srcData.data[i+2]; fgN[g]++;
+        }
+      }
+    }
+    for(let g=0;g<GX*GY;g++) if(fgN[g]>0){ fgR[g]/=fgN[g]; fgG[g]/=fgN[g]; fgB[g]/=fgN[g]; }
+
+    // 1px 收边：3×3 取最小 alpha，去掉贴边的背景色残留
+    const aTmp=new Uint8ClampedArray(cw*ch);
+    for(let i=0;i<cw*ch;i++) aTmp[i]=am[i*4+3];
+    const aMin=new Uint8ClampedArray(cw*ch);
+    for(let y=0;y<ch;y++)for(let xx=0;xx<cw;xx++){
+      let mn=255;
+      for(let dy=-1;dy<=1;dy++){
+        const yy=y+dy; if(yy<0||yy>=ch) continue;
+        for(let dx=-1;dx<=1;dx++){
+          const nx2=xx+dx; if(nx2<0||nx2>=cw) continue;
+          const v=aTmp[yy*cw+nx2]; if(v<mn) mn=v;
+        }
+      }
+      aMin[y*cw+xx]=mn;
+    }
+    let maxA=0;
+    for(let y=0;y<ch;y++){
+      const gy=Math.min(GY-1,(y*GY/ch)|0);
+      for(let xx=0;xx<cw;xx++){
+        const i=(y*cw+xx)*4;
+        const g=gy*GX+Math.min(GX-1,(xx*GX/cw)|0);
+        let a=Math.min(am[i+3],aMin[y*cw+xx])/255;
+        a=Math.min(1,Math.max(0,a-0.02));
+        a=a<=0?0:(a>=1?1:Math.pow(a,1.25));
+        const br=bgR[g]||240, bg=bgG[g]||240, bb=bgB[g]||240;
+        let R=srcData.data[i], G=srcData.data[i+1], B=srcData.data[i+2];
+        if(a>0.03 && a<0.97){
+          // 反解前景色：F=(C-(1-a)*B)/a，去掉背景混色（蓝边/白边）
+          const fr=(R-(1-a)*br)/a, fgv=(G-(1-a)*bg)/a, fb=(B-(1-a)*bb)/a;
+          R=Math.max(0,Math.min(255,fr)); G=Math.max(0,Math.min(255,fgv)); B=Math.max(0,Math.min(255,fb));
+        }
+        srcData.data[i]=R; srcData.data[i+1]=G; srcData.data[i+2]=B;
+        const ao=Math.round(a*255);
+        srcData.data[i+3]=ao;
+        if(ao>maxA) maxA=ao;
+      }
+    }
+    x.putImageData(srcData,0,0);
+    return {canvas:c, keep:mask.keep, maxA};
+  }
+
   async function ensureCut(){
     if(!img) return null;
     if(cut) return cut;
@@ -5447,9 +5554,9 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
       try{
         let mask=null, ai=false;
         if(!segBad){
-          if(!segModel){ st.className="status"; st.textContent="首次使用 AI 抠图，正在下载人像模型（约 1MB）…"; }
+          if(!segModel){ st.className="status"; st.textContent="首次使用 AI 抠图，正在加载人像识别引擎（约 10MB，请稍等十几秒）…"; }
           try{
-            await Promise.race([loadSeg(), new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),20000))]);
+            await Promise.race([loadSeg(), new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),35000))]);
             if(ver!==seq) return null;
             st.className="status"; st.textContent="正在识别人像…";
             const m=segMask(img);
@@ -5470,15 +5577,8 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
         const long=Math.min(Math.max(nw,nh), 1600);
         const k=long/Math.max(nw,nh);
         const cw=Math.max(2,Math.round(nw*k)), ch=Math.max(2,Math.round(nh*k));
-        const cc=document.createElement("canvas"); cc.width=cw; cc.height=ch;
-        const cctx=cc.getContext("2d");
-        cctx.imageSmoothingQuality="high";
-        cctx.drawImage(img,0,0,cw,ch);
-        cctx.globalCompositeOperation="destination-in";
-        cctx.imageSmoothingQuality="high";
-        cctx.drawImage(mask.canvas,0,0,cw,ch);
-        cctx.globalCompositeOperation="source-over";
-        cut={canvas:cc,w:cw,h:ch,keep:mask.keep};
+        const ref=refineCut(img,mask,cw,ch);
+        cut={canvas:ref.canvas,w:cw,h:ch,keep:mask.keep};
 
         if(mask.keep<0.12){
           cutWarn="没识别到人像，可能这张照片里人太小或角度太偏；换一张正面照再试。";
@@ -5634,8 +5734,13 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
     if(!isActive()){ vipGuard("保存证件照"); return; }
     const btn=document.getElementById("idExport");
     btn.disabled=true;
-    st.className="status"; st.textContent="正在生成 "+spec.w+"×"+spec.h+"…";
     try{
+      if(mode==="cut" && !cut){
+        st.className="status"; st.textContent="抠图还没完成，先等一下…";
+        const c0=await ensureCut();
+        if(!c0) throw new Error("cut pending");
+      }
+      st.className="status"; st.textContent="正在生成 "+spec.w+"×"+spec.h+"…";
       const r=rectOf();
       const W=spec.w, H=spec.h;
       const c=document.createElement("canvas"); c.width=W; c.height=H;
