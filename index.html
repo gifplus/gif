@@ -499,9 +499,10 @@
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
     transition:opacity .3s ease;}
   .boot.off{opacity:0;pointer-events:none;}
-  .boot .ring{width:40px;height:40px;border-radius:50%;border:3px solid #d9e5f3;border-top-color:#3d7dd6;
-    animation:bootSpin .85s linear infinite;}
-  @keyframes bootSpin{to{transform:rotate(360deg)}}
+  .boot .pad{width:132px;height:132px;border-radius:22px;background:#fff;
+    box-shadow:0 10px 26px rgba(30,60,100,.12),inset 0 0 0 1px rgba(255,255,255,.9);
+    display:flex;align-items:center;justify-content:center;}
+  .boot canvas{width:108px;height:108px;display:block;}
   .boot .bt{font-size:12.5px;color:#75879f;letter-spacing:.8px;}
   .boot .bs{font-size:10.5px;color:#a3b3c6;letter-spacing:.4px;}
 
@@ -523,7 +524,7 @@
 </head>
 <body>
 <div class="boot" id="bootMask">
-  <div class="ring"></div>
+  <div class="pad"><canvas id="snakeCv" width="216" height="216"></canvas></div>
   <div class="bt">正在加载 …</div>
   <div class="bs">本地处理 · 不上传</div>
 </div>
@@ -4376,11 +4377,63 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
   updateQualityUI();
 })();
 
+
+/* ---------- 加载动画：贪吃蛇吃豆子、不断变长 ---------- */
+(function(){
+  const cv=document.getElementById("snakeCv"); if(!cv) return;
+  const G=6, C=18, S=G*C, dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=S*dpr; cv.height=S*dpr;
+  const ctx=cv.getContext("2d"); ctx.scale(dpr,dpr);
+  /* 蛇形路径：第 0 行从左到右，第 1 行从右到左…… */
+  const cells=[];
+  for(let y=0;y<G;y++){
+    for(let i=0;i<G;i++){ const x = (y%2===0)? i : (G-1-i); cells.push([x,y]); }
+  }
+  const DOT=[0,0,0];
+  let dots=cells.map(()=>1), idx=-1, body=[], grow=2, alive=true, timer=null;
+  const rr=(x,y,w,h,r)=>{ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); };
+  function reset(){ dots=cells.map(()=>1); idx=-1; body=[]; grow=2; }
+  function step(){
+    idx++;
+    if(idx>=cells.length){ reset(); return; }
+    dots[idx]=0;                       /* 吃掉这格的豆子 */
+    body.push(idx);
+    if(body.length>grow) body.shift();
+    grow++;                            /* 吃一格长一节，长满后重新开始 */
+  }
+  function draw(){
+    ctx.clearRect(0,0,S,S);
+    for(let i=0;i<cells.length;i++){
+      const [x,y]=cells[i], px=x*C+3, py=y*C+3, d=C-6;
+      if(dots[i]){
+        ctx.fillStyle="#e2ebf6"; rr(px,py,d,d,4); ctx.fill();
+      }
+    }
+    body.forEach((ci,k)=>{
+      const [x,y]=cells[ci];
+      const head = k===body.length-1;
+      ctx.fillStyle = head ? "#2b63ad" : "#4f8fe0";
+      rr(x*C+1.5, y*C+1.5, C-3, C-3, head?6.5:5.5); ctx.fill();
+      if(head){
+        ctx.fillStyle="#fff";
+        const cx=x*C+C/2, cy=y*C+C/2;
+        ctx.beginPath(); ctx.arc(cx-3.2,cy-2.6,1.5,0,7); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx+3.2,cy-2.6,1.5,0,7); ctx.fill();
+      }
+    });
+  }
+  function loop(){ if(!alive) return; step(); draw(); }
+  step(); draw();
+  timer=setInterval(loop, 140);
+  /* 加载层消失时顺手停掉，省电 */
+  window.__stopSnake=function(){ alive=false; clearInterval(timer); };
+})();
 /* ---------- 首次进入：加载层（资源就绪后自动消失，避免“点了没反应”） ---------- */
 (function(){
   const m=document.getElementById("bootMask"); if(!m) return;
   let done=false;
-  function hide(){ if(done) return; done=true; m.classList.add("off"); setTimeout(()=>m.remove(),430); }
+  function hide(){ if(done) return; done=true; try{window.__stopSnake&&window.__stopSnake();}catch(e){} m.classList.add("off"); setTimeout(()=>m.remove(),430); }
   if(document.readyState==="complete") requestAnimationFrame(hide);
   else window.addEventListener("load", ()=>requestAnimationFrame(hide), {once:true});
   setTimeout(hide, 4500);   /* 兜底：网络异常也不会一直卡住 */
