@@ -549,6 +549,62 @@
   #view-icrop .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;}
   #view-icrop .actions .btn.primary{grid-column:1/-1;}
   #view-icrop .actions .btn{padding:13px 10px;font-size:13.5px;letter-spacing:.5px;}
+
+  /* ---------- 证件照页（图片工具） ---------- */
+  .idp-search{display:flex;align-items:center;gap:8px;background:#f5f9ff;border:1px solid #e3edf9;border-radius:12px;padding:9px 12px;}
+  .idp-search span{font-size:14px;opacity:.55}
+  .idp-search input{flex:1;min-width:0;border:0;background:transparent;font-size:13.5px;outline:none;color:#1f2d3d;}
+  .idp-qc{border:0;background:transparent;color:#8fa3ba;font-size:17px;padding:0 2px;display:none;}
+  .idp-qc.on{display:block}
+  .idp-cats{display:flex;gap:7px;overflow-x:auto;margin-top:10px;padding-bottom:4px;-webkit-overflow-scrolling:touch;}
+  .idp-cats::-webkit-scrollbar{height:0}
+  .idp-cats button{flex:0 0 auto;border:1px solid #dbe6f4;background:#f7fafe;border-radius:99px;
+    padding:7px 13px;font-size:12px;font-weight:600;color:#4a5c72;transition:.15s;}
+  .idp-cats button.on{background:#1668f0;border-color:#1668f0;color:#fff;}
+  .idp-list{margin-top:10px;max-height:44vh;overflow-y:auto;border:1px solid #eef3fa;border-radius:12px;
+    -webkit-overflow-scrolling:touch;}
+  .idp-grp{position:sticky;top:0;background:#f7fafd;font-size:10.5px;color:#8fa3ba;
+    padding:7px 12px;letter-spacing:.6px;z-index:1;border-bottom:1px solid #eff4fa;}
+  .idp-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;
+    border:0;border-top:1px solid #f3f7fc;padding:11px 12px;}
+  .idp-row:first-of-type{border-top:0}
+  .idp-row .r-main{flex:1;min-width:0;}
+  .idp-row b{display:block;font-size:13px;font-weight:600;color:#1f2d3d;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .idp-row span{display:block;font-size:11px;color:#8fa3ba;margin-top:4px;font-variant-numeric:tabular-nums;}
+  .idp-row i{font-style:normal;color:#c3d2e4;font-size:16px;flex:none;}
+  .idp-row.on{background:#eef6ff;}
+  .idp-row.on b{color:#1668f0;}
+  .idp-empty{font-size:12.5px;color:#93a2b8;text-align:center;padding:30px 14px;line-height:1.7;}
+  .idp-count{font-size:11px;color:#9aabc0;margin-top:8px;text-align:center;}
+
+  .idp-selected{display:flex;align-items:center;gap:10px;margin-top:16px;padding:11px 12px;border-radius:13px;
+    background:linear-gradient(135deg,#eaf3ff,#f7fbff);border:1px solid #dbe9fb;}
+  .idp-selected .s-txt{flex:1;min-width:0;}
+  .idp-selected b{display:block;font-size:14px;font-weight:700;color:#134a94;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .idp-selected span{display:block;font-size:11px;color:#7b93b3;margin-top:4px;font-variant-numeric:tabular-nums;}
+  .idp-repick{flex:none;border:1px solid #cfdff2;background:#fff;color:#3f5673;font-size:11.5px;
+    font-weight:700;border-radius:9px;padding:7px 10px;}
+  .idp-sw{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px;}
+  .idp-sw button{width:38px;height:38px;border-radius:11px;border:2px solid #dbe6f4;padding:0;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.65);}
+  .idp-sw button.on{border-color:#1668f0;box-shadow:0 0 0 2px rgba(22,104,240,.16);}
+  .idp-sw .pick{width:38px;height:38px;border-radius:11px;border:2px dashed #cfdbe8;background:#fff;padding:0;}
+  .idp-seg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px;}
+  .idp-seg button{border:1px solid #dbe6f4;background:#f7fafe;border-radius:11px;padding:11px 8px;
+    font-size:12.5px;font-weight:600;color:#41546c;line-height:1.35;}
+  .idp-seg button b{display:block;font-size:12.5px;}
+  .idp-seg button small{display:block;font-size:9.5px;color:#8fa3ba;font-weight:400;margin-top:3px;}
+  .idp-seg button.on{background:#eaf3ff;border-color:#1668f0;color:#1668f0;}
+  .idp-seg button.on small{color:#6f93c4;}
+  .idp-seg button:disabled{opacity:.5;}
+  .col-drop.mini{padding:10px 12px !important;display:flex;align-items:center;justify-content:center;gap:6px;border-style:solid;}
+  .col-drop.mini .icon,.col-drop.mini .t2{display:none;}
+  .col-drop.mini .t1{font-size:12px;font-weight:600;color:#3f5673;}
+  #view-idphoto .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;}
+  #view-idphoto .actions .btn.primary{grid-column:1/-1;}
+  #view-idphoto .actions .btn{padding:13px 10px;font-size:13.5px;letter-spacing:.5px;}
 </style>
 </head>
 <body>
@@ -597,7 +653,7 @@
           <h3>图片工具</h3>
           <p>图片压缩 · 格式转换 · 拼图 · 裁剪，批量处理更省事</p>
         </div>
-        <div class="cat-meta"><span>4 个功能</span><i>›</i></div>
+        <div class="cat-meta"><span>5 个功能</span><i>›</i></div>
       </button>
     </div>
 
@@ -675,7 +731,7 @@
 
   <!-- ===== 分类二：图片工具 ===== -->
   <section class="view hidden" id="view-imghub">
-    <p class="hub-lead">图片工具 · 4 个功能，全部本地处理，不上传服务器</p>
+    <p class="hub-lead">图片工具 · 5 个功能，全部本地处理，不上传服务器</p>
     <div class="home-grid hub-single">
       <button class="entry" data-view="compress">
         <div class="e-icon">🗜️</div>
@@ -703,6 +759,13 @@
         <div class="e-text">
           <h3>图片裁剪</h3>
           <p>按比例或常用规格裁图，拖动画面定位置，批量一次导出</p>
+        </div>
+      </button>
+      <button class="entry" data-view="idphoto">
+        <div class="e-icon">🪪</div>
+        <div class="e-text">
+          <h3>证件照制作</h3>
+          <p>150+ 规格可搜可点，抠人像换白蓝红底，按证件要求出体积</p>
         </div>
       </button>
     </div>
@@ -995,6 +1058,77 @@
         <button class="btn ghost" id="icClear">清空</button>
       </div>
       <div class="status" id="icStatus"></div>
+    </div>
+  </section>
+
+
+  <!-- ===== 功能：证件照制作（图片工具） ===== -->
+  <section class="view hidden" id="view-idphoto">
+    <div class="card">
+      <p class="s-hint" style="margin-top:0;text-align:left;font-size:11px;line-height:1.6;">先选规格 → 传一张照片 → 对准人像 → 保存。照片只在本地处理，不会上传。</p>
+
+      <div class="idp-search">
+        <span>🔍</span>
+        <input id="idpQ" type="search" placeholder="搜名称 / 分类 / 像素，如 教资、护照、295×413">
+        <button class="idp-qc" id="idpQC">×</button>
+      </div>
+      <div class="idp-cats" id="idpCats"></div>
+      <div class="idp-list" id="idpList"></div>
+      <div class="idp-count" id="idpCount"></div>
+
+      <div id="idpEditor" class="hidden">
+        <div class="idp-selected">
+          <div class="s-txt">
+            <b id="idpSelName">—</b>
+            <span id="idpSelMeta">—</span>
+          </div>
+          <button class="idp-repick" id="idpRepick">换规格</button>
+        </div>
+
+        <div class="col-drop" id="idpDrop" style="margin-top:12px;padding:22px 16px;">
+          <div class="icon">🪪</div>
+          <div class="t1">选择或拖入一张正面照片</div>
+          <div class="t2">原图分辨率越高越好，头肩完整、光线均匀</div>
+          <input type="file" id="idpFile" accept="image/*" hidden>
+        </div>
+
+        <div class="ic-stage" id="idpStage" style="margin-top:12px;">
+          <canvas id="idpCanvas"></canvas>
+          <div class="ic-empty" id="idpEmpty">上传照片后在这里对准人像<br>白框内的部分就是成片画面</div>
+        </div>
+        <div class="ic-tools">
+          <button id="idpCenter">人像居中</button>
+          <span class="ic-tip" id="idpZoomValWrap">按住画面拖动可微调位置</span>
+        </div>
+
+        <div class="slider-label" style="margin-top:14px;">
+          <span class="name">缩放</span><span class="val" id="idpZoomVal">100%</span>
+        </div>
+        <input type="range" id="idpZoom" min="100" max="220" step="5" value="100">
+
+        <div class="section-label">背景</div>
+        <div class="idp-seg" id="idpMode">
+          <button class="on" data-m="orig"><b>保持原背景</b><small>不抠图，原样输出</small></button>
+          <button data-m="cut"><b>更换背景</b><small>抠出人像，换标准底色</small></button>
+        </div>
+        <div id="idpBgBox" class="hidden">
+          <div class="idp-sw" id="idpSw"></div>
+          <p class="s-hint" id="idpBgHint" style="margin-top:9px;text-align:left;">自动识别纯色背景；背景杂乱的合照效果会差，建议用纯色墙面前拍的照片。</p>
+        </div>
+
+        <div class="section-label">保存选项</div>
+        <div class="idp-seg" id="idpVol">
+          <button class="on" data-v="normal"><b>常规输出</b><small>按像素尺寸出图，画质优先</small></button>
+          <button data-v="cert"><b>证件体积</b><small id="idpCertSub">按该规格的体积要求压缩</small></button>
+        </div>
+        <p class="s-hint" id="idpVolHint" style="margin-top:9px;text-align:left;"></p>
+
+        <div class="actions">
+          <button class="btn primary" id="idExport">保存证件照</button>
+          <button class="btn ghost" id="idpClear">清空照片</button>
+        </div>
+        <div class="status" id="idpStatus"></div>
+      </div>
     </div>
   </section>
 
@@ -1423,10 +1557,10 @@ const $ = id => document.getElementById(id);
 
 /* ============ 视图路由 ============ */
 const NAV = { home:null, gifhub:"动图工具", imghub:"图片工具", collage:"拼图",
-  compress:"图片压缩", convert:"格式转换", icrop:"图片裁剪",
+  compress:"图片压缩", convert:"格式转换", icrop:"图片裁剪", idphoto:"证件照制作",
   resize:"GIF 放大缩小", v2g:"视频转 GIF", crop:"GIF 裁剪", img:"图片转 GIF", bg:"GIF 背景去除", speed:"GIF 变速" };
-const ALL_VIEWS = ["home","gifhub","imghub","collage","compress","convert","icrop","resize","v2g","crop","img","bg","speed"];
-const FEATURE_HUB = { resize:"gifhub", v2g:"gifhub", crop:"gifhub", img:"gifhub", bg:"gifhub", speed:"gifhub", collage:"imghub", compress:"imghub", convert:"imghub", icrop:"imghub" };
+const ALL_VIEWS = ["home","gifhub","imghub","collage","compress","convert","icrop","idphoto","resize","v2g","crop","img","bg","speed"];
+const FEATURE_HUB = { resize:"gifhub", v2g:"gifhub", crop:"gifhub", img:"gifhub", bg:"gifhub", speed:"gifhub", collage:"imghub", compress:"imghub", convert:"imghub", icrop:"imghub", idphoto:"imghub" };
 let backTarget = "home";
 /* 滑块填充同步：没点过时 <input range> 的 --fill 还是默认 50%，
    会导致「已填充色条」和「圆点」之间留一段空白或溢出 */
@@ -1585,12 +1719,12 @@ function vipGuard(label){
   return false;
 }
 document.addEventListener("click", function(e){
-  const el=e.target && e.target.closest ? e.target.closest("#colExport,#icropExport,#cmpSaveOne,#cmpAll,#cnvSaveOne,#cnvAll,#cSave,#bExportBtn,#sExportBtn,#downloadBtn,#vConvertBtn,#iConvertBtn") : null;
+  const el=e.target && e.target.closest ? e.target.closest("#colExport,#icropExport,#idExport,#cmpSaveOne,#cmpAll,#cnvSaveOne,#cnvAll,#cSave,#bExportBtn,#sExportBtn,#downloadBtn,#vConvertBtn,#iConvertBtn") : null;
   if(!el || isActive()) return;
   e.preventDefault(); e.stopPropagation();
   gatePendingEl=el;
   const label={colExport:"导出拼图",cmpSaveOne:"保存图片",cmpAll:"批量保存",cnvSaveOne:"保存图片",cnvAll:"批量保存",
-    icropExport:"导出裁剪图",cSave:"保存 GIF",bExportBtn:"导出 GIF",sExportBtn:"导出 GIF",downloadBtn:"保存 GIF",
+    icropExport:"导出裁剪图",idExport:"保存证件照",cSave:"保存 GIF",bExportBtn:"导出 GIF",sExportBtn:"导出 GIF",downloadBtn:"保存 GIF",
     vConvertBtn:"生成 GIF",iConvertBtn:"生成 GIF"}[el.id]||"导出";
   vipGuard(label);
 }, true);
@@ -4739,6 +4873,745 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
 
   let rzT=null;
   window.addEventListener("resize", ()=>{ clearTimeout(rzT); rzT=setTimeout(render,160); });
+})();
+
+/* ============ 证件照制作（图片工具） ============ */
+(function(){
+  const drop=document.getElementById("idpDrop"), file=document.getElementById("idpFile");
+  const stage=document.getElementById("idpStage"), cv=document.getElementById("idpCanvas");
+  const empty=document.getElementById("idpEmpty");
+  if(!cv) return;
+  const st=document.getElementById("idpStatus");
+  const listBox=document.getElementById("idpList"), catsBox=document.getElementById("idpCats");
+  const qIn=document.getElementById("idpQ"), qClear=document.getElementById("idpQC");
+  const cntEl=document.getElementById("idpCount"), editor=document.getElementById("idpEditor");
+  const selName=document.getElementById("idpSelName"), selMeta=document.getElementById("idpSelMeta");
+  const bgBox=document.getElementById("idpBgBox"), volBox=document.getElementById("idpVol");
+  const volHint=document.getElementById("idpVolHint"), certSub=document.getElementById("idpCertSub");
+  const zb=document.getElementById("idpZoom"), zVal=document.getElementById("idpZoomVal");
+
+  const LABEL={0:"底色不限",1:"白底",2:"蓝底或白底",3:"白底或淡蓝"};
+  const SUGGEST={0:"#FFFFFF",1:"#FFFFFF",2:"#2E7CD6",3:"#FFFFFF"};
+  function S(n,w,h,kmax,kmin,bg){ return {n:n,w:w,h:h,kmax:kmax||0,kmin:kmin||0,bg:bg||0}; }
+
+  /* ---------- 规格库 ---------- */
+  const RECENT=[
+    S("一寸照",295,413), S("二寸照",413,579), S("大一寸",390,567), S("小一寸",260,378),
+    S("小二寸",413,531), S("大二寸",413,626),
+    S("国家公务员考试",295,413,0,0,2), S("教师资格证笔试",295,413,200,0,1),
+    S("居民身份证",358,441,30,14,1), S("中国护照",354,472,80,20,3),
+    S("社保卡证件照",358,441), S("驾驶证",260,378), S("简历照片",295,413),
+    S("大学生图像信息采集",480,640)
+  ];
+  const CATS=[
+    {t:"普通寸照",list:[
+      S("一寸照",295,413), S("二寸照",413,579), S("大一寸",390,567), S("小一寸",260,378),
+      S("大二寸",413,626), S("小二寸",413,531), S("三寸",650,992), S("四寸",898,1181),
+      S("一寸工作证",295,413), S("二寸工作证",413,579), S("社保卡/身份证",358,441,30,14,1)
+    ]},
+    {t:"图像采集",list:[
+      S("大学生图像信息采集",480,640), S("居住证",358,441), S("驾驶证",260,378),
+      S("毕业学历照片",480,640), S("社保卡证件照",358,441),
+      S("学籍照片·大一寸",390,567), S("学籍照片·一寸",295,413), S("学籍照片·小一寸",260,378),
+      S("学籍照片·大二寸",413,626), S("学籍照片·小二寸",413,531),
+      S("学籍网照片·一寸",295,413), S("学籍网照片·大一寸",390,567),
+      S("医保证件照",358,441),
+      S("幼儿园入学·二寸",413,579), S("幼儿园入学 390×575",390,575),
+      S("幼儿园入学 413×626",413,626), S("幼儿园入学 260×378",260,378),
+      S("幼儿园入学 413×531",413,531), S("幼儿园入学 295×413",295,413),
+      S("上海小学入学图像采集",272,354), S("新生学籍图像采集",179,220),
+      S("全国中小学生学籍照片",358,441), S("椰城警民通图像采集",358,441),
+      S("上海大学学生证电子照",390,567), S("新生办理学生卡电子照",276,386),
+      S("全国军队征兵报名",358,441), S("大一新生入学电子照",240,320)
+    ]},
+    {t:"学历考试",list:[
+      S("教师资格证笔试",295,413,200,0,1), S("教师资格证笔试 150×200",150,200,200,0,1),
+      S("教师资格证面试",400,600,200,0,1), S("教师资格认定",295,413,190,0,1),
+      S("英语四六级",390,567), S("英语四六级 144×192",144,192),
+      S("全国计算机等级考试",390,567), S("全国计算机等级考试 144×192",144,192),
+      S("全国计算机等级考试 150×210",150,210),
+      S("研究生网报照片",531,709), S("专升本报名电子照",480,640),
+      S("成人高考",480,640), S("成人高考 360×480",360,480),
+      S("成人高考 413×531",413,531), S("成人高考 482×730",482,730),
+      S("自考专升本·陕西",480,640), S("自考专升本·河南",480,640), S("自考专升本·甘肃",320,480),
+      S("自考专升本·青海",480,640), S("自考专升本·宁夏",480,640), S("自考专升本·新疆",384,512),
+      S("自考专升本·北京",413,626), S("自考专升本·天津",480,640), S("自考专升本·河北",455,661),
+      S("自考专升本·山西",413,579), S("自考专升本·辽宁",455,661), S("自考专升本·吉林",413,551),
+      S("自考专升本·黑龙江",384,512), S("自考专升本·上海",650,850), S("自考专升本·江苏",480,640),
+      S("自考专升本·浙江",480,640), S("自考专升本·云南",480,640), S("自考专升本·西藏",384,512),
+      S("自考专升本·湖南",240,320), S("自考专升本·广东",579,661), S("自考专升本·广西",288,384),
+      S("自考专升本·重庆",480,640), S("自考专升本·四川",480,640), S("自考专升本·贵州",480,640),
+      S("学历提升网报照片",384,512), S("厦大研究生图像采集",150,210)
+    ]},
+    {t:"财务会计",list:[
+      S("税务师职业资格考试",295,413), S("高级经济师",295,413),
+      S("初级会计资格考试",295,413), S("中级会计考试报名·内蒙古",295,413),
+      S("会计考试·陕西",500,700), S("初高级会计报考",500,700),
+      S("中级会计职称 295×413",295,413), S("中级会计职称 240×320",240,320),
+      S("高级会计资格考试",295,413), S("注册会计师 178×220",178,220),
+      S("中级会计·免审核版",295,413), S("注册会计师 138×170",138,170),
+      S("会计人员信息采集",114,156), S("统计专业技术资格",295,413), S("审计专业技术资格",295,413)
+    ]},
+    {t:"护照签证",list:[
+      S("中国护照",354,472,80,20,3), S("港澳通行证",354,472,80,20,3),
+      S("泰国签证·落地签",472,708), S("泰国签证·贴纸签",413,531),
+      S("新加坡签证",400,514), S("马来西亚签证",207,266),
+      S("越南落地签证",472,708), S("越南签证",413,531), S("韩国签证",413,531),
+      S("美国签证",602,602), S("欧洲申根签证",413,531), S("台湾通行证",390,567),
+      S("俄罗斯签证",413,531), S("西班牙签证",413,531), S("新西兰签证",900,1200),
+      S("英国签证",413,531), S("法国签证",413,531), S("澳大利亚签证",413,531),
+      S("瑞士签证",413,531), S("意大利签证",413,472), S("挪威签证",413,531),
+      S("文莱签证",413,531), S("巴基斯坦签证",413,531), S("阿根廷签证",413,531),
+      S("日本护照",413,531)
+    ]},
+    {t:"职业资格",list:[
+      S("卫生资格考试 413×531",413,531), S("法律职业资格考试",413,626),
+      S("护士执业资格考试",295,413), S("教师资格证面试 400×600",400,600,200,0,1),
+      S("教师资格认定 300×418",300,418,190,0,1), S("军队文职人员报考",295,413),
+      S("计算机技术与软件专业技术资格",295,413), S("卫生资格考试 295×413",295,413),
+      S("教师资格证报名照片",400,600,200,0,1), S("教师资格证报名 150×200",150,200,200,0,1),
+      S("教师资格认定·湖南",307,437,190,0,1), S("证券从业资格网报",295,413),
+      S("中小学教师资格证·河北",150,200,200,0,1), S("中小学教师资格证·北京",150,200,200,0,1),
+      S("法考报名照",413,626), S("国家医学考试网报名·一寸",295,413),
+      S("中小学教师资格考试·笔试",590,826), S("初中级经济师",295,413),
+      S("保安员证",358,441), S("在职教师定期注册",300,418), S("全国导游资格",358,441),
+      S("事业单位考试",295,413), S("一级注册消防工程师",295,413),
+      S("执业兽医资格考试报名",230,334), S("大数据工程师",358,441),
+      S("全国医用设备使用人员考评",295,413), S("社会工作者职业水平考试",295,413),
+      S("注册城乡规划师",295,413), S("全国勘察设计注册工程师",295,413),
+      S("出版专业技术人员",295,413), S("注册设备监理师",295,413),
+      S("出租车驾驶员从业资格",250,307), S("全国房地产经纪人",295,413),
+      S("文物保护工程从业资格",295,413), S("初级注册安全工程师",295,413),
+      S("营养师 413×579",413,579), S("营养师 295×413",295,413),
+      S("省级通用人事考试·湖北",295,413), S("全国房地产估价师",295,413),
+      S("注册电气工程师",295,413), S("注册公用设备工程师",295,413),
+      S("注册化工工程师",295,413), S("注册核安全工程师",295,413),
+      S("招标师",295,413), S("注册环保工程师",295,413),
+      S("注册建筑师资格考试",295,413), S("注册结构工程师",295,413),
+      S("注册土木工程师·道路工程",295,413), S("注册土木工程师·港口与航道",295,413),
+      S("注册土木工程师·水利水电",295,413), S("注册土木工程师·岩土",295,413),
+      S("经济专业技术资格·高级",295,413), S("经济专业技术资格·初中级",295,413),
+      S("通信专业技术人员",295,413), S("档案专业技术资格",295,413),
+      S("律师专业技术资格",295,413), S("医药行业中初级",295,413),
+      S("通信考试·辽宁",130,160), S("演出经纪人资格证",295,413),
+      S("人事考试网报名",295,413), S("银行从业资格考试网报",591,827),
+      S("健康管理证 413×579",413,579), S("健康管理证 413×531",413,531),
+      S("健康管理证 295×413",295,413)
+    ]},
+    {t:"建筑工程",list:[
+      S("一级建造师",295,413), S("二级建造师",295,413), S("二级建造师·河南",220,300),
+      S("二级建造师·重庆",160,180), S("二级建造师·内蒙古",295,413),
+      S("二级建造师·陕西",413,626), S("二级建造师·湖南",200,300),
+      S("二级建造师·北京",600,800), S("咨询工程师·投资",295,413), S("监理工程师",295,413),
+      S("注册计量师",295,413), S("二级造价工程师",295,413), S("注册建筑师",295,413),
+      S("环境影响评价工程师",295,413), S("中级注册安全工程师",295,413),
+      S("一级造价工程师",295,413), S("全国注册测绘师",295,413)
+    ]},
+    {t:"公务员",list:[
+      S("国家公务员考试 295×413",295,413,0,0,2), S("国家公务员考试 413×531",413,531,0,0,2),
+      S("国考 413×579",413,579,0,0,2), S("省考公务员 413×579",413,579),
+      S("省考公务员 295×413",295,413),
+      S("公务员·新疆",295,413), S("公务员·青海",413,531), S("公务员·内蒙古",413,579),
+      S("公务员·陕西",413,531), S("公务员·黑龙江",413,531), S("公务员·湖南",413,531),
+      S("公务员·安徽",413,531), S("公务员·西藏",413,531), S("公务员·甘肃",413,579),
+      S("公务员·河北",295,413), S("公务员·广西",295,413), S("公务员·四川",413,531),
+      S("公务员·江西",295,413), S("公务员·辽宁",413,579), S("公务员·江苏",402,531),
+      S("公务员·吉林",413,531), S("公务员·成都",295,413), S("公务员·北京",413,626),
+      S("公务员·海南",413,579), S("公务员·河南",295,413), S("公务员·天津",413,531),
+      S("公务员·福建",413,531), S("公务员·山东",413,531), S("公务员·宁夏",413,531),
+      S("公务员·上海",150,210), S("公务员·山西",295,413), S("公务员·湖北",295,413),
+      S("公务员·云南",413,531), S("公务员·重庆",295,413), S("公务员·贵州",413,579),
+      S("公务员·广东",413,579),
+      S("法院书记员·内蒙古",150,200), S("山西省人事考试网上报名",295,413),
+      S("三支一扶",295,413), S("干部任免表",960,1200)
+    ]},
+    {t:"语言考试",list:[
+      S("英语四六级 144×192",144,192), S("英语四六级 390×567",390,567),
+      S("英语四六级 150×200",150,200), S("翻译专业资格 295×413",295,413),
+      S("普通话水平测试",390,567), S("成人学士学位外语考试",390,575),
+      S("英语AB级考试",295,413), S("全国普通话水平测试报名",390,567),
+      S("学位英语考试网报",413,626)
+    ]},
+    {t:"医药卫生",list:[
+      S("卫生资格考试 413×531",413,531), S("护士执业资格考试",295,413),
+      S("卫生专业技术资格考试",413,579), S("卫生资格考试 295×413",295,413),
+      S("国家医学考试网报名·一寸",295,413), S("医师资格考试·小二寸",413,531),
+      S("主管护师",295,413), S("执业药师职业资格",295,413),
+      S("电子医生注册",354,472), S("初级护师 295×413",295,413),
+      S("医用设备业务能力考评",295,413), S("医师电子化注册",354,472),
+      S("初级护师 413×531",413,531), S("护士电子化注册",354,472),
+      S("规培结业考试 413×579",413,579), S("规培结业考试 413×626",413,626),
+      S("规培结业考试 260×378",260,378), S("卫生人才评价考试",415,579),
+      S("医护英语水平考试",413,579)
+    ]},
+    {t:"IT认证",list:[
+      S("全国计算机等级考试 390×567",390,567), S("青少年人工智能编程",413,531),
+      S("全国计算机等级考试 150×210",150,210), S("计算机二级 413×579",413,579),
+      S("计算机应用能力考试报名",295,413), S("青少年电子信息等级考试",482,730),
+      S("青少年三维创意设计等级考试",482,730), S("青少年机器人技术等级考试",482,730),
+      S("青少年软件编程等级考试",482,730)
+    ]},
+    {t:"金融类",list:[
+      S("银行专业资格考试",295,413), S("证券从业资格网报",295,413),
+      S("基金从业资格考试",295,413)
+    ]},
+    {t:"其他",list:[
+      S("简历照片",295,413), S("健康证证件照",358,441), S("网络经纪人证",650,850),
+      S("工作证照片",295,413), S("职业形象照",295,413)
+    ]}
+  ];
+
+  /* 常用简称 */
+  const ALIAS={
+    jszg:"教师资格", jsz:"教师资格", js:"教师", gwy:"公务员", gk:"国考", sk:"省考",
+    sfz:"身份证", hz:"护照", qz:"签证", yc:"一寸", ec:"二寸", cpa:"注册会计师",
+    kj:"会计", jz:"驾驶证", xsz:"学生证", yjs:"研究生", zsb:"专升本", ck:"成人高考",
+    yy:"医药", hs:"护士", ys:"医师", gcs:"工程师", jzs:"建造师",
+    "教资":"教师资格", "教师":"教师", "考公":"公务员", "公考":"公务员", "公务员":"公务员",
+    "国考":"国考", "省考":"省考", "身份证":"身份证", "护照":"护照", "签证":"签证",
+    "驾照":"驾驶证", "驾驶证":"驾驶证", "四六级":"四六级", "普通话":"普通话",
+    "学籍":"学籍", "社保":"社保", "建造师":"建造师", "会计":"会计", "注会":"注册会计师",
+    "护士":"护士", "医师":"医师", "计算机":"计算机", "简历":"简历", "健康证":"健康证",
+    "工作证":"工作证", "研究生":"研究生", "专升本":"专升本", "银行":"银行"
+  };
+
+  let cat="热门", spec=null, query="";
+  let img=null, srcW=0, srcH=0, srcName="", srcUrl="";
+  let zoom=1, fx=0, fy=0, mode="orig", bgColor="#FFFFFF", volMode="normal";
+  let cut=null, cutPromise=null, cutWarn="";
+  let bs=1, dragging=null, rafId=0, seq=0;
+
+  /* ---------- 列表 ---------- */
+  function metaOf(s){
+    const mmW=(s.w/300*25.4), mmH=(s.h/300*25.4);
+    const mm=`${Math.round(mmW)}×${Math.round(mmH)}mm`;
+    let vol="";
+    if(s.kmax&&s.kmin) vol=` · ${s.kmin}–${s.kmax}KB`;
+    else if(s.kmax) vol=` · ≤${s.kmax}KB`;
+    return `${s.w} × ${s.h} px · ${mm} · ${LABEL[s.bg]}${vol}`;
+  }
+  function allOf(){
+    const out=[];
+    RECENT.forEach(s=>out.push({s:s,cat:"最近热门"}));
+    CATS.forEach(c=>c.list.forEach(s=>out.push({s:s,cat:c.t})));
+    return out;
+  }
+  const ALL=allOf();
+
+  function matchQuery(s,catName,q){
+    if(!q) return true;
+    const ql=q.toLowerCase().replace(/\s/g,"");
+    if(s.n.toLowerCase().indexOf(q)>=0) return true;
+    if(catName.indexOf(q)>=0) return true;
+    const nx=ql.match(/^(\d{2,4})[x×*](\d{2,4})$/);
+    if(nx) return String(s.w)===nx[1] && String(s.h)===nx[2];
+    if(/^\d{2,4}$/.test(ql)) return String(s.w)===ql || String(s.h)===ql || String(s.w).indexOf(ql)===0 || String(s.h).indexOf(ql)===0;
+    for(const k in ALIAS){
+      if(k.indexOf(ql)===0 || ql.indexOf(k)===0){
+        if(s.n.indexOf(ALIAS[k])>=0) return true;
+      }
+    }
+    if((s.w+"x"+s.h).indexOf(ql)>=0) return true;
+    /* 兜底：名字里的字被拆开也能搜到，比如「上海公务员」对「公务员·上海」 */
+    if(ql.length>=2&&!/[\d]/.test(ql)){
+      let all=true;
+      for(const ch of ql){ if(s.n.indexOf(ch)<0&&ch!=="·"){ all=false; break; } }
+      if(all) return true;
+    }
+    return false;
+  }
+
+  function renderCats(){
+    catsBox.innerHTML="";
+    ["热门"].concat(CATS.map(c=>c.t)).forEach(t=>{
+      const b=document.createElement("button");
+      b.textContent=t; b.dataset.t=t;
+      b.className=(cat===t?"on":"");
+      b.addEventListener("click",()=>{ cat=t; renderCats(); renderList(); });
+      catsBox.appendChild(b);
+    });
+  }
+
+  function renderList(){
+    listBox.innerHTML="";
+    let rows=[];
+    if(cat==="热门"){
+      const seen=new Set();
+      RECENT.forEach(s=>{
+        const key=s.n+"|"+s.w+"|"+s.h;
+        if(seen.has(key)) return; seen.add(key);
+        rows.push({s:s,cat:"最近热门"});
+      });
+    } else {
+      const c=CATS.find(x=>x.t===cat);
+      if(c) c.list.forEach(s=>rows.push({s:s,cat:null}));
+    }
+    if(query){
+      const seen=new Set();
+      rows=ALL.filter(r=>{
+        if(!matchQuery(r.s,r.cat,query)) return false;
+        const key=r.s.n+"|"+r.s.w+"|"+r.s.h;
+        if(seen.has(key)) return false;
+        seen.add(key); return true;
+      });
+    }
+    if(!rows.length){
+      listBox.innerHTML='<div class="idp-empty">没找到这个规格<br>换个名字试试，比如「一寸」「护照」「295」</div>';
+      cntEl.textContent="";
+      return;
+    }
+    let lastCat=null;
+    rows.forEach(r=>{
+      if(r.cat && r.cat!==lastCat){
+        const g=document.createElement("div");
+        g.className="idp-grp"; g.textContent=r.cat;
+        listBox.appendChild(g); lastCat=r.cat;
+      }
+      const b=document.createElement("button");
+      b.className="idp-row"+(spec && spec.n===r.s.n && spec.w===r.s.w && spec.h===r.s.h ? " on":"");
+      b.innerHTML=`<div class="r-main"><b></b><span></span></div><i>›</i>`;
+      b.querySelector("b").textContent=r.s.n;
+      b.querySelector("span").textContent=metaOf(r.s);
+      b.addEventListener("click",()=>pick(r.s));
+      listBox.appendChild(b);
+    });
+    cntEl.textContent=`共 ${rows.length} 个规格`;
+  }
+
+  qIn.addEventListener("input",()=>{
+    query=qIn.value.trim();
+    qClear.classList.toggle("on", !!query);
+    renderList();
+  });
+  qClear.addEventListener("click",()=>{ qIn.value=""; query=""; qClear.classList.remove("on"); renderList(); qIn.focus(); });
+
+  /* ---------- 选中规格 ---------- */
+  function pick(s){
+    spec=s;
+    selName.textContent=s.n;
+    selMeta.textContent=metaOf(s);
+    editor.classList.remove("hidden");
+    zoom=1; fx=0; fy=0; zb.value=100; zVal.textContent="100%";
+    st.className="status"; st.textContent="";
+    /* 该规格要求白底/蓝底时，换背景模式默认给对色 */
+    if(s.bg===1||s.bg===3) bgColor="#FFFFFF";
+    else if(s.bg===2) bgColor="#2E7CD6";
+    renderSw();
+    updateCert();
+    renderList();
+    requestAnimationFrame(()=>{
+      editor.scrollIntoView({behavior:"smooth",block:"start"});
+      render();
+    });
+  }
+  document.getElementById("idpRepick").addEventListener("click",()=>{
+    listBox.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+
+  function updateCert(){
+    const has=!!(spec&&spec.kmax);
+    const btn=volBox.querySelector('[data-v="cert"]');
+    btn.disabled=!has;
+    if(!has && volMode==="cert"){ volMode="normal"; setVol("normal"); }
+    certSub.textContent=has?`≤${spec.kmax}KB${spec.kmin?"（不少于 "+spec.kmin+"KB）":""}`:"该规格无体积要求";
+    if(has){
+      volHint.textContent=`证件体积：输出会压到 ${spec.kmin?spec.kmin+"–":""}${spec.kmax}KB 以内，画面细节会略有损失。`;
+      volHint.classList.remove("hidden");
+    }else{
+      volHint.textContent="该规格官方没有规定文件体积，只能按像素尺寸输出。";
+    }
+  }
+
+  /* ---------- 背景色 ------------- */
+  const SWATCH=[
+    ["纯白","#FFFFFF"],["浅蓝","#C9E3F6"],["标准蓝","#2E7CD6"],["浅红","#FADCDC"],["标准红","#D93B3B"]
+  ];
+  const swBox=document.getElementById("idpSw");
+  function renderSw(){
+    swBox.innerHTML="";
+    SWATCH.forEach(([n,c])=>{
+      const b=document.createElement("button");
+      b.style.background=c; b.title=n; b.dataset.c=c;
+      b.className=(bgColor.toLowerCase()===c.toLowerCase()?"on":"");
+      b.addEventListener("click",()=>{ bgColor=c; renderSw(); draw(); });
+      swBox.appendChild(b);
+    });
+    const pick=document.createElement("input");
+    pick.type="color"; pick.className="pick"; pick.value=bgColor;
+    pick.title="自定义底色";
+    pick.addEventListener("input",()=>{ bgColor=pick.value; renderSw(); draw(); });
+    swBox.appendChild(pick);
+  }
+
+  /* ---------- 模式 / 体积 ---------- */
+  const modeBox=document.getElementById("idpMode");
+  modeBox.addEventListener("click",e=>{
+    const b=e.target.closest("button[data-m]"); if(!b) return;
+    modeBox.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+    mode=b.dataset.m;
+    bgBox.classList.toggle("hidden", mode!=="cut");
+    if(mode==="cut"){
+      if(!img){ st.className="status"; st.textContent="先上传一张照片，再换背景"; return; }
+      ensureCut().then(()=>{ draw(); });
+    }
+    draw();
+  });
+  function setVol(v){
+    volMode=v;
+    volBox.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
+  }
+  volBox.addEventListener("click",e=>{
+    const b=e.target.closest("button[data-v]"); if(!b||b.disabled) return;
+    setVol(b.dataset.v);
+  });
+
+  /* ---------- 抠图 ---------- */
+  function borderRef(d,w,h){
+    /* 只采四角方块判背景：证件照四角基本一定是背景，用主色 + 散布估容差 */
+    const n=Math.max(4,Math.round(Math.min(w,h)*0.12));
+    const idx=[];
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){ idx.push(y*w+x); idx.push(y*w+(w-1-x)); }
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){ idx.push((h-1-y)*w+x); idx.push((h-1-y)*w+(w-1-x)); }
+    const buckets={};
+    idx.forEach(i=>{
+      const p=i*4;
+      const key=((d[p]>>4)<<8)|((d[p+1]>>4)<<4)|(d[p+2]>>4);
+      (buckets[key]||(buckets[key]=[])).push(i);
+    });
+    let bestKey=null,bestN=0;
+    for(const k in buckets){ if(buckets[k].length>bestN){ bestN=buckets[k].length; bestKey=k; } }
+    const list=buckets[bestKey]||[];
+    let R=0,G=0,B=0;
+    list.forEach(i=>{ const p=i*4; R+=d[p]; G+=d[p+1]; B+=d[p+2]; });
+    const cnt=Math.max(1,list.length);
+    R/=cnt; G/=cnt; B/=cnt;
+    /* 主色内像素到均值的散布，取 p95 */
+    const ds=[];
+    list.forEach(i=>{ const p=i*4; ds.push(Math.abs(d[p]-R)+Math.abs(d[p+1]-G)+Math.abs(d[p+2]-B)); });
+    ds.sort((a,b)=>a-b);
+    const p95=ds[Math.min(ds.length-1, Math.floor(ds.length*0.95))]||0;
+    return { R:R, G:G, B:B, spread:p95, share:list.length/Math.max(1,idx.length) };
+  }
+
+  function buildMask(source, tol){
+    const long=760;
+    const nw=source.naturalWidth||source.width||2, nh=source.naturalHeight||source.height||2;
+    const k=Math.min(1, long/Math.max(nw,nh));
+    const w=Math.max(2,Math.round(nw*k)), h=Math.max(2,Math.round(nh*k));
+    const wc=document.createElement("canvas"); wc.width=w; wc.height=h;
+    const ctx=wc.getContext("2d",{willReadFrequently:true});
+    ctx.drawImage(source,0,0,w,h);
+    const d=ctx.getImageData(0,0,w,h).data;
+
+    const ref=borderRef(d,w,h);
+    const R=ref.R, G=ref.G, B=ref.B;
+
+    const bg=new Uint8Array(w*h);
+    const stack=[];
+    const push=(x,y)=>{
+      const i=y*w+x;
+      if(bg[i]) return;
+      const p=i*4;
+      const dist=Math.abs(d[p]-R)+Math.abs(d[p+1]-G)+Math.abs(d[p+2]-B);
+      if(dist>tol) return;
+      bg[i]=1; stack.push(i);
+    };
+    for(let x=0;x<w;x++){ push(x,0); push(x,h-1); }
+    for(let y=0;y<h;y++){ push(0,y); push(w-1,y); }
+    while(stack.length){
+      const i=stack.pop(), x=i%w, y=(i-x)/w;
+      if(x>0) push(x-1,y);
+      if(x<w-1) push(x+1,y);
+      if(y>0) push(x,y-1);
+      if(y<h-1) push(x,y+1);
+    }
+    /* 二次生长：把贴边阴影/渐变背景收进来（只在已判定背景的相邻处扩，不会越过人像边界） */
+    const tol2=Math.max(110, Math.min(126, tol*2.3));
+    for(let pass=0;pass<14;pass++){
+      let changed=false;
+      for(let i=0;i<w*h;i++){
+        if(bg[i]) continue;
+        const x=i%w;
+        if((x>0&&bg[i-1])||(x<w-1&&bg[i+1])||(i>=w&&bg[i-w])||(i<w*h-w&&bg[i+w])){
+          const p=i*4;
+          const dd=Math.abs(d[p]-R)+Math.abs(d[p+1]-G)+Math.abs(d[p+2]-B);
+          if(dd<=tol2){ bg[i]=1; changed=true; }
+        }
+      }
+      if(!changed) break;
+    }
+    /* 收缩 1px：去掉边缘混色，换底色后不留彩边（基于快照，避免逐格连锁扩散） */
+    const bgSnap=bg.slice();
+    for(let y=0;y<h;y++){
+      for(let x=0;x<w;x++){
+        const i=y*w+x; if(bgSnap[i]) continue;
+        if((x>0&&bgSnap[i-1])||(x<w-1&&bgSnap[i+1])||(y>0&&bgSnap[i-w])||(y<h-1&&bgSnap[i+w])) bg[i]=1;
+      }
+    }
+    const mc=document.createElement("canvas"); mc.width=w; mc.height=h;
+    const mctx=mc.getContext("2d");
+    const md=mctx.createImageData(w,h);
+    let remain=0;
+    for(let i=0;i<w*h;i++){
+      const a=bg[i]?0:255;
+      md.data[i*4]=255; md.data[i*4+1]=255; md.data[i*4+2]=255; md.data[i*4+3]=a;
+      if(!bg[i]) remain++;
+    }
+    mctx.putImageData(md,0,0);
+    /* 边界碎片度：人像轮廓应是连续一圈，碎成渣说明背景太杂 */
+    let edge=0;
+    for(let y=0;y<h;y++){
+      for(let x=0;x<w;x++){
+        const i=y*w+x; if(bg[i]) continue;
+        if((x>0&&bg[i-1])||(x<w-1&&bg[i+1])||(y>0&&bg[i-w])||(y<h-1&&bg[i+w])) edge++;
+      }
+    }
+    const frag=edge/Math.max(1,4*Math.sqrt(Math.max(1,remain)));
+    let residue=0;
+    const rtol=Math.max(tol*1.35,100);
+    for(let i=0;i<w*h;i++){
+      if(bg[i]) continue;
+      const p=i*4;
+      if(Math.abs(d[p]-R)+Math.abs(d[p+1]-G)+Math.abs(d[p+2]-B)<=rtol) residue++;
+    }
+    return {canvas:mc, keep:remain/(w*h), share:ref.share, spread:ref.spread, frag:frag, residue:residue/(w*h)};
+  }
+
+  function maskScore(k){
+    if(k>=0.25&&k<=0.72) return 60-Math.abs(k-0.45)*40;
+    return k<0.25 ? k*60 : (1-k)*60;
+  }
+
+  async function ensureCut(){
+    if(!img) return null;
+    if(cut) return cut;
+    if(cutPromise) return cutPromise;
+    st.className="status"; st.textContent="正在抠出人像…";
+    await new Promise(r=>setTimeout(r,40));
+    const ver=++seq;
+    cutPromise=(async()=>{
+      try{
+        /* 容差基线：按四角背景散布估计，纯背景约 95；再逐步回退防止把人像吃掉 */
+        const probe=buildMask(img,60);
+        let tol=Math.max(62,Math.min(118, Math.round(probe.spread*2.6+78)));
+        let m=buildMask(img,tol);
+        if(m.keep<0.30){
+          for(const t of [Math.round(tol*0.72), Math.round(tol*0.5), 45]){
+            if(ver!==seq) return null;
+            const mm=buildMask(img,t);
+            if(mm.keep>=0.30){ m=mm; tol=t; break; }
+          }
+        }
+        const mask=m;
+        const nw=img.naturalWidth||img.width, nh=img.naturalHeight||img.height;
+        const long=Math.min(Math.max(nw,nh), 1600);
+        const k=long/Math.max(nw,nh);
+        const cw=Math.max(2,Math.round(nw*k)), ch=Math.max(2,Math.round(nh*k));
+        const cc=document.createElement("canvas"); cc.width=cw; cc.height=ch;
+        const cctx=cc.getContext("2d");
+        cctx.imageSmoothingQuality="high";
+        cctx.drawImage(img,0,0,cw,ch);
+        cctx.globalCompositeOperation="destination-in";
+        cctx.imageSmoothingQuality="high";
+        cctx.drawImage(mask.canvas,0,0,cw,ch);
+        cctx.globalCompositeOperation="source-over";
+        cut={canvas:cc,w:cw,h:ch,keep:mask.keep};
+        cutWarn = mask.keep<0.14 ? "没识别出明显背景，可能是背景和人物颜色太接近；建议换一张纯色背景的照片。"
+                 : mask.keep>0.92 ? "背景范围识别过大，可能把人像也算进背景了；建议换张背景更干净的照片。"
+                 : mask.frag>3.2 ? "这张背景比较杂，抠出来的边缘会比较碎；建议换纯色墙面前拍的照片，效果更稳。"
+                 : "";
+        st.className=cutWarn?"status bad":"status ok";
+        st.textContent=cutWarn||"抠图完成，可以换个底色了";
+      }catch(e){ console.error(e); st.className="status bad"; st.textContent="抠图失败，可以先按原背景保存"; }
+      finally{ cutPromise=null; }
+      return cut;
+    })();
+    return cutPromise;
+  }
+
+  /* ---------- 几何 ---------- */
+  function src(){ return (mode==="cut"&&cut)?cut:{w:srcW,h:srcH}; }
+  function rectOf(){
+    const sp=src(); if(!sp.w) return null;
+    const ratio=spec.w/spec.h;
+    let cw,ch;
+    if(sp.w/sp.h>ratio){ ch=sp.h; cw=sp.h*ratio; } else { cw=sp.w; ch=sp.w/ratio; }
+    cw/=zoom; ch/=zoom;
+    const mx=(sp.w-cw)/2, my=(sp.h-ch)/2;
+    const cx=sp.w/2+fx*(mx||0), cy=sp.h/2+fy*(my||0);
+    return {x:Math.max(0,Math.min(sp.w-cw, cx-cw/2)), y:Math.max(0,Math.min(sp.h-ch, cy-ch/2)), w:cw, h:ch, mx:mx, my:my};
+  }
+
+  function draw(){
+    const dpr=Math.min(2,window.devicePixelRatio||1);
+    const SW=stage.clientWidth, SH=stage.clientHeight;
+    if(!SW||!SH) return;
+    if(cv.width!==Math.round(SW*dpr)||cv.height!==Math.round(SH*dpr)){
+      cv.width=Math.round(SW*dpr); cv.height=Math.round(SH*dpr);
+      cv.style.width=SW+"px"; cv.style.height=SH+"px";
+    }
+    const ctx=cv.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,SW,SH);
+    if(!img||!spec){ empty.classList.remove("hidden"); return; }
+    empty.classList.add("hidden");
+
+    const r=rectOf();
+    if(!r||!r.w||!r.h) return;
+    bs=Math.min((SW-26)/r.w,(SH-22)/r.h);
+    const fw=r.w*bs, fh=r.h*bs;
+    const ox=(SW-fw)/2, oy=(SH-fh)/2;
+
+    /* 画布内先铺底色 */
+    ctx.fillStyle=(mode==="cut")?bgColor:"#fff";
+    ctx.fillRect(ox,oy,fw,fh);
+    const image=(mode==="cut"&&cut)?cut.canvas:img;
+    ctx.imageSmoothingQuality="high";
+    ctx.drawImage(image, r.x, r.y, r.w, r.h, ox, oy, fw, fh);
+
+    /* 框外压暗 */
+    ctx.fillStyle="rgba(16,26,42,.55)";
+    ctx.fillRect(0,0,SW,oy);
+    ctx.fillRect(0,oy+fh,SW,SH-oy-fh);
+    ctx.fillRect(0,oy,ox,fh);
+    ctx.fillRect(ox+fw,oy,SW-ox-fw,fh);
+
+    ctx.strokeStyle="rgba(255,255,255,.5)"; ctx.lineWidth=1;
+    ctx.beginPath();
+    const gy=oy+fh*0.38;
+    ctx.moveTo(ox,gy); ctx.lineTo(ox+fw,gy);
+    ctx.moveTo(ox+fw/3,oy); ctx.lineTo(ox+fw/3,oy+fh);
+    ctx.moveTo(ox+fw*2/3,oy); ctx.lineTo(ox+fw*2/3,oy+fh);
+    ctx.stroke();
+    ctx.strokeStyle="#fff"; ctx.lineWidth=2;
+    ctx.strokeRect(ox,oy,fw,fh);
+  }
+  function render(){ if(rafId) return; rafId=requestAnimationFrame(()=>{ rafId=0; draw(); }); }
+
+  /* ---------- 上传 ---------- */
+  async function addFile(f){
+    if(!f||!/image/i.test(f.type||"")) return;
+    st.className="status"; st.textContent="正在读取照片…";
+    try{
+      const r=await readImgFile(f);
+      if(srcUrl){ try{URL.revokeObjectURL(srcUrl);}catch(e){} }
+      img=r.img; srcW=r.w; srcH=r.h; srcName=r.name; srcUrl=r.url;
+      cut=null; cutPromise=null; cutWarn=""; fx=0; fy=0; zoom=1; zb.value=100; zVal.textContent="100%";
+      empty.classList.add("hidden");
+      drop.classList.add("mini");
+      const dt1=drop.querySelector(".t1"); if(dt1) dt1.textContent="换一张照片";
+      st.className="status ok";
+      st.textContent=`已载入 ${r.w}×${r.h}，拖动画面把人像放进框里`;
+      if(mode==="cut"){ await ensureCut(); }
+      render();
+    }catch(e){ st.className="status bad"; st.textContent="这张图读不出来，换 JPG / PNG 试试"; }
+  }
+  drop.addEventListener("click",()=>file.click());
+  drop.addEventListener("dragover",e=>{ e.preventDefault(); drop.classList.add("drag"); });
+  drop.addEventListener("dragleave",()=>drop.classList.remove("drag"));
+  drop.addEventListener("drop",e=>{
+    e.preventDefault(); drop.classList.remove("drag");
+    if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]) addFile(e.dataTransfer.files[0]);
+  });
+  file.addEventListener("change",()=>{ if(file.files[0]) addFile(file.files[0]); file.value=""; });
+
+  /* ---------- 拖动 / 缩放 ---------- */
+  stage.addEventListener("pointerdown",e=>{
+    if(!img) return;
+    stage.setPointerCapture(e.pointerId);
+    dragging={x:e.clientX,y:e.clientY};
+  });
+  stage.addEventListener("pointermove",e=>{
+    if(!dragging||!img) return;
+    const dx=e.clientX-dragging.x, dy=e.clientY-dragging.y;
+    dragging={x:e.clientX,y:e.clientY};
+    const r=rectOf();
+    if(r.mx>0) fx=Math.max(-1,Math.min(1, fx-dx/(bs*r.mx)));
+    if(r.my>0) fy=Math.max(-1,Math.min(1, fy-dy/(bs*r.my)));
+    draw();
+  });
+  const endDrag=()=>{ dragging=null; };
+  stage.addEventListener("pointerup",endDrag);
+  stage.addEventListener("pointercancel",endDrag);
+  stage.addEventListener("pointerleave",endDrag);
+
+  document.getElementById("idpCenter").addEventListener("click",()=>{ fx=0; fy=0; draw(); });
+  zb.addEventListener("input",()=>{ zoom=+zb.value/100; zVal.textContent=zb.value+"%"; draw(); });
+
+  /* ---------- 导出 ---------- */
+  function toBlob(c,type,q){ return new Promise(r=>c.toBlob(r,type,q)); }
+  function scaleCanvas(c,s){
+    const n=document.createElement("canvas");
+    n.width=Math.max(2,Math.round(c.width*s)); n.height=Math.max(2,Math.round(c.height*s));
+    const x=n.getContext("2d"); x.imageSmoothingQuality="high";
+    x.drawImage(c,0,0,n.width,n.height); return n;
+  }
+  async function encodeTarget(canvas, kmax, kmin){
+    let best=null,s=1;
+    for(let pass=0;pass<3;pass++){
+      const c=pass===0?canvas:scaleCanvas(canvas,s);
+      for(let q=0.94;q>=0.3;q-=0.075){
+        const b=await toBlob(c,"image/jpeg",q);
+        if(!best||b.size<best.size) best=b;
+        const kb=b.size/1024;
+        if(kb<=kmax && kb>=kmin*0.95) return b;
+      }
+      s*=0.86;
+    }
+    return best;
+  }
+  document.getElementById("idExport").addEventListener("click",async()=>{
+    if(!spec){ st.className="status bad"; st.textContent="先选一个规格"; return; }
+    if(!img){ st.className="status bad"; st.textContent="先上传一张照片"; return; }
+    if(!isActive()){ vipGuard("保存证件照"); return; }
+    const btn=document.getElementById("idExport");
+    btn.disabled=true;
+    st.className="status"; st.textContent="正在生成 "+spec.w+"×"+spec.h+"…";
+    try{
+      const r=rectOf();
+      const W=spec.w, H=spec.h;
+      const c=document.createElement("canvas"); c.width=W; c.height=H;
+      const ctx=c.getContext("2d");
+      ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+      ctx.fillStyle=(mode==="cut")?bgColor:"#fff";
+      ctx.fillRect(0,0,W,H);
+      const image=(mode==="cut"&&cut)?cut.canvas:img;
+      ctx.drawImage(image, r.x, r.y, r.w, r.h, 0, 0, W, H);
+      let blob, kb;
+      if(volMode==="cert" && spec.kmax){
+        blob=await encodeTarget(c, spec.kmax, spec.kmin||0);
+      }else{
+        blob=await toBlob(c,"image/jpeg",0.94);
+      }
+      kb=Math.round(blob.size/1024);
+      const safe=spec.n.replace(/[\\/:*?"<>|\s]/g,"").replace(/·/g,"-");
+      saveBlob(blob, `证件照_${safe}_${W}x${H}.jpg`);
+      st.className="status ok";
+      if(volMode==="cert"&&spec.kmax){
+        const ok=kb<=spec.kmax&&(spec.kmin?kb>=spec.kmin*0.95:true);
+        st.textContent=(ok?"✅ ":"⚠️ ")+`已保存 ${W}×${H}，${kb}KB`+(spec.kmax?`（要求 ${spec.kmin?spec.kmin+"–":""}${spec.kmax}KB）`:"");
+      }else{
+        st.textContent=`✅ 已保存 ${W}×${H}，${kb}KB`;
+      }
+    }catch(e){ console.error(e); st.className="status bad"; st.textContent="生成失败，请重试"; }
+    btn.disabled=false;
+  });
+
+  document.getElementById("idpClear").addEventListener("click",()=>{
+    if(srcUrl){ try{URL.revokeObjectURL(srcUrl);}catch(e){} }
+    img=null; srcW=0; srcH=0; cut=null; cutWarn=""; fx=0; fy=0; zoom=1;
+    drop.classList.remove("mini"); const dt1b=drop.querySelector(".t1"); if(dt1b) dt1b.textContent="选择或拖入一张正面照片";
+    zb.value=100; zVal.textContent="100%";
+    st.className="status"; st.textContent="已清空，可以重新选照片";
+    draw();
+  });
+
+  /* ---------- 初始化 ---------- */
+  renderCats(); renderList(); renderSw(); updateCert();
+  setVol("normal");
+
+  let rzT=null;
+  window.addEventListener("resize",()=>{ clearTimeout(rzT); rzT=setTimeout(render,160); });
 })();
 
 /* ---------- 首次进入：加载层（资源就绪后自动消失，避免“点了没反应”） ---------- */
