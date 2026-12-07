@@ -1400,9 +1400,8 @@ function setLic(o){ localStorage.setItem(LIC_KEY, JSON.stringify(o)); }
 
 function fmtRemain(ms){
   if(ms<0) ms=0;
-  const t=Math.floor(ms/1000), d=Math.floor(t/86400), h=Math.floor(t%86400/3600),
-        m=Math.floor(t%3600/60), sec=t%60;
-  return `剩余 ${d} 天 ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+  const d=Math.ceil(ms/86400000);   /* 只显示天数，不足一天算 1 天 */
+  return `剩余 ${d} 天`;
 }
 function renderTimer(){
   const lic=getLic(), num=$("tNum"), sub=$("tSub"), pill=$("vipPill");
