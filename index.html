@@ -1033,6 +1033,27 @@ input[type=range]{height:26px;}
   .member-card .timer-num.on b{font-size:25px;font-weight:800;color:#0f172a;letter-spacing:-.8px;}
   .member-card .timer-num.on .ru{font-size:12px;color:#8a96a8;margin-left:1px;}
   .member-card .timer-num.on:empty{display:none;}
+/* ===== 激活弹层 v6 ===== */
+.gate{padding:18px 20px 20px;}
+.g-hint{font-size:12px;color:#7b8798;margin-top:7px;line-height:1.5;}
+.g-plans{display:flex;gap:6px;margin-top:13px;}
+.g-plans{display:flex;align-items:center;gap:6px;}
+.g-plans em{font-style:normal;font-size:10.5px;color:#aab4c2;letter-spacing:.6px;margin-right:2px;}
+.g-plans i{font-style:normal;font-size:10.5px;font-weight:600;color:#8e9aab;
+  border:1px solid #edeff4;background:#fafbfd;border-radius:7px;padding:3px 9px;letter-spacing:.4px;}
+.g-field{position:relative;margin-top:13px;}
+.g-field .g-input{margin-top:0;padding:14px 66px 14px 14px;text-align:center;font-size:14.5px;
+  letter-spacing:1.4px;background:#f8fafc;border:1px solid #e9edf3;border-radius:14px;}
+.g-paste{position:absolute;right:7px;top:50%;transform:translateY(-50%);height:30px;padding:0 11px;
+  border-radius:9px;border:1px solid #e4e8ef;background:#fff;color:#334155;font-size:11.5px;font-weight:600;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.g-paste:active{background:#f1f4f8;}
+.gate-msg{margin-top:8px;min-height:0;}
+.gate-msg:empty{min-height:0;margin-top:0;}
+.g-btn{margin-top:14px;border-radius:14px;padding:14.5px;font-size:14.5px;letter-spacing:.3px;}
+.g-buy{margin-top:10px;border-radius:13px;padding:13px 10px;font-size:12.5px;}
+.g-buy b{font-size:14px;}
+.g-cancel{margin-top:6px;font-size:11.5px;letter-spacing:.5px;}
 </style>
 
 
@@ -1603,9 +1624,13 @@ input[type=range]{height:26px;}
 
   <div class="gate-mask hidden" id="gateMask">
     <div class="gate">
-      <div class="g-title">请输入激活码</div>
-      <div class="g-desc">日卡 / 周卡 / 月卡 / 年卡，每张卡有固定时效，激活后进入倒计时</div>
-      <input class="g-input" id="codeInput" placeholder="GIFD-261207-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="24">
+      <div class="g-title" id="gateTitle">输入激活码</div>
+      <div class="g-hint" id="gateHint">输入卡密即刻激活，时长自动开始计算</div>
+      <div class="g-plans"><em>可用时长</em><i>日卡</i><i>周卡</i><i>月卡</i><i>年卡</i></div>
+      <div class="g-field">
+        <input class="g-input" id="codeInput" placeholder="GIFD-261207-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="24">
+        <button class="g-paste" id="patBtn" type="button">粘贴</button>
+      </div>
       <div class="gate-msg" id="gateMsg"></div>
       <button class="g-btn" id="actBtn">激活并进入</button>
       <button class="g-buy" id="buyCopy">获取卡密 微信 <b>L88Z88C881</b> <em>点击复制</em></button>
@@ -2189,7 +2214,12 @@ function openGateFor(msg){
   pendingView=null;
   const mask=$("gateMask");
   if(!mask) return;
-  const gm=$("gateMsg"); gm.classList.add("info"); gm.textContent=msg||"";
+  const gm=$("gateMsg"); gm.classList.remove("info"); gm.textContent="";
+  const act=(typeof isActive==="function") && isActive();
+  const gt=$("gateTitle"), gh=$("gateHint");
+  if(gt) gt.textContent = act ? "续期激活码" : "输入激活码";
+  const ab=$("actBtn"); if(ab) ab.textContent = act ? "确认续期" : "激活并进入";
+  if(gh) gh.textContent = msg || (act ? "已开通 · 输入新卡密可顺延到期时间" : "输入卡密即刻激活，时长自动开始计算");
   $("codeInput").value="";
   gateOpenedAt=performance.now();
   mask.classList.remove("hidden");
@@ -2201,7 +2231,7 @@ function openGateFor(msg){
 let gatePendingEl=null;
 function vipGuard(label){
   if(isActive()) return true;
-  openGateFor(`「${label||"导出"}」需要开通会员。激活后可使用全部功能，并清除限制。`);
+  openGateFor(`「${label||"导出"}」需要会员 · 激活后即可导出`);
   return false;
 }
 document.addEventListener("click", function(e){
@@ -2372,11 +2402,11 @@ async function doActivate(){
     const list=await loadCodes(plan);
     const hash=await hashCode(code);
     if(list.indexOf(hash)<0){
-      msg.textContent="卡密无效，请核对数字与字母"; btn.disabled=false; btn.textContent="激活并进入"; return;
+      msg.textContent="卡密无效，请核对数字与字母"; btn.disabled=false; btn.textContent=(isActive()?"确认续期":"激活并进入"); return;
     }
     const cur=getLic();
     if(cur && cur.exp>=exp){
-      btn.disabled=false; btn.textContent="激活并进入";
+      btn.disabled=false; btn.textContent=(isActive()?"确认续期":"激活并进入");
       $("gateMask").classList.remove("open"); document.body.classList.remove("gate-open");
       showToast("当前授权有效期更长，无需重复激活");
       const pv0=pendingView; pendingView=null;
@@ -2386,14 +2416,14 @@ async function doActivate(){
       return;
     }
     setLic({c:code,p:plan,exp:exp,at:Date.now()});
-    btn.disabled=false; btn.textContent="激活并进入";
+    btn.disabled=false; btn.textContent=(isActive()?"确认续期":"激活并进入");
     $("gateMask").classList.remove("open"); document.body.classList.remove("gate-open");
     startTimer();
     const pv=pendingView; pendingView=null;
     const replay=()=>{ const el=gatePendingEl; gatePendingEl=null; if(el){ try{ el.click(); }catch(e){} } };
     showVipSuccess(plan, exp, ()=>{ if(pv) showView(pv); else setTimeout(replay,120); });
   }catch(e){
-    msg.textContent="校验失败，请检查网络后重试"; btn.disabled=false; btn.textContent="激活并进入";
+    msg.textContent="校验失败，请检查网络后重试"; btn.disabled=false; btn.textContent=(isActive()?"确认续期":"激活并进入");
   }
 }
 
@@ -2404,6 +2434,20 @@ $("codeInput") && $("codeInput").addEventListener("input", ()=>{
   if(p) loadCodes(p).catch(()=>{});
 });
 $("gateClose").addEventListener("click", closeGate);
+(function(){
+  const pb=document.getElementById("patBtn"), inp=document.getElementById("codeInput");
+  if(!pb || !inp) return;
+  pb.addEventListener("click", async ()=>{
+    try{
+      const t=(await navigator.clipboard.readText()||"").trim();
+      if(t){ inp.value=t; inp.focus(); return; }
+      showToast("剪贴板是空的");
+    }catch(e){
+      inp.focus();
+      showToast("长按输入框可直接粘贴");
+    }
+  });
+})();
 $("buyCopy").addEventListener("click", ()=>{
   const txt="L88Z88C881";
   const done=()=>showToast("微信号已复制：L88Z88C881");
@@ -6416,7 +6460,7 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
   const card=document.getElementById("memCard"); if(!card) return;
   const go=()=>{
     const act=isActive();
-    openGateFor(act? "已开通会员。输入新的卡密可顺延时长，立刻生效。" : "输入卡密即可开通，开通后全部功能可导出，无任何限制。");
+    openGateFor(act? "已开通 · 输入新卡密可顺延到期时间" : "输入卡密即刻激活，时长自动开始计算");
   };
   card.addEventListener("click", go);
   card.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } });
