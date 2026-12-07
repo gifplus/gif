@@ -930,6 +930,46 @@ input[type=range]{height:26px;}
   .hero-left{min-height:112px;}
   .brand-foot{display:none;}
   .brand-foot.show{display:block;}
+/* ---------- 会员卡 v4 + 实时条 ---------- */
+.member-card{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 16px 15px;
+  box-shadow:0 1px 2px rgba(15,23,42,.04),0 12px 30px rgba(15,23,42,.05);
+  cursor:pointer;transition:transform .18s ease,box-shadow .18s ease;-webkit-tap-highlight-color:transparent;}
+.member-card:active{transform:scale(.985);}
+.mc-kicker{font-size:10.5px;color:#a3adbb;letter-spacing:1.2px;margin-bottom:6px;}
+.mc-status{display:flex;align-items:center;gap:8px;min-height:26px;}
+.member-card .timer-num{font-size:21px;font-weight:800;letter-spacing:-.4px;color:#0f172a;margin:0;text-align:left;}
+.member-card .timer-num.on{font-size:15px;}
+.member-card .timer-sub{font-size:11px;color:#94a3b8;margin-top:5px;text-align:left;}
+.member-card .vip-pill{display:none;flex:0 0 auto;align-items:center;gap:3px;height:22px;padding:0 9px 0 5px;
+  border-radius:999px;font-size:10px;font-weight:800;color:#7a5310;}
+.member-card .vip-pill.show{display:inline-flex;}
+.mc-cta{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:38px;padding:0 15px 0 17px;
+  border-radius:999px;background:var(--grad);color:#fff;font-size:12.5px;font-weight:700;
+  box-shadow:0 6px 16px rgba(47,107,255,.24);}
+.live-row{display:flex;align-items:center;gap:8px;margin-top:10px;}
+.ticker{flex:1 1 auto;min-width:0;width:auto;height:42px;border-radius:14px;background:#fff;
+  border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.04);
+  display:flex;align-items:center;gap:9px;padding:0 12px;}
+.tk-head{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:0;font-size:10px;font-weight:700;
+  color:#8a96a8;letter-spacing:.4px;}
+.tk-head i{width:6px;height:6px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 2px rgba(47,107,255,.12);}
+.tk-list{flex:1 1 auto;min-width:0;height:24px;overflow:hidden;position:relative;}
+.tk-track{position:static;transition:transform .5s cubic-bezier(.2,.8,.3,1);}
+.tk-item{height:24px;display:flex;align-items:center;gap:6px;padding:0;font-size:11.5px;
+  color:#94a3b8;white-space:nowrap;overflow:hidden;}
+.tk-av{width:17px;height:17px;flex:0 0 17px;border-radius:50%;color:#fff;font-size:9px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;}
+.tk-txt{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tk-txt .l1{font-size:11.5px;color:#94a3b8;}
+.tk-txt .l1 b{font-size:11.5px;font-weight:700;color:#334155;}
+.tk-txt .l2{font-size:11.5px;color:#94a3b8;}
+.tk-txt .l2 em{color:#0f172a;font-weight:700;font-style:normal;}
+.live-row .online{margin:0;flex:0 0 auto;padding:0 11px;height:42px;border-radius:14px;font-size:11px;
+  background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.04);}
+@media (max-width:360px){.mc-cta{padding:0 12px 0 14px;font-size:12px;} .member-card{padding:14px;}}
+  .member-card .vip-pill.show{transform:translateY(-1px);}
+  .mc-cta{box-shadow:0 4px 12px rgba(47,107,255,.20);}
 </style>
 
 
@@ -959,19 +999,24 @@ input[type=range]{height:26px;}
       <div class="brand-tag">不上传</div>
     </div>
     <div class="hero">
-      <div class="hero-top">
-        <div class="timer-box hero-left">
-          <div class="vip-pill" id="vipPill"><img class="crown" src="crown.webp" alt="" width="22" height="22"><i id="vipPlan">会员</i></div>
-          <div class="mem-kicker">会员状态</div>
-          <div class="timer-num" id="tNum">未开通</div>
-          <div class="timer-sub" id="tSub"></div>
+      <div class="member-card" id="memCard" role="button" tabindex="0">
+        <div class="mc-l">
+          <div class="mc-kicker">会员状态</div>
+          <div class="mc-status">
+            <span class="timer-num" id="tNum">未开通</span>
+            <span class="vip-pill" id="vipPill"><img class="crown" src="crown.webp" alt="" width="20" height="20"><i id="vipPlan">会员</i></span>
+          </div>
+          <div class="timer-sub" id="tSub">开通后可导出成片</div>
         </div>
+        <div class="mc-cta" id="mcCta"><span id="mcCtaTxt">开通</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div>
+      </div>
+      <div class="live-row">
         <div class="ticker" id="ticker">
-          <div class="tk-head"><i></i>最近开通</div>
+          <div class="tk-head"><i></i>实时</div>
           <div class="tk-list"><div class="tk-track" id="tkTrack"></div></div>
         </div>
+        <p id="heroTip" class="online"><span class="dot"></span>在线 <b id="onlineNum">--</b></p>
       </div>
-      <p id="heroTip" class="online"><span class="dot"></span>当前在线 <b id="onlineNum">--</b> 人</p>
     </div>
     <div class="cats">
       <button class="cat" data-hub="gifhub">
@@ -2056,7 +2101,8 @@ function fmtRemain(ms){
   return `剩余 ${d} 天`;
 }
 function renderTimer(){
-  const lic=getLic(), num=$("tNum"), sub=$("tSub"), pill=$("vipPill");
+  const lic=getLic(), num=$("tNum"), sub=$("tSub"), pill=$("vipPill"), cta=$("mcCtaTxt");
+  if(cta) cta.textContent = (lic && Date.now()<lic.exp) ? "续费" : "开通";
   const off = ()=>{
     num.textContent=""; sub.textContent=""; pill.classList.remove("show");
     num.classList.remove("on"); sub.classList.remove("on");
@@ -3946,7 +3992,7 @@ $("sExportBtn").addEventListener("click", async ()=>{
   /* 时间：多数是"几分钟/几小时前"，少量"昨天"，与一天十几单的密度吻合 */
   const TIMES=["刚刚","1分钟前","2分钟前","3分钟前","5分钟前","8分钟前","10分钟前","15分钟前",
                "半小时前","45分钟前","1小时前","2小时前","3小时前","5小时前","昨天 21:30","前天 19:10"];
-  const ITEM_H=32, DAY=86400000;
+  const ITEM_H=24, DAY=86400000;
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   function pickPlan(){ let t=PLANS.reduce((s,p)=>s+p.w,0), r=Math.random()*t;
     for(const p of PLANS){ if((r-=p.w)<0) return p; } return PLANS[0]; }
@@ -3966,8 +4012,8 @@ $("sExportBtn").addEventListener("click", async ()=>{
   function makeItem(rec, label){
     const el=document.createElement("div"); el.className="tk-item";
     el.innerHTML='<span class="tk-av" style="background:'+rec.plan.c+'">'+rec.name.slice(0,1)+'</span>'+
-      '<div class="tk-txt"><span class="l1"><b>'+rec.name+'</b> · '+(label||"刚刚")+'</span>'+
-      '<span class="l2">开通 <em>'+rec.plan.n+'</em>会员</span></div>';
+      '<div class="tk-txt"><span class="l1"><b>'+rec.name+'</b> 开通 <em>'+rec.plan.n+'</em>会员</span> '+
+      '<span class="l2">· '+(label||"刚刚")+'</span></div>';
     return el;
   }
 
@@ -6278,6 +6324,16 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
   }
   set();
   (function loop(){ setTimeout(()=>{ set(); loop(); }, 5000); })();
+})();
+/* 会员卡点击：未开通直接进入激活，已开通可续期 */
+(function(){
+  const card=document.getElementById("memCard"); if(!card) return;
+  const go=()=>{
+    const act=isActive();
+    openGateFor(act? "已开通会员。输入新的卡密可顺延时长，立刻生效。" : "输入卡密即可开通，开通后全部功能可导出，无任何限制。");
+  };
+  card.addEventListener("click", go);
+  card.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } });
 })();
 </script>
 </body>
