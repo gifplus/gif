@@ -688,6 +688,15 @@
         <span class="name">背景色</span><span class="val">留白处颜色</span>
       </div>
       <input type="color" id="colBg" value="#ffffff" style="width:100%;height:44px;border:1px solid #dbe6f4;border-radius:12px;padding:4px;background:#fff;cursor:pointer;">
+      <div class="slider-label" style="margin-top:14px;">
+        <span class="name">自定义背景图</span><span class="val" id="colBgName">未选择</span>
+      </div>
+      <p class="s-hint">上传一张图当底板，会自动裁切铺满整张画布；不用就保持上面的纯色。</p>
+      <div class="col-tools" style="margin-top:8px;">
+        <button id="colBgPick">上传背景图</button>
+        <button id="colBgClear">用纯色</button>
+      </div>
+      <input type="file" id="colBgFile" accept="image/*" hidden>
 
       <div class="section-label" style="margin-top:16px;">填充方式</div>
       <div class="seg" id="colFill">
@@ -3434,6 +3443,20 @@ $("sExportBtn").addEventListener("click", async ()=>{
     return out;
   }
 
+  let bgImg=null;
+
+  function paintBg(ctx,W2,H2){
+    if(bgImg && bgImg.width){
+      const ir=bgImg.width/bgImg.height, cr=W2/H2;
+      let sx=0,sy=0,sw=bgImg.width,sh=bgImg.height;
+      if(ir>cr){ sw=bgImg.height*cr; sx=(bgImg.width-sw)/2; }
+      else{ sh=bgImg.width/cr; sy=(bgImg.height-sh)/2; }
+      ctx.drawImage(bgImg,sx,sy,sw,sh,0,0,W2,H2);
+    }else{
+      ctx.fillStyle=$("colBg").value; ctx.fillRect(0,0,W2,H2);
+    }
+  }
+
   function drawTo(canvas, W){
     const m=build();
     const scale = W ? W/m.W : 1;
@@ -3441,17 +3464,29 @@ $("sExportBtn").addEventListener("click", async ()=>{
     canvas.width=W2; canvas.height=H2;
     const ctx=canvas.getContext("2d");
     ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
-    ctx.fillStyle=$("colBg").value; ctx.fillRect(0,0,W2,H2);
+    paintBg(ctx,W2,H2);
     m.cells.forEach(cell=>{
       paint(ctx, cell.it, cell.x*scale, cell.y*scale, cell.w*scale, cell.h*scale, m.radius*scale);
     });
     return {W:W2,H:H2,m};
   }
 
-  function drawAll(){
+  /* 预览节流：拖动滑块/切模板时合并成一次重绘，避免连点卡顿 */
+  let drawTimer=0, drawing=false;
+  function drawAll(delay){
     if(!items.length) return;
+    if(drawTimer) clearTimeout(drawTimer);
+    drawTimer=setTimeout(()=>{ drawTimer=0; renderNow(); }, delay==null?80:delay);
+  }
+
+  function renderNow(){
+    if(!items.length || drawing) return;
+    drawing=true;
+    try{
     const m=build();
-    const prevW=Math.min(1400, m.W);
+    /* 预览限制在小尺寸：宽 ≤760、高 ≤2400，再按比例缩，长图也不会卡 */
+    let prevW=Math.min(760, m.W);
+    if(m.H*prevW/m.W > 2400) prevW=Math.max(120, Math.floor(2400*m.W/m.H));
     const r=drawTo(cv, prevW===m.W?0:prevW);
     let note=`画布 ${r.m.W} × ${r.m.H}，共 ${items.length} 张`;
     if(r.m.heart){
@@ -3461,6 +3496,7 @@ $("sExportBtn").addEventListener("click", async ()=>{
     }
     updateHeartNote();
     status.className="status ok"; status.textContent=note;
+    }finally{ drawing=false; }
   }
 
   function updateHeartNote(){
@@ -3516,15 +3552,41 @@ $("sExportBtn").addEventListener("click", async ()=>{
     });
   });
   const s1=$("colGap"), s2=$("colPad"), s3=$("colRadius"), bgI=$("colBg");
-  s1.addEventListener("input", ()=>{ $("colGapVal").textContent=s1.value+" px"; syncRangeFill(s1); drawAll(); });
-  s2.addEventListener("input", ()=>{ $("colPadVal").textContent=s2.value+" px"; syncRangeFill(s2); drawAll(); });
-  s3.addEventListener("input", ()=>{ $("colRadiusVal").textContent=s3.value+" px"; syncRangeFill(s3); drawAll(); });
+  s1.addEventListener("input", ()=>{ $("colGapVal").textContent=s1.value+" px"; syncRangeFill(s1); drawAll(60); });
+  s1.addEventListener("change", ()=>drawAll(0));
+  s2.addEventListener("input", ()=>{ $("colPadVal").textContent=s2.value+" px"; syncRangeFill(s2); drawAll(60); });
+  s2.addEventListener("change", ()=>drawAll(0));
+  s3.addEventListener("input", ()=>{ $("colRadiusVal").textContent=s3.value+" px"; syncRangeFill(s3); drawAll(60); });
+  s3.addEventListener("change", ()=>drawAll(0));
   bgI.addEventListener("input", drawAll);
+
+  const bgFile=$("colBgFile");
+  $("colBgPick").addEventListener("click", ()=>bgFile.click());
+  bgFile.addEventListener("change", ()=>{
+    const f=bgFile.files&&bgFile.files[0]; bgFile.value="";
+    if(!f) return;
+    const url=URL.createObjectURL(f);
+    const im=new Image();
+    im.onload=()=>{
+      bgImg=im;
+      $("colBgName").textContent="已设置";
+      drawAll(0);
+    };
+    im.onerror=()=>{ status.className="status"; status.textContent="这张背景图打不开，换一张试试。"; };
+    im.src=url;
+  });
+  $("colBgClear").addEventListener("click", ()=>{
+    bgImg=null; $("colBgName").textContent="未选择"; drawAll(0);
+  });
 
   $("colExport").addEventListener("click", ()=>{
     if(!items.length){ status.className="status"; status.textContent="请先添加照片。"; return; }
     if(busy) return; busy=true;
-    status.className="status"; status.textContent="正在导出…";
+    status.className="status"; status.textContent="正在导出，请稍等…";
+    /* 先让状态文字渲染出来，再做重活，避免界面像卡死 */
+    setTimeout(doExport, 60);
+  });
+  function doExport(){
     const m=build();
     if(m.H*m.W>60*1000*1000){
       status.className="status"; status.textContent=`画布 ${m.W}×${m.H} 太大了，浏览器存不下，请把输出宽度调小一点。`; busy=false; return;
@@ -3540,7 +3602,7 @@ $("sExportBtn").addEventListener("click", async ()=>{
       status.textContent=`已导出 ${r.W} × ${r.H}，约 ${(blob.size/1024/1024).toFixed(1)} MB`;
       busy=false;
     }, "image/png");
-  });
+  }
 })();
 
 /* ============ 图片工具：公共方法 ============ */
