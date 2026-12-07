@@ -21,10 +21,10 @@
 <link rel="preload" href="font-regular.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;}
-  /* 字体：思源黑体 / Noto Sans SC（SIL OFL 1.1，可免费商用），本地内嵌子集 */
-  @font-face{font-family:"Noto Sans SC";src:url("font-regular.woff2") format("woff2");font-weight:400 600;font-style:normal;font-display:swap;}
-  @font-face{font-family:"Noto Sans SC";src:url("font-bold.woff2") format("woff2");font-weight:700 800;font-style:normal;font-display:swap;}
-  @font-face{font-family:"Noto Sans SC";src:url("font-black.woff2") format("woff2");font-weight:900;font-style:normal;font-display:swap;}
+  /* 字体：基于 Noto Sans CJK SC 子集化并改名（SIL OFL 1.1，允许商用），许可全文见 licenses.txt */
+  @font-face{font-family:"BaiCai Sans SC";src:url("font-regular.woff2") format("woff2");font-weight:400 600;font-style:normal;font-display:swap;}
+  @font-face{font-family:"BaiCai Sans SC";src:url("font-bold.woff2") format("woff2");font-weight:700 800;font-style:normal;font-display:swap;}
+  @font-face{font-family:"BaiCai Sans SC";src:url("font-black.woff2") format("woff2");font-weight:900;font-style:normal;font-display:swap;}
 
   :root{
     --bg:#eef3f8; --card:#fff; --ink:#1f2d3d; --soft:#71809a;
@@ -33,7 +33,7 @@
     --grad:linear-gradient(135deg,#5b9be6 0%,#3d7dd6 55%,#5f8fd0 100%);
   }
   body{
-    font-family:"Alibaba PuHuiTi 3.0","Alibaba PuHuiTi 2.0","Source Han Sans SC","Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-family:"Alibaba PuHuiTi 3.0","Alibaba PuHuiTi 2.0","Source Han Sans SC","BaiCai Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
     background:
       radial-gradient(circle at 15% 0%,rgba(91,155,230,.16),transparent 38%),
       radial-gradient(circle at 100% 20%,rgba(95,143,208,.14),transparent 34%),
@@ -1101,6 +1101,7 @@ input[type=range]{height:26px;}
 .svc-b b:first-child{margin-top:2px;}
 .svc-b p{margin-top:4px;}
 .svc-b p b{display:inline;font-weight:700;color:#0f172a;}
+.svc-b a{color:#2f6bff;text-decoration:underline;text-underline-offset:2px;}
 .svc-ok{margin-top:16px;width:100%;border:0;border-radius:12px;padding:13px;background:#111827;color:#fff;
   font-size:13.5px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .svc-ok:active{background:#1f2937;}
@@ -2126,6 +2127,8 @@ input[type=range]{height:26px;}
         <p>兑换码无法使用、授权丢失、换机后需要恢复：凭兑换码联系微信 <b>L88Z88C881</b>，核实后补发或重置，不额外收费。</p>
         <b>关于退款</b>
         <p>虚拟商品一经兑换即生效，原则上不支持无理由退款；兑换码未使用、重复购买或码本身有问题的，可联系换发同等时长。</p>
+        <b>版权与许可</b>
+        <p>界面字体基于 Noto Sans CJK SC 子集化并改名（SIL OFL 1.1）；GIF 编解码使用 gif.js、omggif（MIT）；TIFF 解析使用 UTIF.js（MIT）；本地抠图使用 Google MediaPipe（Apache-2.0）。全部为允许商用的开源许可，逐项原文见 <a href="licenses.txt" target="_blank" rel="noopener">第三方许可声明</a>。</p>
       </div>
       <button class="svc-ok" id="svcOk" type="button">我知道了</button>
     </div>
@@ -6610,13 +6613,13 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
     const jobs=[];
     try{
       if(document.fonts && document.fonts.load){
-        ["400 16px 'Noto Sans SC'","700 16px 'Noto Sans SC'","900 16px 'Noto Sans SC'"].forEach(f=>{
+        ['400 16px "BaiCai Sans SC"','700 16px "BaiCai Sans SC"','900 16px "BaiCai Sans SC"'].forEach(f=>{
           jobs.push(document.fonts.load(f).catch(()=>{}));
         });
         jobs.push(document.fonts.ready.catch(()=>{}));
       }
     }catch(e){}
-    ["brand-logo.png","crown.webp"].forEach(src=>{
+    ["brand-logo.png"].forEach(src=>{
       jobs.push(new Promise(r=>{ const im=new Image(); im.onload=im.onerror=r; im.src=src; }));
     });
     try{ if(typeof prefetchCodes==="function") prefetchCodes(); }catch(e){}
