@@ -999,6 +999,40 @@ input[type=range]{height:26px;}
   @keyframes bootIn{to{opacity:1;transform:none;}}
   .hero .live-row #heroTip.online{margin:0;height:42px;box-sizing:border-box;align-self:center;}
   .hero .live-row #ticker{align-self:center;height:42px;}
+/* ===== 会员视觉 v5 ===== */
+.member-card .vip-pill{background:#fff;border:1px solid rgba(201,151,46,.42);color:#8a6a16;
+  height:24px;padding:0 10px 0 8px;gap:4px;box-shadow:none;}
+.member-card .vip-pill i{font-size:10.5px;font-weight:800;letter-spacing:.6px;color:#8a6a16;}
+.member-card .vip-pill .crownwalk{width:13px;height:13px;color:#b8892a;}
+.member-card .timer-num.on{font-size:22px;letter-spacing:-.6px;}
+.member-card .timer-sub{margin-top:6px;color:#9aa5b6;}
+
+/* 已开通：续费用描边按钮，不当主角 */
+.mc-cta.ghost{background:#fff;color:#0f172a;box-shadow:none;border:1px solid #dfe4ec;}
+.mc-cta.ghost svg{stroke:#8892a4;}
+
+/* 到账弹窗：干净白卡 */
+.vip-mask{background:rgba(10,18,32,.46);backdrop-filter:blur(6px);}
+.vip-card{width:304px;border-radius:22px;padding:30px 24px 24px;background:#fff;
+  box-shadow:0 26px 70px rgba(8,18,34,.28),inset 0 0 0 1px rgba(255,255,255,.8);
+  border:1px solid #eceff4;}
+.vip-mask canvas{display:none;}
+.vip-seal{width:66px;height:66px;border-radius:50%;margin:0 auto 18px;
+  background:radial-gradient(120% 120% at 50% 15%,#fffaf0,#fdf3dd 72%,#f9ead0);
+  box-shadow:inset 0 0 0 1px rgba(201,151,46,.30),0 6px 16px rgba(180,135,40,.14);
+  filter:none;display:flex;align-items:center;justify-content:center;}
+.vip-seal .crownwalk{width:44px;height:44px;color:#b8892a;}
+.vip-title{font-size:20px;font-weight:800;color:#0f172a;letter-spacing:-.2px;}
+.vip-plan{margin-top:10px;padding:3px 11px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.4px;
+  color:#8a6a16;background:#fff;border:1px solid rgba(201,151,46,.36);}
+.vip-exp{margin-top:11px;font-size:11.5px;color:#98a3b3;}
+.vip-btn{margin-top:22px;border-radius:12px;padding:14px;font-size:14px;font-weight:700;color:#fff;
+  background:#111827;box-shadow:none;letter-spacing:.2px;}
+.vip-btn:active{transform:scale(.985);background:#000;}
+  .member-card .timer-num.on{display:flex;align-items:baseline;gap:3px;font-size:11px;color:#98a3b3;font-weight:400;}
+  .member-card .timer-num.on b{font-size:25px;font-weight:800;color:#0f172a;letter-spacing:-.8px;}
+  .member-card .timer-num.on .ru{font-size:12px;color:#8a96a8;margin-left:1px;}
+  .member-card .timer-num.on:empty{display:none;}
 </style>
 
 
@@ -1036,7 +1070,7 @@ input[type=range]{height:26px;}
           <div class="mc-kicker">会员状态</div>
           <div class="mc-status">
             <span class="timer-num" id="tNum">未开通</span>
-            <span class="vip-pill" id="vipPill"><img class="crown" src="crown.webp" alt="" width="20" height="20"><i id="vipPlan">会员</i></span>
+            <span class="vip-pill" id="vipPill"><svg class="crownwalk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 8.6l4 3.1L12 4.9l4.6 6.8 4-3.1-1.7 9.2H5.1z"/><path d="M5.1 17.8h13.8"/></svg><i id="vipPlan">会员</i></span>
           </div>
           <div class="timer-sub" id="tSub">开通后可导出成片</div>
         </div>
@@ -1549,7 +1583,7 @@ input[type=range]{height:26px;}
   <div class="vip-mask hidden" id="vipMask">
     <canvas id="vipFx"></canvas>
     <div class="vip-card">
-      <div class="vip-seal"><img src="crown.webp" alt="" width="64" height="64"></div>
+      <div class="vip-seal"><svg class="crownwalk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 8.6l4 3.1L12 4.9l4.6 6.8 4-3.1-1.7 9.2H5.1z"/><path d="M5.1 17.8h13.8"/></svg></div>
       <div class="vip-title">会员已到账</div>
       <div class="vip-plan" id="vipPlanText">月卡会员</div>
       <div class="vip-exp" id="vipExpText">有效期至 2026-12-31</div>
@@ -2129,7 +2163,10 @@ function fmtRemain(ms){
 }
 function renderTimer(){
   const lic=getLic(), num=$("tNum"), sub=$("tSub"), pill=$("vipPill"), cta=$("mcCtaTxt");
-  if(cta) cta.textContent = (lic && Date.now()<lic.exp) ? "续费" : "开通";
+  const act = !!(lic && Date.now()<lic.exp);
+  if(cta) cta.textContent = act ? "续费" : "开通";
+  const cbtn=$("mcCta"); if(cbtn) cbtn.classList.toggle("ghost", act);
+  if(window.__lastPlan!==(act&&lic.p)){ window.__lastPlan=act&&lic.p; }
   const off = ()=>{
     num.textContent=""; sub.textContent=""; pill.classList.remove("show");
     num.classList.remove("on"); sub.classList.remove("on");
@@ -2138,7 +2175,8 @@ function renderTimer(){
   if(Date.now()>=lic.exp){ localStorage.removeItem(LIC_KEY); off(); num.textContent="已过期"; sub.textContent="输入新的卡密继续使用"; return; }
   pill.classList.add("show");
   $("vipPlan").textContent = (PLAN_NAMES[lic.p]||"会员") + "会员";
-  num.textContent=fmtRemain(lic.exp-Date.now());
+  const leftDays=Math.ceil((lic.exp-Date.now())/86400000);
+  num.innerHTML='<b>'+leftDays+'</b><span class="ru">天</span>';
   num.classList.add("on"); sub.classList.add("on");
   const d=new Date(lic.exp);
   const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
