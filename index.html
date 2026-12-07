@@ -503,7 +503,7 @@
     animation:bootSpin .85s linear infinite;}
   @keyframes bootSpin{to{transform:rotate(360deg)}}
   .boot .bt{font-size:12.5px;color:#75879f;letter-spacing:.8px;}
-  .boot .bs{font-size:10.5px;color:#a3b3c6;letter-spacing:.4px;}
+  .boot .bs{font-size:10.5px;color:#a3b3c6;letter-spacing:.4px;transition:opacity .35s ease;}
 
   /* 在线人数胶囊 */
   .hero #heroTip.online{display:inline-flex;align-items:center;gap:6px;margin-top:7px;
@@ -525,7 +525,7 @@
 <div class="boot" id="bootMask">
   <div class="ring"></div>
   <div class="bt">正在加载 …</div>
-  <div class="bs">本地处理 · 不上传</div>
+  <div class="bs" id="bootSub">本地处理 · 不上传</div>
 </div>
 <div class="wrap">
 
@@ -4381,7 +4381,17 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
 (function(){
   const m=document.getElementById("bootMask"); if(!m) return;
   let done=false;
-  function hide(){ if(done) return; done=true; m.classList.add("off"); setTimeout(()=>m.remove(),430); }
+  /* 小字轮播：本地处理 · 不上传 → 加载中 → … */
+  const sub=document.getElementById("bootSub");
+  const TIPS=["本地处理 · 不上传","加载中","请稍候，马上就好"];
+  let tipI=0, tipT=null;
+  if(sub){
+    tipT=setInterval(()=>{
+      sub.style.opacity="0";
+      setTimeout(()=>{ tipI=(tipI+1)%TIPS.length; sub.textContent=TIPS[tipI]; sub.style.opacity="1"; }, 350);
+    }, 1900);
+  }
+  function hide(){ if(done) return; done=true; if(tipT) clearInterval(tipT); m.classList.add("off"); setTimeout(()=>m.remove(),430); }
   if(document.readyState==="complete") requestAnimationFrame(hide);
   else window.addEventListener("load", ()=>requestAnimationFrame(hide), {once:true});
   setTimeout(hide, 4500);   /* 兜底：网络异常也不会一直卡住 */
