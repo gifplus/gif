@@ -447,6 +447,18 @@
   .col-drop .t2{font-size:10.5px;color:#7d8ca3;margin-top:2px;}
   .col-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
   .col-thumbs img{width:44px;height:44px;object-fit:cover;border-radius:8px;box-shadow:0 2px 6px rgba(30,60,100,.14);}
+  .tmpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px;}
+  .tmpl{border:1.5px solid #e2ecf7;border-radius:14px;padding:11px 12px;background:#fff;text-align:left;cursor:pointer;
+    display:flex;align-items:center;gap:10px;transition:.18s;font-family:inherit;}
+  .tmpl:hover{border-color:#bcd6f5;transform:translateY(-1px);}
+  .tmpl.active{border-color:#1668f0;background:#eef5ff;box-shadow:0 6px 16px rgba(22,104,240,.16);}
+  .tmpl .tic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;
+    background:linear-gradient(135deg,#ffe2e8,#ffeccd);flex:0 0 auto;}
+  .tmpl.active .tic{background:linear-gradient(135deg,#d9e8ff,#eaf2ff);}
+  .tmpl .tt{min-width:0;}
+  .tmpl .tt b{display:block;font-size:12.5px;color:#22333f;font-weight:800;line-height:1.2;}
+  .tmpl .tt span{display:block;font-size:10.5px;color:#8496ab;margin-top:3px;line-height:1.2;}
+  .heart-note{margin-top:8px;font-size:10.5px;color:#7d8ca3;line-height:1.5;}
   .col-canvas-wrap{margin-top:10px;border-radius:12px;padding:8px;display:flex;justify-content:center;
     background:linear-gradient(45deg,#eef3f9 25%,#e3ecf6 25%,#e3ecf6 50%,#eef3f9 50%,#eef3f9 75%,#e3ecf6 75%);
     background-size:16px 16px;}
@@ -587,7 +599,7 @@
         <div class="e-icon">🧩</div>
         <div class="e-text">
           <h3>拼图</h3>
-          <p>2–9 张照片拼成一张，宫格 / 长图 / 间距圆角可调，导出高清大图</p>
+          <p>长图 / 横向 / 宫格 / 心形，最多 64 张，间距圆角可调，导出高清大图</p>
         </div>
       </button>
     </div>
@@ -599,21 +611,54 @@
     <div class="card">
       <div class="col-drop" id="colDrop">
         <div class="icon">🧩</div>
-        <div class="t1">点击选择或拖入 2–9 张照片</div>
-        <div class="t2">支持 JPG / PNG / WebP，可一次多选</div>
+        <div class="t1">点击选择或拖入照片（最多 64 张）</div>
+        <div class="t2">长图 / 横向 / 宫格 / 心形，全部本地合成</div>
         <input type="file" id="colFile" accept="image/*" multiple hidden>
       </div>
       <div class="col-thumbs" id="colThumbs"></div>
 
-      <div class="section-label" style="margin-top:16px;">版式</div>
-      <div class="seg" id="colLayouts">
-        <button class="active" data-lay="auto">自动</button>
-        <button data-lay="2x2">2×2</button>
-        <button data-lay="3x3">3×3</button>
-        <button data-lay="2x3">2列3行</button>
-        <button data-lay="3x2">3列2行</button>
-        <button data-lay="v">竖长图</button>
-        <button data-lay="h">横长图</button>
+      <div class="section-label" style="margin-top:16px;">拼图模板</div>
+      <div class="tmpl-grid" id="colTmpl">
+        <button class="tmpl active" data-t="v">
+          <span class="tic">🗂️</span>
+          <span class="tt"><b>长图拼接</b><span>照片竖着一路排下去</span></span>
+        </button>
+        <button class="tmpl" data-t="h">
+          <span class="tic">↔️</span>
+          <span class="tt"><b>横向拼图</b><span>照片横着一排对齐</span></span>
+        </button>
+        <button class="tmpl" data-t="grid">
+          <span class="tic">▦</span>
+          <span class="tt"><b>宫格拼图</b><span>2×2 到 5×5 自由选</span></span>
+        </button>
+        <button class="tmpl" data-t="heart">
+          <span class="tic">💗</span>
+          <span class="tt"><b>心形拼图</b><span>方块照片拼成心</span></span>
+        </button>
+      </div>
+
+      <div id="colGridBox" class="hidden">
+        <div class="seg" id="colGrid">
+          <button data-g="2,2">2×2</button>
+          <button data-g="3,3" class="active">3×3</button>
+          <button data-g="4,4">4×4</button>
+          <button data-g="5,5">5×5</button>
+          <button data-g="2,3">2×3</button>
+          <button data-g="3,2">3×2</button>
+        </div>
+        <p class="s-hint">照片比格子多时，会自动往下多加一行继续排。</p>
+      </div>
+
+      <div id="colHeartBox" class="hidden">
+        <div class="seg" id="colHeart">
+          <button data-h="0">迷你 9格</button>
+          <button data-h="1" class="active">标准 16格</button>
+          <button data-h="2">中号 22格</button>
+          <button data-h="3">大号 29格</button>
+          <button data-h="4">特大 46格</button>
+          <button data-h="5">超大 67格</button>
+        </div>
+        <p class="heart-note" id="colHeartNote"></p>
       </div>
 
       <div class="slider-label" style="margin-top:18px;">
@@ -634,7 +679,7 @@
       <div class="slider-label" style="margin-top:16px;">
         <span class="name">背景色</span><span class="val">留白处颜色</span>
       </div>
-      <input type="color" id="colBg" value="#ffffff" style="width:100%;height:38px;border:1px solid #dbe6f4;border-radius:10px;padding:2px;background:#fff;">
+      <input type="color" id="colBg" value="#ffffff" style="width:100%;height:44px;border:1px solid #dbe6f4;border-radius:12px;padding:4px;background:#fff;cursor:pointer;">
 
       <div class="section-label" style="margin-top:16px;">填充方式</div>
       <div class="seg" id="colFill">
@@ -644,11 +689,14 @@
 
       <div class="section-label" style="margin-top:16px;">输出宽度</div>
       <div class="seg" id="colWidth">
+        <button data-w="640">640px</button>
         <button data-w="1080">1080px</button>
         <button data-w="1440">1440px</button>
         <button class="active" data-w="2048">2048px</button>
+        <button data-w="3000">3000px</button>
+        <button data-w="4096">4096px</button>
+        <button data-w="first">按首张</button>
       </div>
-
       <div class="col-canvas-wrap hidden" id="colWrap"><canvas id="colPreview"></canvas></div>
 
       <div class="actions">
@@ -3198,8 +3246,31 @@ $("sExportBtn").addEventListener("click", async ()=>{
   const drop=$("colDrop"), input=$("colFile"), thumbs=$("colThumbs"), cv=$("colPreview"),
         wrap=$("colWrap"), status=$("colStatus");
   if(!cv) return;
-  let items=[], lay="auto", fill="cover", outW=2048;
+  let items=[], tpl="v", fill="cover", outW=2048, gridCols=3, gridRows=3, heartIdx=1, busy=false;
 
+  /* ---------- 心形模板：方块拼图 ---------- */
+  const HEARTS=[
+    {label:"迷你", rows:["#.#","###","###",".#."]},
+    {label:"标准", rows:[".#.#.","#####","#####",".###.","..#.."]},
+    {label:"中号", rows:[".#...#.",".##.##.","#######",".#####.","..###..","...#..."]},
+    {label:"大号", rows:[".#...#.",".##.##.","#######","#######",".#####.","..###..","...#..."]},
+    {label:"特大", rows:["..#...#..",".##...##.",".###.###.","#########","#########",".#######.","..#####..","...###...","....#...."]},
+    {label:"超大", rows:["..#.....#..",".##.....##.",".###...###.","####...####","###########","###########",".#########.","..#######..","...#####...","....###....",".....#....."]}
+  ];
+  function heartCount(h){ return h.rows.reduce((a,r)=>a+([...r].filter(c=>c==="#").length),0); }
+  function heartLabel(h){ return `${h.label} ${heartCount(h)}格`; }
+
+  function heartCells(){
+    const t=HEARTS[heartIdx]||HEARTS[1];
+    const cols=Math.max(...t.rows.map(r=>r.length));
+    const cells=[];
+    t.rows.forEach((row,r)=>{
+      for(let c=0;c<row.length;c++) if(row[c]==="#") cells.push({r,c});
+    });
+    return {cols, rows:t.rows.length, cells, name:heartLabel(t)};
+  }
+
+  /* ---------- 读取照片 ---------- */
   input.addEventListener("change", e=>{ if(e.target.files.length) loadFiles(e.target.files); input.value=""; });
   drop.addEventListener("click", ()=>input.click());
   ["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.style.background="#eef6ff";}));
@@ -3207,8 +3278,9 @@ $("sExportBtn").addEventListener("click", async ()=>{
   drop.addEventListener("drop", e=>{ if(e.dataTransfer.files.length) loadFiles(e.dataTransfer.files); });
 
   function loadFiles(list){
-    const files=[...list].filter(f=>/^image\//.test(f.type)).slice(0,9);
-    if(!files.length){ status.className="status"; status.textContent="请选择图片文件（JPG / PNG）。"; return; }
+    let files=[...list].filter(f=>/^image\//.test(f.type));
+    if(!files.length){ status.className="status"; status.textContent="请选择图片文件（JPG / PNG / WebP）。"; return; }
+    if(files.length>64) files=files.slice(0,64);
     const arr=new Array(files.length).fill(null);
     let done=0;
     files.forEach((f,i)=>{
@@ -3222,31 +3294,18 @@ $("sExportBtn").addEventListener("click", async ()=>{
   function afterLoad(){
     thumbs.innerHTML="";
     items.forEach((it,i)=>{
-      const im=new Image(); im.src=it.url;
+      const im=new Image(); im.src=it.url; im.title="点击移除";
       im.addEventListener("click", ()=>{ items.splice(i,1); afterLoad(); });
       thumbs.appendChild(im);
     });
-    if(items.length){ wrap.classList.remove("hidden"); render(); status.className="status ok"; status.textContent=`已加载 ${items.length} 张，点击缩略图可移除`; }
-    else { wrap.classList.add("hidden"); }
+    if(items.length){ wrap.classList.remove("hidden"); drawAll(); status.className="status ok"; status.textContent=`已加载 ${items.length} 张，点缩略图可移除`; }
+    else { wrap.classList.add("hidden"); status.textContent=""; }
   }
 
-  function layoutFor(n){
-    if(lay==="v") return {cols:1, rows:n};
-    if(lay==="h") return {cols:n, rows:1};
-    if(lay==="2x2") return {cols:2, rows:2};
-    if(lay==="3x3") return {cols:3, rows:3};
-    if(lay==="2x3") return {cols:2, rows:3};
-    if(lay==="3x2") return {cols:3, rows:2};
-    if(n<=1) return {cols:1, rows:1};
-    if(n===2) return {cols:1, rows:2};
-    if(n===3) return {cols:1, rows:3};
-    if(n===4) return {cols:2, rows:2};
-    if(n<=6) return {cols:2, rows:3};
-    return {cols:3, rows:3};
-  }
-
+  /* ---------- 工具 ---------- */
   function rr(ctx,x,y,w,h,r){
-    r=Math.min(r, w/2, h/2);
+    r=Math.max(0,Math.min(r, w/2, h/2));
+    if(!r){ ctx.beginPath(); ctx.rect(x,y,w,h); return; }
     ctx.beginPath();
     if(ctx.roundRect){ ctx.roundRect(x,y,w,h,r); }
     else{
@@ -3257,123 +3316,189 @@ $("sExportBtn").addEventListener("click", async ()=>{
     }
     ctx.closePath();
   }
-
-  function metrics(W){
-    const n=items.length;
-    const pad=Number($("colPad").value), gap=Number($("colGap").value), radius=Number($("colRadius").value);
-    let {cols, rows}=layoutFor(n);
-    if(lay!=="v" && lay!=="h") rows=Math.min(rows, Math.max(1, Math.ceil(n/cols)));
-    let cw, H, hs=null;
-    if(lay==="v"){
-      const innerW=W-pad*2;
-      hs=items.map(it=>Math.round(innerW*it.img.height/it.img.width));
-      H=pad*2+hs.reduce((x,y)=>x+y,0)+gap*(n-1);
+  function paint(ctx,it,x,y,w,h,radius){
+    ctx.save();
+    if(radius){ rr(ctx,x,y,w,h,radius); ctx.clip(); }
+    if(fill==="cover"){
+      const ir=it.img.width/it.img.height, cr=w/h;
+      let sx=0,sy=0,sw=it.img.width,sh=it.img.height;
+      if(ir>cr){ sw=it.img.height*cr; sx=(it.img.width-sw)/2; }
+      else{ sh=it.img.width/cr; sy=(it.img.height-sh)/2; }
+      ctx.drawImage(it.img,sx,sy,sw,sh,x,y,w,h);
     }else{
-      cw=(W-pad*2-gap*(cols-1))/cols;
-      H=pad*2+rows*cw+gap*(rows-1);
+      const ir=it.img.width/it.img.height, cr=w/h;
+      let dw=w,dh=h;
+      if(ir>cr) dh=w/ir; else dw=h*ir;
+      ctx.drawImage(it.img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
     }
-    return {cols, rows, cw, H, hs, pad, gap, radius};
+    ctx.restore();
   }
 
-  function rr(ctx,x,y,w,h,r){
-    r=Math.min(r, w/2, h/2);
-    ctx.beginPath();
-    if(ctx.roundRect){ ctx.roundRect(x,y,w,h,r); }
-    else{
-      ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
-      ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
-      ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
-      ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r);
-    }
-    ctx.closePath();
+  /* ---------- 版面计算 ---------- */
+  function targetWidth(){
+    if(outW==="first") return Math.round(Math.min(4096, Math.max(320, items[0]?items[0].img.width:1080)));
+    return outW;
   }
 
-  function render(){
-    if(!items.length) return;
-    let W=outW, m=metrics(W);
-    /* 竖长图容易超高：超过 16000px 时整体等比缩小，避免底部被裁 */
-    if(m.H>16000){
-      W=Math.max(320, Math.round(W*16000/m.H));
-      m=metrics(W);
-    }
-    const H=Math.round(m.H), pad=m.pad, gap=m.gap, radius=m.radius;
-    cv.width=W; cv.height=H;
-    const ctx=cv.getContext("2d");
-    ctx.fillStyle=$("colBg").value; ctx.fillRect(0,0,W,H);
-    ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+  function build(){
+    const pad=Number($("colPad").value), gap=Number($("colGap").value), radius=Number($("colRadius").value);
+    const W=targetWidth(), n=items.length;
+    const out={W, H:0, gap, pad, radius, cells:[]};
 
-    if(lay==="v"){
+    if(tpl==="v"){
       const innerW=W-pad*2;
       let y=pad;
       items.forEach((it,i)=>{
-        const h=m.hs[i];
-        ctx.save(); if(radius){ rr(ctx,pad,y,innerW,h,radius); ctx.clip(); }
-        ctx.drawImage(it.img,pad,y,innerW,h);
-        ctx.restore(); y+=h+gap;
+        const h=Math.round(innerW*it.img.height/it.img.width);
+        out.cells.push({it, x:pad, y, w:innerW, h});
+        y+=h+(i<n-1?gap:0);
       });
-    }else{
-      const cw=m.cw, ch=m.cw;
-      items.forEach((it,i)=>{
-        const c=i%m.cols, r=Math.floor(i/m.cols);
-        const x=Math.round(pad+c*(cw+gap)), y=Math.round(pad+r*(ch+gap));
-        const w=Math.round(cw), h=Math.round(ch);
-        ctx.save(); if(radius){ rr(ctx,x,y,w,h,radius); ctx.clip(); }
-        if(fill==="cover"){
-          const ir=it.img.width/it.img.height, cr=w/h;
-          let sx=0, sy=0, sw=it.img.width, sh=it.img.height;
-          if(ir>cr){ sw=it.img.height*cr; sx=(it.img.width-sw)/2; }
-          else { sh=it.img.width/cr; sy=(it.img.height-sh)/2; }
-          ctx.drawImage(it.img, sx, sy, sw, sh, x, y, w, h);
-        }else{
-          const ir=it.img.width/it.img.height, cr=w/h;
-          let dw=w, dh=h;
-          if(ir>cr){ dh=w/ir; } else { dw=h*ir; }
-          ctx.drawImage(it.img, x+(w-dw)/2, y+(h-dh)/2, dw, dh);
-        }
-        ctx.restore();
-      });
+      out.H=y+pad;
     }
-    status.className="status ok";
-    status.textContent=`画布 ${W} × ${H}，共 ${items.length} 张`;
+    else if(tpl==="h"){
+      const inner=W-pad*2-gap*(n-1);
+      const sumA=items.reduce((a,b)=>a+b.img.width/b.img.height,0);
+      const hh=inner/sumA;
+      let x=pad;
+      items.forEach((it,i)=>{
+        const w=hh*(it.img.width/it.img.height);
+        out.cells.push({it, x, y:pad, w, h:hh});
+        x+=w+(i<n-1?gap:0);
+      });
+      out.H=hh+pad*2;
+    }
+    else if(tpl==="grid"){
+      const innerW=W-pad*2-gap*(gridCols-1);
+      const cw=innerW/gridCols;
+      const rowsUsed=Math.max(gridRows, Math.ceil(n/gridCols));
+      items.forEach((it,i)=>{
+        const c=i%gridCols, r=Math.floor(i/gridCols);
+        out.cells.push({it, x:pad+c*(cw+gap), y:pad+r*(cw+gap), w:cw, h:cw});
+      });
+      out.H=pad*2+rowsUsed*cw+(rowsUsed-1)*gap;
+    }
+    else{ /* heart */
+      const hc=heartCells();
+      const innerW=W-pad*2-gap*(hc.cols-1);
+      const s=innerW/hc.cols;
+      const H=pad*2+hc.rows*s+gap*(hc.rows-1);
+      /* 照片不足则循环填充，多了只取前面的 */
+      hc.cells.forEach((cel,i)=>{
+        const it=items[i%items.length];
+        out.cells.push({it, x:pad+cel.c*(s+gap), y:pad+cel.r*(s+gap), w:s, h:s});
+      });
+      out.H=H; out.need=hc.cells.length; out.heart=hc;
+    }
+    out.W=W;
+    out.H=Math.round(out.H);
+    return out;
   }
 
-  document.querySelectorAll("#colLayouts button").forEach(b=>{
-    b.addEventListener("click", ()=>{
-      lay=b.dataset.lay;
-      document.querySelectorAll("#colLayouts button").forEach(x=>x.classList.toggle("active",x===b));
-      render();
+  function drawTo(canvas, W){
+    const m=build();
+    const scale = W ? W/m.W : 1;
+    const W2=Math.round(m.W*scale), H2=Math.max(1,Math.round(m.H*scale));
+    canvas.width=W2; canvas.height=H2;
+    const ctx=canvas.getContext("2d");
+    ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+    ctx.fillStyle=$("colBg").value; ctx.fillRect(0,0,W2,H2);
+    m.cells.forEach(cell=>{
+      paint(ctx, cell.it, cell.x*scale, cell.y*scale, cell.w*scale, cell.h*scale, m.radius*scale);
+    });
+    return {W:W2,H:H2,m};
+  }
+
+  function drawAll(){
+    if(!items.length) return;
+    const m=build();
+    const prevW=Math.min(1400, m.W);
+    const r=drawTo(cv, prevW===m.W?0:prevW);
+    let note=`画布 ${r.m.W} × ${r.m.H}，共 ${items.length} 张`;
+    if(r.m.heart){
+      note=`${r.m.heart.name} · ${r.m.need} 个格子`;
+      if(items.length<r.m.need) note+=`，照片不足已循环填充`;
+      else if(items.length>r.m.need) note+=`，只用了前 ${r.m.need} 张`;
+    }
+    updateHeartNote();
+    status.className="status ok"; status.textContent=note;
+  }
+
+  function updateHeartNote(){
+    const p=$("colHeartNote"); if(!p) return;
+    if(tpl!=="heart"){ p.textContent=""; return; }
+    const need=heartCells().cells.length;
+    p.textContent=`这个模板需要 ${need} 张，你现在有 ${items.length} 张。${
+      items.length>=need?"正好够用":items.length===0?"照片会循环填充成完整的心":"不够的部分会循环补上"}`;
+  }
+
+  document.querySelectorAll("#colHeart button").forEach((b,i)=>{
+    if(HEARTS[i]) b.textContent=heartLabel(HEARTS[i]);
+  });
+
+  /* ---------- 交互 ---------- */
+  document.querySelectorAll("#colTmpl .tmpl").forEach(b=>{
+    b.addEventListener("click",()=>{
+      tpl=b.dataset.t;
+      document.querySelectorAll("#colTmpl .tmpl").forEach(x=>x.classList.toggle("active",x===b));
+      $("colGridBox").classList.toggle("hidden",tpl!=="grid");
+      $("colHeartBox").classList.toggle("hidden",tpl!=="heart");
+      drawAll();
+    });
+  });
+  document.querySelectorAll("#colGrid button").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const [c,r]=b.dataset.g.split(",").map(Number);
+      gridCols=c; gridRows=r;
+      document.querySelectorAll("#colGrid button").forEach(x=>x.classList.toggle("active",x===b));
+      drawAll();
+    });
+  });
+  document.querySelectorAll("#colHeart button").forEach(b=>{
+    b.addEventListener("click",()=>{
+      heartIdx=Number(b.dataset.h);
+      document.querySelectorAll("#colHeart button").forEach(x=>x.classList.toggle("active",x===b));
+      drawAll();
     });
   });
   document.querySelectorAll("#colFill button").forEach(b=>{
-    b.addEventListener("click", ()=>{
+    b.addEventListener("click",()=>{
       fill=b.dataset.fill;
       document.querySelectorAll("#colFill button").forEach(x=>x.classList.toggle("active",x===b));
-      render();
+      drawAll();
     });
   });
   document.querySelectorAll("#colWidth button").forEach(b=>{
-    b.addEventListener("click", ()=>{
-      outW=Number(b.dataset.w);
+    b.addEventListener("click",()=>{
+      const v=b.dataset.w;
+      outW = v==="first" ? "first" : Number(v);
       document.querySelectorAll("#colWidth button").forEach(x=>x.classList.toggle("active",x===b));
-      render();
+      drawAll();
     });
   });
   const s1=$("colGap"), s2=$("colPad"), s3=$("colRadius"), bgI=$("colBg");
-  s1.addEventListener("input", ()=>{ $("colGapVal").textContent=s1.value+" px"; s1.style.setProperty("--fill",(Number(s1.value)/32*100)+"%"); render(); });
-  s2.addEventListener("input", ()=>{ $("colPadVal").textContent=s2.value+" px"; s2.style.setProperty("--fill",(Number(s2.value)/60*100)+"%"); render(); });
-  s3.addEventListener("input", ()=>{ $("colRadiusVal").textContent=s3.value+" px"; s3.style.setProperty("--fill",(Number(s3.value)/60*100)+"%"); render(); });
-  bgI.addEventListener("input", render);
+  s1.addEventListener("input", ()=>{ $("colGapVal").textContent=s1.value+" px"; syncRangeFill(s1); drawAll(); });
+  s2.addEventListener("input", ()=>{ $("colPadVal").textContent=s2.value+" px"; syncRangeFill(s2); drawAll(); });
+  s3.addEventListener("input", ()=>{ $("colRadiusVal").textContent=s3.value+" px"; syncRangeFill(s3); drawAll(); });
+  bgI.addEventListener("input", drawAll);
 
   $("colExport").addEventListener("click", ()=>{
     if(!items.length){ status.className="status"; status.textContent="请先添加照片。"; return; }
-    cv.toBlob(blob=>{
+    if(busy) return; busy=true;
+    status.className="status"; status.textContent="正在导出…";
+    const m=build();
+    if(m.H*m.W>60*1000*1000){
+      status.className="status"; status.textContent=`画布 ${m.W}×${m.H} 太大了，浏览器存不下，请把输出宽度调小一点。`; busy=false; return;
+    }
+    const full=document.createElement("canvas");
+    const r=drawTo(full, 0);
+    full.toBlob(blob=>{
+      if(!blob){ status.className="status"; status.textContent="导出失败，把输出宽度调小一点再试。"; busy=false; return; }
       const d=new Date();
       const name=`拼图_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}_${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}.png`;
-      const url=URL.createObjectURL(blob);
-      const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(()=>URL.revokeObjectURL(url), 30000);
+      saveBlob(blob,name);
       status.className="status ok";
-      status.textContent=`已导出 ${cv.width} × ${cv.height}，约 ${(blob.size/1024/1024).toFixed(1)} MB`;
+      status.textContent=`已导出 ${r.W} × ${r.H}，约 ${(blob.size/1024/1024).toFixed(1)} MB`;
+      busy=false;
     }, "image/png");
   });
 })();
