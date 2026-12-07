@@ -979,17 +979,38 @@ input[type=range]{height:26px;}
   .tk-item{align-items:center;}
   .tk-txt{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:24px;}
   .tk-txt .l1,.tk-txt .l2{display:inline;line-height:24px;}
-  .tk-head{line-height:42px;padding:0;}
+  .tk-head{line-height:42px;padding:0;font-size:11px;color:#64748b;}
   .tk-list{display:block;}
+  .boot{background:#f6f7f9;display:flex;align-items:center;justify-content:center;flex-direction:column;
+    transition:opacity .38s ease;}
+  .boot .ring,.boot .bt,.boot .bs{display:none;}
+  .boot-in{display:flex;flex-direction:column;align-items:center;margin-top:-6vh;}
+  .boot-logo{height:56px;width:auto;opacity:0;transform:translateY(7px);animation:bootIn .55s cubic-bezier(.2,.8,.3,1) .06s forwards;}
+  .boot-name{margin-top:15px;font-size:17px;font-weight:800;letter-spacing:1.5px;color:#0f172a;
+    opacity:0;animation:bootIn .55s ease .14s forwards;}
+  .boot-sub{margin-top:7px;font-size:10.5px;color:#a9b4c4;letter-spacing:2.4px;
+    opacity:0;animation:bootIn .55s ease .22s forwards;}
+  .boot-line{margin-top:26px;width:130px;height:3px;border-radius:999px;background:#e5e9f0;overflow:hidden;position:relative;
+    opacity:0;animation:bootIn .5s ease .3s forwards;}
+  .boot-line i{position:absolute;top:0;bottom:0;left:-45%;width:45%;border-radius:999px;
+    background:linear-gradient(90deg,rgba(47,107,255,0),#2f6bff 55%,rgba(47,107,255,0));
+    animation:bootSweep 1.1s cubic-bezier(.45,.05,.25,.99) infinite;}
+  @keyframes bootSweep{0%{left:-45%}100%{left:105%}}
+  @keyframes bootIn{to{opacity:1;transform:none;}}
+  .hero .live-row #heroTip.online{margin:0;height:42px;box-sizing:border-box;align-self:center;}
+  .hero .live-row #ticker{align-self:center;height:42px;}
 </style>
 
 
 </head>
 <body>
 <div class="boot" id="bootMask">
-  <div class="ring"></div>
-  <div class="bt">正在加载 …</div>
-  <div class="bs">本地处理 · 不上传</div>
+  <div class="boot-in">
+    <img class="boot-logo" src="brand-logo.png" alt="">
+    <div class="boot-name">白菜服务</div>
+    <div class="boot-sub">本地处理 · 不上传</div>
+    <div class="boot-line"><i></i></div>
+  </div>
 </div>
 <div class="wrap">
 
@@ -2054,13 +2075,8 @@ function doShowView(name){
 }
 function showView(name){
   const fire=()=>{ try{ window.dispatchEvent(new CustomEvent("viewshown",{detail:name})); }catch(e){} };
-  if(name==="home"){ doShowView(name); fire(); return; }
-  const ok=showPageLoading(NAV[name]||"");
-  if(!ok){ doShowView(name); return; }
-  requestAnimationFrame(()=>{ requestAnimationFrame(()=>{
-    doShowView(name); fire();
-    requestAnimationFrame(()=>requestAnimationFrame(hidePageLoading));
-  }); });
+  /* 视图全部常驻 DOM，切换零成本：直接切，不挂过渡遮罩（延迟感全来自原来的假进度条） */
+  doShowView(name); fire();
 }
 $("backBtn").addEventListener("click", ()=>showView(backTarget));
 
@@ -6304,11 +6320,31 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
 /* ---------- 首次进入：加载层（资源就绪后自动消失，避免“点了没反应”） ---------- */
 (function(){
   const m=document.getElementById("bootMask"); if(!m) return;
-  let done=false;
-  function hide(){ if(done) return; done=true; m.classList.add("off"); setTimeout(()=>m.remove(),430); }
-  if(document.readyState==="complete") requestAnimationFrame(hide);
-  else window.addEventListener("load", ()=>requestAnimationFrame(hide), {once:true});
-  setTimeout(hide, 4500);   /* 兜底：网络异常也不会一直卡住 */
+  const t0=performance.now(); let done=false;
+  function hide(){ if(done) return; done=true; m.classList.add("off"); setTimeout(()=>m.remove(),420); }
+  function warm(){
+    const jobs=[];
+    try{
+      if(document.fonts && document.fonts.load){
+        ["400 16px 'Noto Sans SC'","700 16px 'Noto Sans SC'","900 16px 'Noto Sans SC'"].forEach(f=>{
+          jobs.push(document.fonts.load(f).catch(()=>{}));
+        });
+        jobs.push(document.fonts.ready.catch(()=>{}));
+      }
+    }catch(e){}
+    ["brand-logo.png","crown.webp"].forEach(src=>{
+      jobs.push(new Promise(r=>{ const im=new Image(); im.onload=im.onerror=r; im.src=src; }));
+    });
+    try{ if(typeof prefetchCodes==="function") prefetchCodes(); }catch(e){}
+    return Promise.race([Promise.all(jobs), new Promise(r=>setTimeout(r,2200))]);
+  }
+  function finish(){
+    const el=performance.now()-t0;
+    warm().then(()=>{ setTimeout(hide, Math.max(0, 380-el)); });
+  }
+  if(document.readyState==="complete") finish();
+  else window.addEventListener("load", finish, {once:true});
+  setTimeout(hide, 4000);   /* 兜底：网络异常也不会一直卡住 */
 })();
 
 /* ---------- 在线人数（0–18 人，低值概率极高） ---------- */
