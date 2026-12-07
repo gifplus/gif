@@ -368,6 +368,49 @@
   .gif-result img{max-width:100%;max-height:320px;border-radius:14px;box-shadow:0 10px 26px rgba(35,66,110,.18);}
 
   .hidden{display:none !important;}
+
+  /* ============ 首页分类入口 ============ */
+  .cats{display:flex;flex-direction:column;gap:10px;}
+  .cat{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;cursor:pointer;
+    padding:15px 14px;border-radius:18px;background:#fff;
+    box-shadow:0 8px 24px rgba(30,60,100,.09);transition:transform .15s,box-shadow .15s;}
+  .cat:active{transform:scale(.985);box-shadow:0 4px 12px rgba(30,60,100,.10);}
+  .cat-ic{width:46px;height:46px;flex:0 0 46px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:22px;background:linear-gradient(140deg,#dbe9fb,#b9d3f5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7);}
+  .cat-ic.img{background:linear-gradient(140deg,#ffeccd,#ffd79a);}
+  .cat-txt{flex:1;min-width:0;}
+  .cat-txt h3{font-size:16px;font-weight:900;color:#1f2d3d;letter-spacing:.3px;}
+  .cat-txt p{font-size:11px;color:#71809a;margin-top:4px;line-height:1.5;}
+  .cat-meta{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:10.5px;color:#8b9ab0;}
+  .cat-meta span{background:#f2f6fc;border-radius:999px;padding:3px 8px;}
+  .cat-meta i{font-style:normal;font-size:16px;color:#b3c2d6;}
+
+  .hub-lead{font-size:11.5px;color:#7d8ca3;margin:0 0 10px;}
+  .hub-single{grid-template-columns:1fr;}
+  .hub-single .entry{flex-direction:row;align-items:center;gap:13px;padding:15px 14px;border:0;
+    box-shadow:0 8px 24px rgba(30,60,100,.09);}
+  .hub-single .entry .e-icon{width:46px;height:46px;border-radius:14px;font-size:22px;}
+  .hub-single .entry .e-text{flex:1;min-width:0;}
+  .hub-single .entry .e-text h3{font-size:16px;font-weight:900;color:#1f2d3d;letter-spacing:.3px;}
+  .hub-single .entry .e-text p{font-size:11px;color:#71809a;margin-top:4px;}
+  .hub-tip{margin-top:12px;font-size:10.5px;color:#9aa9bd;text-align:center;}
+
+  /* ============ 拼图页 ============ */
+  .seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .seg button{border:1px solid #dbe6f4;background:#f3f8fe;color:#3f5673;font-size:11.5px;font-weight:700;
+    padding:7px 11px;border-radius:10px;cursor:pointer;line-height:1;}
+  .seg button.active{background:#1668f0;border-color:#1668f0;color:#fff;box-shadow:0 4px 10px rgba(22,104,240,.28);}
+  .col-drop{border:1.5px dashed #cfdff2;border-radius:14px;padding:14px;text-align:center;background:#f8fbff;cursor:pointer;}
+  .col-drop .icon{font-size:26px;}
+  .col-drop .t1{font-size:12.5px;font-weight:800;color:#2a3f59;margin-top:2px;}
+  .col-drop .t2{font-size:10.5px;color:#7d8ca3;margin-top:2px;}
+  .col-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+  .col-thumbs img{width:44px;height:44px;object-fit:cover;border-radius:8px;box-shadow:0 2px 6px rgba(30,60,100,.14);}
+  .col-canvas-wrap{margin-top:10px;border-radius:12px;padding:8px;display:flex;justify-content:center;
+    background:linear-gradient(45deg,#eef3f9 25%,#e3ecf6 25%,#e3ecf6 50%,#eef3f9 50%,#eef3f9 75%,#e3ecf6 75%);
+    background-size:16px 16px;}
+  #colPreview{max-width:100%;height:auto;border-radius:8px;display:block;box-shadow:0 6px 18px rgba(20,40,70,.16);}
+}
   .view{animation:fade .3s ease;}
   @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 </style>
@@ -398,6 +441,42 @@
       </div>
       <p id="heroTip">选择需要使用的功能</p>
     </div>
+    <div class="cats">
+      <button class="cat" data-hub="gifhub">
+        <div class="cat-ic">🎞️</div>
+        <div class="cat-txt">
+          <h3>动图工具</h3>
+          <p>视频转 GIF · 图片转 GIF · 背景去除 · 裁剪 · 缩放 · 变速</p>
+        </div>
+        <div class="cat-meta"><span>6 个功能</span><i>›</i></div>
+      </button>
+      <button class="cat" data-hub="imghub">
+        <div class="cat-ic img">🧩</div>
+        <div class="cat-txt">
+          <h3>图片工具</h3>
+          <p>多图拼图 · 宫格 / 长图排版，输出高清大图</p>
+        </div>
+        <div class="cat-meta"><span>1 个功能</span><i>›</i></div>
+      </button>
+    </div>
+
+    <div class="dev-card" id="devCard">
+      <img class="dev-avatar" src="data:image/webp;base64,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" alt="向前" decoding="async">
+      <div class="dev-info">
+        <div class="dev-kicker">向前 <span class="dev-tag">开发者</span></div>
+        <div class="dev-desc">遇问题请联系微信<br>定制 GIF 各种场景</div>
+        <div class="dev-wechat">
+          <span>微信号</span><b>L88Z88C881</b><span class="copy-ico">点击复制</span>
+        </div>
+      </div>
+    </div>
+    <p class="dev-hint">GIF · 效率 · 实用 · 便捷</p>
+  </section>
+
+
+  <!-- ===== 分类一：动图工具 ===== -->
+  <section class="view hidden" id="view-gifhub">
+    <p class="hub-lead">6 个动图工具 · 全部在本机处理，不上传服务器</p>
     <div class="home-grid">
       <button class="entry" data-view="v2g">
         <div class="e-icon">🎬</div>
@@ -443,19 +522,86 @@
       </button>
     </div>
 
-    <div class="dev-card" id="devCard">
-      <img class="dev-avatar" src="data:image/webp;base64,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" alt="向前" decoding="async">
-      <div class="dev-info">
-        <div class="dev-kicker">向前 <span class="dev-tag">开发者</span></div>
-        <div class="dev-desc">遇问题请联系微信<br>定制 GIF 各种场景</div>
-        <div class="dev-wechat">
-          <span>微信号</span><b>L88Z88C881</b><span class="copy-ico">点击复制</span>
-        </div>
-      </div>
-    </div>
-    <p class="dev-hint">GIF · 效率 · 实用 · 便捷</p>
   </section>
 
+  <!-- ===== 分类二：图片工具 ===== -->
+  <section class="view hidden" id="view-imghub">
+    <p class="hub-lead">图片工具 · 拼图已上线，更多功能持续增加</p>
+    <div class="home-grid hub-single">
+      <button class="entry" data-view="collage">
+        <div class="e-icon">🧩</div>
+        <div class="e-text">
+          <h3>拼图</h3>
+          <p>2–9 张照片拼成一张，宫格 / 长图 / 间距圆角可调，导出高清大图</p>
+        </div>
+      </button>
+    </div>
+    <p class="hub-tip">即将上线：图片压缩、格式转换、批量裁剪</p>
+  </section>
+
+  <!-- ===== 功能：拼图（图片工具） ===== -->
+  <section class="view hidden" id="view-collage">
+    <div class="card">
+      <div class="col-drop" id="colDrop">
+        <div class="icon">🧩</div>
+        <div class="t1">点击选择或拖入 2–9 张照片</div>
+        <div class="t2">支持 JPG / PNG / WebP，可一次多选</div>
+        <input type="file" id="colFile" accept="image/*" multiple hidden>
+      </div>
+      <div class="col-thumbs" id="colThumbs"></div>
+
+      <div class="section-label" style="margin-top:16px;">版式</div>
+      <div class="seg" id="colLayouts">
+        <button class="active" data-lay="auto">自动</button>
+        <button data-lay="2x2">2×2</button>
+        <button data-lay="3x3">3×3</button>
+        <button data-lay="2x3">2列3行</button>
+        <button data-lay="3x2">3列2行</button>
+        <button data-lay="v">竖长图</button>
+        <button data-lay="h">横长图</button>
+      </div>
+
+      <div class="slider-label" style="margin-top:18px;">
+        <span class="name">间距</span><span class="val" id="colGapVal">8 px</span>
+      </div>
+      <input type="range" id="colGap" min="0" max="32" step="1" value="8">
+
+      <div class="slider-label" style="margin-top:16px;">
+        <span class="name">外边距</span><span class="val" id="colPadVal">16 px</span>
+      </div>
+      <input type="range" id="colPad" min="0" max="60" step="1" value="16">
+
+      <div class="slider-label" style="margin-top:16px;">
+        <span class="name">圆角</span><span class="val" id="colRadiusVal">12 px</span>
+      </div>
+      <input type="range" id="colRadius" min="0" max="60" step="1" value="12">
+
+      <div class="slider-label" style="margin-top:16px;">
+        <span class="name">背景色</span><span class="val">留白处颜色</span>
+      </div>
+      <input type="color" id="colBg" value="#ffffff" style="width:100%;height:38px;border:1px solid #dbe6f4;border-radius:10px;padding:2px;background:#fff;">
+
+      <div class="section-label" style="margin-top:16px;">填充方式</div>
+      <div class="seg" id="colFill">
+        <button class="active" data-fill="cover">裁切填满</button>
+        <button data-fill="contain">完整显示</button>
+      </div>
+
+      <div class="section-label" style="margin-top:16px;">输出宽度</div>
+      <div class="seg" id="colWidth">
+        <button data-w="1080">1080px</button>
+        <button data-w="1440">1440px</button>
+        <button class="active" data-w="2048">2048px</button>
+      </div>
+
+      <div class="col-canvas-wrap hidden" id="colWrap"><canvas id="colPreview"></canvas></div>
+
+      <div class="actions">
+        <button class="btn primary" id="colExport">导出拼图</button>
+      </div>
+      <div class="status" id="colStatus"></div>
+    </div>
+  </section>
 
   <!-- ===== 会员到账弹窗 ===== -->
   <div class="vip-mask hidden" id="vipMask">
@@ -872,15 +1018,20 @@
 const $ = id => document.getElementById(id);
 
 /* ============ 视图路由 ============ */
-const NAV = { home:null, resize:"GIF 放大缩小", v2g:"视频转 GIF", crop:"GIF 裁剪", img:"图片转 GIF", bg:"GIF 背景去除", speed:"GIF 变速" };
+const NAV = { home:null, gifhub:"动图工具", imghub:"图片工具", collage:"拼图",
+  resize:"GIF 放大缩小", v2g:"视频转 GIF", crop:"GIF 裁剪", img:"图片转 GIF", bg:"GIF 背景去除", speed:"GIF 变速" };
+const ALL_VIEWS = ["home","gifhub","imghub","collage","resize","v2g","crop","img","bg","speed"];
+const FEATURE_HUB = { resize:"gifhub", v2g:"gifhub", crop:"gifhub", img:"gifhub", bg:"gifhub", speed:"gifhub", collage:"imghub" };
+let backTarget = "home";
 function showView(name){
-  ["home","resize","v2g","crop","img","bg","speed"].forEach(v=>$("view-"+v).classList.toggle("hidden", v!==name));
+  ALL_VIEWS.forEach(v=>{ const el=$("view-"+v); if(el) el.classList.toggle("hidden", v!==name); });
+  backTarget = FEATURE_HUB[name] || "home";
   const nav=$("topnav");
   if(name==="home"){ nav.classList.add("hidden"); }
   else{ nav.classList.remove("hidden"); $("navTitle").textContent=NAV[name]; }
   window.scrollTo(0,0);
 }
-$("backBtn").addEventListener("click", ()=>showView("home"));
+$("backBtn").addEventListener("click", ()=>showView(backTarget));
 
 /* ============ 激活码系统（本地校验，卡密哈希表） ============ */
 const LIC_KEY="gifplus_lic_v1";
@@ -1059,6 +1210,9 @@ function _quickGate(e){
   lastGateAt=now;
   gotoFeature(v);
 }
+document.querySelectorAll(".cat").forEach(b=>{
+  b.addEventListener("click", ()=>showView(b.dataset.hub));
+});
 if(window.PointerEvent){ document.addEventListener("pointerdown", _quickGate, {capture:true, passive:true}); }
 document.addEventListener("touchstart", _quickGate, {capture:true, passive:true});
 document.addEventListener("click", function(e){
@@ -2858,6 +3012,191 @@ $("sExportBtn").addEventListener("click", async ()=>{
     setTimeout(()=>{ step(); loop(); }, gap);
   }
   setTimeout(()=>{ step(); loop(); }, 2600);
+})();
+
+/* ============ 拼图（图片工具） ============ */
+(function(){
+  const drop=$("colDrop"), input=$("colFile"), thumbs=$("colThumbs"), cv=$("colPreview"),
+        wrap=$("colWrap"), status=$("colStatus");
+  if(!cv) return;
+  let items=[], lay="auto", fill="cover", outW=2048;
+
+  input.addEventListener("change", e=>{ if(e.target.files.length) loadFiles(e.target.files); input.value=""; });
+  drop.addEventListener("click", ()=>input.click());
+  ["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.style.background="#eef6ff";}));
+  ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.style.background="#f8fbff";}));
+  drop.addEventListener("drop", e=>{ if(e.dataTransfer.files.length) loadFiles(e.dataTransfer.files); });
+
+  function loadFiles(list){
+    const files=[...list].filter(f=>/^image\//.test(f.type)).slice(0,9);
+    if(!files.length){ status.className="status"; status.textContent="请选择图片文件（JPG / PNG）。"; return; }
+    const arr=new Array(files.length).fill(null);
+    let done=0;
+    files.forEach((f,i)=>{
+      const url=URL.createObjectURL(f);
+      const im=new Image();
+      im.onload=()=>{ arr[i]={img:im,url}; if(++done===files.length){ items=arr.filter(Boolean); afterLoad(); } };
+      im.onerror=()=>{ if(++done===files.length){ items=arr.filter(Boolean); afterLoad(); } };
+      im.src=url;
+    });
+  }
+  function afterLoad(){
+    thumbs.innerHTML="";
+    items.forEach((it,i)=>{
+      const im=new Image(); im.src=it.url;
+      im.addEventListener("click", ()=>{ items.splice(i,1); afterLoad(); });
+      thumbs.appendChild(im);
+    });
+    if(items.length){ wrap.classList.remove("hidden"); render(); status.className="status ok"; status.textContent=`已加载 ${items.length} 张，点击缩略图可移除`; }
+    else { wrap.classList.add("hidden"); }
+  }
+
+  function layoutFor(n){
+    if(lay==="v") return {cols:1, rows:n};
+    if(lay==="h") return {cols:n, rows:1};
+    if(lay==="2x2") return {cols:2, rows:2};
+    if(lay==="3x3") return {cols:3, rows:3};
+    if(lay==="2x3") return {cols:2, rows:3};
+    if(lay==="3x2") return {cols:3, rows:2};
+    if(n<=1) return {cols:1, rows:1};
+    if(n===2) return {cols:1, rows:2};
+    if(n===3) return {cols:1, rows:3};
+    if(n===4) return {cols:2, rows:2};
+    if(n<=6) return {cols:2, rows:3};
+    return {cols:3, rows:3};
+  }
+
+  function rr(ctx,x,y,w,h,r){
+    r=Math.min(r, w/2, h/2);
+    ctx.beginPath();
+    if(ctx.roundRect){ ctx.roundRect(x,y,w,h,r); }
+    else{
+      ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
+      ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+      ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
+      ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r);
+    }
+    ctx.closePath();
+  }
+
+  function metrics(W){
+    const n=items.length;
+    const pad=Number($("colPad").value), gap=Number($("colGap").value), radius=Number($("colRadius").value);
+    let {cols, rows}=layoutFor(n);
+    if(lay!=="v" && lay!=="h") rows=Math.min(rows, Math.max(1, Math.ceil(n/cols)));
+    let cw, H, hs=null;
+    if(lay==="v"){
+      const innerW=W-pad*2;
+      hs=items.map(it=>Math.round(innerW*it.img.height/it.img.width));
+      H=pad*2+hs.reduce((x,y)=>x+y,0)+gap*(n-1);
+    }else{
+      cw=(W-pad*2-gap*(cols-1))/cols;
+      H=pad*2+rows*cw+gap*(rows-1);
+    }
+    return {cols, rows, cw, H, hs, pad, gap, radius};
+  }
+
+  function rr(ctx,x,y,w,h,r){
+    r=Math.min(r, w/2, h/2);
+    ctx.beginPath();
+    if(ctx.roundRect){ ctx.roundRect(x,y,w,h,r); }
+    else{
+      ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
+      ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+      ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
+      ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r);
+    }
+    ctx.closePath();
+  }
+
+  function render(){
+    if(!items.length) return;
+    let W=outW, m=metrics(W);
+    /* 竖长图容易超高：超过 16000px 时整体等比缩小，避免底部被裁 */
+    if(m.H>16000){
+      W=Math.max(320, Math.round(W*16000/m.H));
+      m=metrics(W);
+    }
+    const H=Math.round(m.H), pad=m.pad, gap=m.gap, radius=m.radius;
+    cv.width=W; cv.height=H;
+    const ctx=cv.getContext("2d");
+    ctx.fillStyle=$("colBg").value; ctx.fillRect(0,0,W,H);
+    ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+
+    if(lay==="v"){
+      const innerW=W-pad*2;
+      let y=pad;
+      items.forEach((it,i)=>{
+        const h=m.hs[i];
+        ctx.save(); if(radius){ rr(ctx,pad,y,innerW,h,radius); ctx.clip(); }
+        ctx.drawImage(it.img,pad,y,innerW,h);
+        ctx.restore(); y+=h+gap;
+      });
+    }else{
+      const cw=m.cw, ch=m.cw;
+      items.forEach((it,i)=>{
+        const c=i%m.cols, r=Math.floor(i/m.cols);
+        const x=Math.round(pad+c*(cw+gap)), y=Math.round(pad+r*(ch+gap));
+        const w=Math.round(cw), h=Math.round(ch);
+        ctx.save(); if(radius){ rr(ctx,x,y,w,h,radius); ctx.clip(); }
+        if(fill==="cover"){
+          const ir=it.img.width/it.img.height, cr=w/h;
+          let sx=0, sy=0, sw=it.img.width, sh=it.img.height;
+          if(ir>cr){ sw=it.img.height*cr; sx=(it.img.width-sw)/2; }
+          else { sh=it.img.width/cr; sy=(it.img.height-sh)/2; }
+          ctx.drawImage(it.img, sx, sy, sw, sh, x, y, w, h);
+        }else{
+          const ir=it.img.width/it.img.height, cr=w/h;
+          let dw=w, dh=h;
+          if(ir>cr){ dh=w/ir; } else { dw=h*ir; }
+          ctx.drawImage(it.img, x+(w-dw)/2, y+(h-dh)/2, dw, dh);
+        }
+        ctx.restore();
+      });
+    }
+    status.className="status ok";
+    status.textContent=`画布 ${W} × ${H}，共 ${items.length} 张`;
+  }
+
+  document.querySelectorAll("#colLayouts button").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      lay=b.dataset.lay;
+      document.querySelectorAll("#colLayouts button").forEach(x=>x.classList.toggle("active",x===b));
+      render();
+    });
+  });
+  document.querySelectorAll("#colFill button").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      fill=b.dataset.fill;
+      document.querySelectorAll("#colFill button").forEach(x=>x.classList.toggle("active",x===b));
+      render();
+    });
+  });
+  document.querySelectorAll("#colWidth button").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      outW=Number(b.dataset.w);
+      document.querySelectorAll("#colWidth button").forEach(x=>x.classList.toggle("active",x===b));
+      render();
+    });
+  });
+  const s1=$("colGap"), s2=$("colPad"), s3=$("colRadius"), bgI=$("colBg");
+  s1.addEventListener("input", ()=>{ $("colGapVal").textContent=s1.value+" px"; s1.style.setProperty("--fill",(Number(s1.value)/32*100)+"%"); render(); });
+  s2.addEventListener("input", ()=>{ $("colPadVal").textContent=s2.value+" px"; s2.style.setProperty("--fill",(Number(s2.value)/60*100)+"%"); render(); });
+  s3.addEventListener("input", ()=>{ $("colRadiusVal").textContent=s3.value+" px"; s3.style.setProperty("--fill",(Number(s3.value)/60*100)+"%"); render(); });
+  bgI.addEventListener("input", render);
+
+  $("colExport").addEventListener("click", ()=>{
+    if(!items.length){ status.className="status"; status.textContent="请先添加照片。"; return; }
+    cv.toBlob(blob=>{
+      const d=new Date();
+      const name=`拼图_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}_${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}.png`;
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url), 30000);
+      status.className="status ok";
+      status.textContent=`已导出 ${cv.width} × ${cv.height}，约 ${(blob.size/1024/1024).toFixed(1)} MB`;
+    }, "image/png");
+  });
 })();
 </script>
 </body>
