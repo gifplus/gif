@@ -4389,23 +4389,28 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
 /* ---------- 在线人数（0–18 人，低值概率极高） ---------- */
 (function(){
   const el=document.getElementById("onlineNum"); if(!el) return;
-  /* 0 人 25%，1–5 人为主，6 以上稀少，越往上越罕见 */
-  const W=[25,22,16,11,8,7];                 /* v = 0..5 */
+  /* 只显示 2–18 人：低值最频繁，6 人以上逐渐稀少 */
+  const W=[30,25,18,12];                     /* v = 2..5 */
   (function(){
     const rest=100-W.reduce((a,b)=>a+b,0);
     const raw=[]; let rs=0;
     for(let v=6;v<=18;v++){ const x=Math.pow(0.55,v-6); raw.push(x); rs+=x; }
-    raw.forEach(x=>W.push(rest*x/rs));       /* 归一化，保证总和 100 */
+    raw.forEach(x=>W.push(rest*x/rs));       /* 归一化，总和 100 */
   })();
   function pick(){
     let sum=0; for(const x of W) sum+=x;
     let r=Math.random()*sum;
-    for(let i=0;i<W.length;i++){ r-=W[i]; if(r<=0) return i; }
-    return 0;
+    for(let i=0;i<W.length;i++){ r-=W[i]; if(r<=0) return i+2; }
+    return 2;
   }
-  function set(){ el.textContent=pick(); }
+  let lastV=null;
+  function set(){
+    let v=pick();
+    for(let i=0;i<4 && v===lastV;i++) v=pick();   /* 避免连续两次一样，看着像没刷新 */
+    lastV=v; el.textContent=v;
+  }
   set();
-  (function loop(){ setTimeout(()=>{ set(); loop(); }, 2000+Math.random()*2000); })();
+  (function loop(){ setTimeout(()=>{ set(); loop(); }, 5000); })();
 })();
 </script>
 </body>
