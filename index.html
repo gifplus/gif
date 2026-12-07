@@ -7,7 +7,17 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<title>白菜服务</title>
+<title>白菜服务 · 图片与动图工具箱</title>
+<meta name="description" content="视频转 GIF、图片转 GIF、背景去除、裁剪、压缩、格式转换等 11 个工具，全部在本机处理，文件不上传。">
+<meta name="theme-color" content="#f5f6f8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="白菜服务">
+<meta property="og:title" content="白菜服务 · 图片与动图工具箱">
+<meta property="og:description" content="11 个图片与动图工具，全部在本机处理，文件不离开你的设备。">
+<meta property="og:image" content="og-share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="font-regular.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;}
@@ -1074,6 +1084,26 @@ input[type=range]{height:26px;}
   #devCard{padding:15px 16px;}
   .dev-card .dev-avatar{width:48px;height:48px;border-radius:14px;}
   .dev-card .dev-info{margin-left:2px;}
+/* ===== 服务说明 ===== */
+.foot-link{text-align:center;margin:-2px auto 10px;}
+.foot-link button{border:0;background:none;color:#aab4c2;font-size:11px;letter-spacing:.4px;cursor:pointer;
+  text-decoration:underline;text-decoration-color:#d7dde7;text-underline-offset:3px;padding:6px 8px;-webkit-tap-highlight-color:transparent;}
+.svc-mask{position:fixed;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;padding:18px;
+  background:rgba(10,18,32,.44);backdrop-filter:blur(5px);opacity:0;transition:opacity .22s ease;}
+.svc-mask.show{opacity:1;}
+.svc-mask.hidden{display:none;}
+.svc{width:100%;max-width:340px;max-height:82vh;overflow:auto;background:#fff;border-radius:20px;padding:22px 20px 18px;
+  box-shadow:0 18px 50px rgba(15,23,42,.22);transform:translateY(6px);transition:transform .22s ease;}
+.svc-mask.show .svc{transform:none;}
+.svc-h{font-size:17px;font-weight:800;color:#0f172a;letter-spacing:-.2px;}
+.svc-b{margin-top:12px;font-size:12.5px;line-height:1.75;color:#5a6a80;}
+.svc-b b{display:block;margin-top:12px;font-size:11.5px;font-weight:800;color:#0f172a;letter-spacing:.2px;}
+.svc-b b:first-child{margin-top:2px;}
+.svc-b p{margin-top:4px;}
+.svc-b p b{display:inline;font-weight:700;color:#0f172a;}
+.svc-ok{margin-top:16px;width:100%;border:0;border-radius:12px;padding:13px;background:#111827;color:#fff;
+  font-size:13.5px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.svc-ok:active{background:#1f2937;}
 </style>
 
 
@@ -2079,6 +2109,27 @@ input[type=range]{height:26px;}
     </section>
 
   <div class="brand-foot show">© 2026 <b>白菜服务</b> &nbsp;·&nbsp; 不留文件 · 不存记录</div>
+  <div class="foot-link"><button id="svcBtn" type="button">服务与售后说明</button></div>
+
+  <!-- ===== 服务说明 ===== -->
+  <div class="svc-mask hidden" id="svcMask">
+    <div class="svc">
+      <div class="svc-h">服务与售后说明</div>
+      <div class="svc-b">
+        <b>服务内容</b>
+        <p>本站提供视频转 GIF、图片转 GIF、背景去除、裁剪、压缩、格式转换等 11 个工具。全部功能可免费试用与预览，导出成片需要会员授权。</p>
+        <b>授权方式</b>
+        <p>通过兑换码开通，分日卡 / 周卡 / 月卡 / 年卡，时长固定，到期自动失效，不自动续费、不扣款。已开通时输入新兑换码可顺延时长。</p>
+        <b>文件怎么处理</b>
+        <p>所有文件只在你当前设备的浏览器内存中处理，不上传服务器、不写入记录、不做统计。关闭页面即释放。</p>
+        <b>售后</b>
+        <p>兑换码无法使用、授权丢失、换机后需要恢复：凭兑换码联系微信 <b>L88Z88C881</b>，核实后补发或重置，不额外收费。</p>
+        <b>关于退款</b>
+        <p>虚拟商品一经兑换即生效，原则上不支持无理由退款；兑换码未使用、重复购买或码本身有问题的，可联系换发同等时长。</p>
+      </div>
+      <button class="svc-ok" id="svcOk" type="button">我知道了</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -2163,7 +2214,10 @@ function showView(name){
 $("backBtn").addEventListener("click", ()=>showView(backTarget));
 
 /* ============ 激活码系统（本地校验，卡密哈希表） ============ */
-const LIC_KEY="gifplus_lic_v1";
+const LIC_KEY_OLD="gifplus_lic_v1";
+const LIC_KEY="gifplus_lic_v2";
+const LIC_SUNSET=Date.parse("2026-12-20T00:00:00+08:00");   /* 旧格式过渡截止 */
+let LIC_MEM=null;
 const PLAN_NAMES={d:"日卡",w:"周卡",m:"月卡",y:"年卡"};
 let codesCache=null, pendingView=null, timerId=null;
 
@@ -2201,8 +2255,99 @@ function loadCodes(plan){
 function prefetchCodes(){
   Object.keys(PLAN_FILE).forEach(p=>{ loadCodes(p).catch(()=>{}); });
 }
-function getLic(){ try{ const o=JSON.parse(localStorage.getItem(LIC_KEY)||"null"); return (o&&o.exp)?o:null; }catch(e){ return null; } }
-function setLic(o){ localStorage.setItem(LIC_KEY, JSON.stringify(o)); }
+/* 授权记录：混淆 + 校验（挡顺手改 exp / 复制授权文件；不是密码学级防护，纯前端到此为止） */
+function _fnv(str){ let h=0x811c9dc5; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=(Math.imul(h,0x01000193))>>>0; } return h>>>0; }
+function _maskStream(seed){
+  let s=(seed|0)||1;
+  return ()=>{ s^=s<<13; s>>>=0; s^=s>>>17; s^=s<<5; s>>>=0; return s&0xff; };
+}
+function licSeal(o){
+  const raw=unescape(encodeURIComponent(JSON.stringify(o)));
+  const next=_maskStream(_fnv("gifplus2|lic|"+raw.length));
+  let body="";
+  for(let i=0;i<raw.length;i++) body+=String.fromCharCode(raw.charCodeAt(i)^next());
+  const chk=_fnv(body+"|k");
+  const tail=String.fromCharCode(chk>>>24&255,chk>>>16&255,chk>>>8&255,chk&255);
+  return btoa(body+tail);
+}
+function licOpen(b64){
+  try{
+    const str=atob(b64);
+    if(str.length<6) return null;
+    const body=str.slice(0,-4), tail=str.slice(-4);
+    const chk=((tail.charCodeAt(0)<<24)|(tail.charCodeAt(1)<<16)|(tail.charCodeAt(2)<<8)|tail.charCodeAt(3))>>>0;
+    if(chk!==_fnv(body+"|k")) return null;
+    const next=_maskStream(_fnv("gifplus2|lic|"+body.length));
+    let raw="";
+    for(let i=0;i<body.length;i++) raw+=String.fromCharCode(body.charCodeAt(i)^next());
+    const o=JSON.parse(decodeURIComponent(escape(raw)));
+    return (o&&o.exp)?o:null;
+  }catch(e){ return null; }
+}
+/* 备用存储：浏览器“清除缓存”常清 localStorage 与 Cache，IndexedDB 更耐久 */
+function _idb(){
+  return new Promise(res=>{
+    try{
+      const r=indexedDB.open("gifplus",1);
+      r.onupgradeneeded=()=>{ const db=r.result; if(!db.objectStoreNames.contains("lic")) db.createObjectStore("lic"); };
+      r.onsuccess=()=>res(r.result);
+      r.onerror=()=>res(null);
+    }catch(e){ res(null); }
+  });
+}
+async function licMirrorSet(v){ const db=await _idb(); if(!db) return; try{ db.transaction("lic","readwrite").objectStore("lic").put(v,"v2"); }catch(e){} }
+async function licMirrorGet(){ const db=await _idb(); if(!db) return null; try{ return await new Promise(res=>{ const rq=db.transaction("lic","readonly").objectStore("lic").get("v2"); rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>res(null); }); }catch(e){ return null; } }
+function licMirrorClear(){ _idb().then(db=>{ if(!db) return; try{ db.transaction("lic","readwrite").objectStore("lic").delete("v2"); }catch(e){} }); }
+
+function getLic(){
+  if(LIC_MEM) return LIC_MEM;
+  try{
+    const raw=localStorage.getItem(LIC_KEY);
+    if(raw){ const o=licOpen(raw); if(o){ LIC_MEM=o; return o; } }
+  }catch(e){}
+  return null;
+}
+function setLic(o){
+  const sealed=licSeal(o);
+  LIC_MEM=o;
+  try{ localStorage.setItem(LIC_KEY, sealed); }catch(e){}
+  licMirrorSet(sealed);
+}
+function clearLic(){
+  LIC_MEM=null;
+  try{ localStorage.removeItem(LIC_KEY); localStorage.removeItem(LIC_KEY_OLD); }catch(e){}
+  licMirrorClear();
+}
+/* 启动补读：本地被清但 IndexedDB 还在时恢复授权 */
+async function licRestore(){
+  try{
+    const raw=localStorage.getItem(LIC_KEY);
+    if(raw){ const o=licOpen(raw); if(o) LIC_MEM=o; return; }
+    const mir=await licMirrorGet();
+    if(mir){ const o=licOpen(mir); if(o){ LIC_MEM=o; try{ localStorage.setItem(LIC_KEY,mir); }catch(e){} } }
+  }catch(e){}
+}
+/* 旧格式迁移：必须是表里存在的真码才认，迁移后立刻删除旧键 */
+async function licMigrate(){
+  let raw=null;
+  try{ raw=localStorage.getItem(LIC_KEY_OLD); }catch(e){}
+  if(!raw) return;
+  if(Date.now()>LIC_SUNSET){ try{ localStorage.removeItem(LIC_KEY_OLD); }catch(e){} return; }
+  let o=null;
+  try{ o=JSON.parse(raw); }catch(e){}
+  const plan=o && o.c ? PREFIX_PLAN[String(o.c).slice(0,4)] : null;
+  if(!plan || !o.exp){ try{ localStorage.removeItem(LIC_KEY_OLD); }catch(e){} return; }
+  try{
+    const list=await loadCodes(plan);
+    const h=await hashCode(o.c);
+    if(list && list.indexOf(h)>=0){
+      setLic({c:o.c,p:plan,exp:o.exp,at:o.at||Date.now()});
+      try{ localStorage.removeItem(LIC_KEY_OLD); }catch(e){}
+    } else {
+      try{ localStorage.removeItem(LIC_KEY_OLD); }catch(e){}
+    }
+  }catch(e){ /* 无网先保留一天，等下次联网再迁移 */ }
+}
 
 function fmtRemain(ms){
   if(ms<0) ms=0;
@@ -2220,7 +2365,7 @@ function renderTimer(){
     num.classList.remove("on"); sub.classList.remove("on");
   };
   if(!lic){ off(); num.textContent="未开通"; sub.textContent="开通后可导出成片"; return; }
-  if(Date.now()>=lic.exp){ localStorage.removeItem(LIC_KEY); off(); num.textContent="已过期"; sub.textContent="输入兑换码继续使用"; return; }
+  if(Date.now()>=lic.exp){ clearLic(); off(); num.textContent="已过期"; sub.textContent="输入兑换码继续使用"; return; }
   pill.classList.add("show");
   $("vipPlan").textContent = (PLAN_NAMES[lic.p]||"会员") + "会员";
   const leftDays=Math.ceil((lic.exp-Date.now())/86400000);
@@ -6475,6 +6620,10 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
       jobs.push(new Promise(r=>{ const im=new Image(); im.onload=im.onerror=r; im.src=src; }));
     });
     try{ if(typeof prefetchCodes==="function") prefetchCodes(); }catch(e){}
+    try{
+      if(typeof licRestore==="function") licRestore().then(()=>{ try{ renderTimer(); }catch(e){} });
+      if(typeof licMigrate==="function") licMigrate().then(()=>{ try{ renderTimer(); }catch(e){} });
+    }catch(e){}
     return Promise.race([Promise.all(jobs), new Promise(r=>setTimeout(r,2200))]);
   }
   function finish(){
@@ -6486,6 +6635,38 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
   setTimeout(hide, 4000);   /* 兜底：网络异常也不会一直卡住 */
 })();
 
+/* ---------- 离线缓存（Service Worker） ---------- */
+(function(){
+  if(!("serviceWorker" in navigator)) return;
+  if(location.protocol!=="https:" && location.hostname!=="localhost" && location.hostname!=="127.0.0.1") return;
+  let hadController=!!navigator.serviceWorker.controller;
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("sw.js").then(reg=>{
+      reg.addEventListener("updatefound", ()=>{
+        const nw=reg.installing; if(!nw) return;
+        nw.addEventListener("statechange", ()=>{
+          if(nw.state==="installed" && navigator.serviceWorker.controller){
+            try{ showToast("已更新到最新版本\n重新打开页面即可生效"); }catch(e){}
+          }
+        });
+      });
+    }).catch(()=>{});
+  }, {once:true});
+  navigator.serviceWorker.addEventListener("controllerchange", ()=>{
+    if(hadController){ hadController=false; try{ showToast("缓存已就绪 · 下次打开更快"); }catch(e){} }
+  });
+})();
+
+/* ---------- 服务说明 ---------- */
+(function(){
+  const m=document.getElementById("svcMask"), b=document.getElementById("svcBtn"), ok=document.getElementById("svcOk");
+  if(!m||!b) return;
+  const open=()=>{ m.classList.remove("hidden"); requestAnimationFrame(()=>m.classList.add("show")); document.body.classList.add("gate-open"); };
+  const close=()=>{ m.classList.remove("show"); setTimeout(()=>m.classList.add("hidden"),200); document.body.classList.remove("gate-open"); };
+  b.addEventListener("click", open);
+  ok && ok.addEventListener("click", close);
+  m.addEventListener("click", e=>{ if(e.target===m) close(); });
+})();
 /* ---------- 在线人数（0–18 人，低值概率极高） ---------- */
 (function(){
   const el=document.getElementById("onlineNum"); if(!el) return;
