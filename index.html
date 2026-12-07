@@ -495,8 +495,8 @@
       <div class="hero-top">
         <div class="timer-box hero-left">
           <div class="vip-pill" id="vipPill"><img class="crown" src="crown.webp" alt="" width="20" height="20"><b>VIP</b><i id="vipPlan">会员</i></div>
-          <div class="timer-num" id="tNum">未激活</div>
-          <div class="timer-sub" id="tSub">点击下方任意功能，输入卡密开始使用</div>
+          <div class="timer-num" id="tNum">未开通</div>
+          <div class="timer-sub" id="tSub">所有功能可免费用，导出/保存原图时再开通会员</div>
         </div>
         <div class="ticker" id="ticker">
           <div class="tk-head"><i></i>最近开通</div>
@@ -1353,6 +1353,36 @@ function renderTimer(){
 }
 function startTimer(){ clearInterval(timerId); renderTimer(); timerId=setInterval(renderTimer,1000); }
 function isActive(){ const l=getLic(); return !!l && Date.now()<l.exp; }
+/* ---------- 导出闸门：预览/上传免费，导出/保存需会员 ---------- */
+function openGateFor(msg){
+  pendingView=null;
+  const mask=$("gateMask");
+  if(!mask) return;
+  $("gateMsg").textContent=msg||"";
+  $("codeInput").value="";
+  gateOpenedAt=performance.now();
+  mask.classList.remove("hidden");
+  mask.classList.add("open");
+  void mask.offsetHeight;
+  requestAnimationFrame(()=>{ requestAnimationFrame(()=>{ if(mask.classList.contains("open")) mask.classList.add("painted"); }); });
+  document.body.classList.add("gate-open");
+}
+let gatePendingEl=null;
+function vipGuard(label){
+  if(isActive()) return true;
+  openGateFor(`「${label||"导出"}」需要开通会员。预览、上传、调参数都可以免费玩，开通后即可导出原图。`);
+  return false;
+}
+document.addEventListener("click", function(e){
+  const el=e.target && e.target.closest ? e.target.closest("#colExport,#cmpSaveOne,#cmpAll,#cnvSaveOne,#cnvAll,#cSave,#bExportBtn,#sExportBtn,#downloadBtn,#vConvertBtn,#iConvertBtn") : null;
+  if(!el || isActive()) return;
+  e.preventDefault(); e.stopPropagation();
+  gatePendingEl=el;
+  const label={colExport:"导出拼图",cmpSaveOne:"保存图片",cmpAll:"批量保存",cnvSaveOne:"保存图片",cnvAll:"批量保存",
+    cSave:"保存 GIF",bExportBtn:"导出 GIF",sExportBtn:"导出 GIF",downloadBtn:"保存 GIF",
+    vConvertBtn:"生成 GIF",iConvertBtn:"生成 GIF"}[el.id]||"导出";
+  vipGuard(label);
+}, true);
 
 let vipTimer=null, vipFxRaf=null;
 const VIP_COLORS = ["#FFD75E","#F6C94A","#FFE9A6","#E9B536","#FFF6D8"];
@@ -1479,20 +1509,8 @@ document.addEventListener("click", function(e){
 });
 
 function gotoFeature(v){
-  if(isActive()){ showView(v); return; }
-  pendingView=v;
-  const mask=$("gateMask");
-  if(mask.classList.contains("open") && pendingView===v) return;
-  $("gateMsg").textContent=""; $("codeInput").value="";
-  gateOpenedAt=performance.now();
-  mask.classList.remove("hidden");
-  mask.classList.add("open");
-  void mask.offsetHeight;
-  requestAnimationFrame(()=>{ requestAnimationFrame(()=>{ if(mask.classList.contains("open")) mask.classList.add("painted"); }); });
-  document.body.classList.add("gate-open");
-  if(window.matchMedia && window.matchMedia("(hover:hover)").matches){
-    setTimeout(()=>{ if(mask.classList.contains("open")) $("codeInput").focus({preventScroll:true}); },260);
-  }
+  /* 现在所有功能都可以直接进去用（预览/上传/调参免费），只在导出时校验会员 */
+  showView(v);
 }
 function closeGate(){ const gm=$("gateMask"); gm.classList.remove("open"); gm.classList.add("hidden"); document.body.classList.remove("gate-open"); pendingView=null; }
 
@@ -1529,7 +1547,10 @@ async function doActivate(){
       btn.disabled=false; btn.textContent="激活并进入";
       $("gateMask").classList.remove("open"); document.body.classList.remove("gate-open");
       showToast("当前授权有效期更长，无需重复激活");
-      const pv0=pendingView; pendingView=null; if(pv0) setTimeout(()=>showView(pv0),260);
+      const pv0=pendingView; pendingView=null;
+      const el0=gatePendingEl; gatePendingEl=null;
+      if(pv0) setTimeout(()=>showView(pv0),260);
+      else if(el0) setTimeout(()=>{ try{ el0.click(); }catch(e){} },260);
       return;
     }
     setLic({c:code,p:plan,exp:exp,at:Date.now()});
@@ -1537,7 +1558,8 @@ async function doActivate(){
     $("gateMask").classList.remove("open"); document.body.classList.remove("gate-open");
     startTimer();
     const pv=pendingView; pendingView=null;
-    showVipSuccess(plan, exp, ()=>{ if(pv) showView(pv); });
+    const replay=()=>{ const el=gatePendingEl; gatePendingEl=null; if(el){ try{ el.click(); }catch(e){} } };
+    showVipSuccess(plan, exp, ()=>{ if(pv) showView(pv); else setTimeout(replay,120); });
   }catch(e){
     msg.textContent="校验失败，请检查网络后重试"; btn.disabled=false; btn.textContent="激活并进入";
   }
@@ -3682,6 +3704,7 @@ function fmtSize(n){
   return (n/1048576).toFixed(2)+" MB";
 }
 function saveBlob(blob,name){
+  if(!isActive()){ vipGuard("保存图片"); return; }
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a"); a.href=url; a.download=name;
   document.body.appendChild(a); a.click(); a.remove();
