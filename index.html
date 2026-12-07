@@ -436,6 +436,8 @@
 
   /* ============ 拼图页 ============ */
   .seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  #cnvFmt{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+  #cnvFmt button{padding:9px 2px;font-size:11px;}
   .seg button{border:1px solid #dbe6f4;background:#f3f8fe;color:#3f5673;font-size:11.5px;font-weight:700;
     padding:7px 11px;border-radius:10px;cursor:pointer;line-height:1;}
   .seg button.active{background:#1668f0;border-color:#1668f0;color:#fff;box-shadow:0 4px 10px rgba(22,104,240,.28);}
@@ -578,7 +580,7 @@
         <div class="e-icon">🔄</div>
         <div class="e-text">
           <h3>格式转换</h3>
-          <p>PNG / JPG / WebP 互转，透明底可自定义，支持批量</p>
+          <p>JPG / PNG / WebP / BMP / ICO 任选，TIFF·SVG 也能读，批量转换</p>
         </div>
       </button>
       <button class="entry" data-view="collage">
@@ -723,30 +725,41 @@
       <div class="col-drop" id="cnvDrop">
         <div class="icon">🔄</div>
         <div class="t1">点击选择或拖入图片（最多 10 张）</div>
-        <div class="t2">PNG / JPG / WebP 互转，本地处理不上传</div>
-        <input type="file" id="cnvFile" accept="image/*" multiple hidden>
+        <div class="t2">JPG / PNG / WebP / BMP / GIF / SVG / TIFF 等，本地处理不上传</div>
+        <input type="file" id="cnvFile" accept="image/*,.tif,.tiff" multiple hidden>
       </div>
+      <div class="img-info hidden" id="cnvInfo"></div>
       <div class="img-list" id="cnvList"></div>
 
-      <div class="section-label" style="margin-top:16px;">目标格式</div>
+      <div class="section-label" style="margin-top:16px;">输出格式</div>
       <div class="seg" id="cnvFmt">
         <button class="active" data-fmt="jpeg">JPG</button>
         <button data-fmt="png">PNG</button>
         <button data-fmt="webp">WebP</button>
+        <button data-fmt="bmp">BMP</button>
+        <button data-fmt="ico">ICO</button>
       </div>
+      <p class="s-hint" id="cnvFmtHint">JPG 有损、体积最小、兼容性最好；要透明选 PNG 或 WebP。</p>
 
-      <div class="slider-label" style="margin-top:18px;">
-        <span class="name">画质（JPG / WebP）</span><span class="val" id="cnvQVal">88</span>
+      <div class="slider-label" style="margin-top:16px;">
+        <span class="name">画质（JPG / WebP 有效）</span><span class="val" id="cnvQVal">88</span>
       </div>
       <input type="range" id="cnvQ" min="40" max="100" step="2" value="88">
 
       <div class="slider-label" style="margin-top:16px;">
-        <span class="name">转 JPG 的透明底色</span><span class="val">白底</span>
+        <span class="name">透明区域的底色</span><span class="val" id="cnvBgVal">#FFFFFF</span>
       </div>
-      <input type="color" id="cnvBg" value="#ffffff" style="width:100%;height:38px;border:1px solid #dbe6f4;border-radius:10px;padding:2px;background:#fff;">
+      <p class="s-hint">转 JPG / BMP / ICO 时，透明部分会被这个颜色填上</p>
+      <input type="color" id="cnvBg" value="#ffffff" style="width:100%;height:44px;border:1px solid #dbe6f4;border-radius:12px;padding:4px;background:#fff;cursor:pointer;">
+
+      <div class="slider-label" style="margin-top:16px;">
+        <span class="name">自定义命名</span><span class="val"></span>
+      </div>
+      <input class="name-input" id="cnvName" placeholder="留空＝沿用原文件名，转换后可直接改" autocomplete="off" spellcheck="false">
 
       <div class="actions">
         <button class="btn primary" id="cnvRun">开始转换</button>
+        <button class="btn ghost" id="cnvSaveOne">保存选中</button>
         <button class="btn ghost" id="cnvAll">全部保存</button>
         <button class="btn ghost" id="cnvClear">清空</button>
       </div>
@@ -3400,7 +3413,7 @@ function saveBlob(blob,name){
   setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 const baseName = n => (n||"image").replace(/\.[^.]+$/,"");
-const extOf = mime => mime==="image/png"?"png":mime==="image/webp"?"webp":"jpg";
+const extOf = mime => mime==="image/png"?"png":mime==="image/webp"?"webp":mime==="image/bmp"?"bmp":mime==="image/x-icon"?"ico":"jpg";
 function encodeImg(src,opt){
   const maxEdge=opt.maxEdge||0;
   const sc = maxEdge ? Math.min(1, maxEdge/Math.max(src.w,src.h)) : 1;
@@ -3686,41 +3699,201 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
 
 /* ============ 格式转换 ============ */
 (function(){
-  const drop=$("cnvDrop"), inp=$("cnvFile"), listEl=$("cnvList"), st=$("cnvStatus");
-  let items=[], fmt="jpeg";
-  const qs=$("cnvQ"), bgI=$("cnvBg");
+  const drop=$("cnvDrop"), inp=$("cnvFile"), listEl=$("cnvList"), st=$("cnvStatus"), info=$("cnvInfo");
+  let items=[], fmt="jpeg", running=false;
+
+  /* ---- 额外编码器：BMP / ICO ---- */
+  function canvasToBMP(c){
+    const w=c.width,h=c.height;
+    const d=c.getContext("2d").getImageData(0,0,w,h).data;
+    const rowSize=Math.floor((24*w+31)/32)*4, dataSize=rowSize*h, fileSize=54+dataSize;
+    const buf=new ArrayBuffer(fileSize), u8=new Uint8Array(buf), dv=new DataView(buf);
+    u8[0]=0x42; u8[1]=0x4D;
+    dv.setUint32(2,fileSize,true); dv.setUint32(10,54,true); dv.setUint32(14,40,true);
+    dv.setInt32(18,w,true); dv.setInt32(22,h,true);
+    dv.setUint16(26,1,true); dv.setUint16(28,24,true);
+    dv.setUint32(34,dataSize,true); dv.setUint32(38,2835,true); dv.setUint32(42,2835,true);
+    for(let y=0;y<h;y++){
+      const sy=h-1-y, o=54+y*rowSize;
+      for(let x=0;x<w;x++){
+        const i=(sy*w+x)*4, q=o+x*3;
+        u8[q]=d[i+2]; u8[q+1]=d[i+1]; u8[q+2]=d[i];
+      }
+    }
+    return new Blob([buf],{type:"image/bmp"});
+  }
+  async function canvasToICO(c){
+    const s=Math.min(256,Math.max(16,Math.max(c.width,c.height)));
+    const n=document.createElement("canvas"); n.width=n.height=s;
+    const nx=n.getContext("2d"); nx.imageSmoothingEnabled=true; nx.imageSmoothingQuality="high";
+    const sc=Math.min(s/c.width,s/c.height);
+    const w=Math.round(c.width*sc), h=Math.round(c.height*sc);
+    nx.drawImage(c,(s-w)/2,(s-h)/2,w,h);
+    const png=await new Promise(r=>n.toBlob(r,"image/png"));
+    const ab=await png.arrayBuffer();
+    const head=new ArrayBuffer(22), dv=new DataView(head);
+    dv.setUint16(0,0,true); dv.setUint16(2,1,true); dv.setUint16(4,1,true);
+    const bs=s>=256?0:s;
+    dv.setUint8(6,bs); dv.setUint8(7,bs); dv.setUint8(8,0); dv.setUint8(9,0);
+    dv.setUint16(10,1,true); dv.setUint16(12,32,true);
+    dv.setUint32(14,ab.byteLength,true); dv.setUint32(18,22,true);
+    return new Blob([head,ab],{type:"image/x-icon"});
+  }
+  function fitCanvas(src, bg){
+    const c=document.createElement("canvas"); c.width=Math.max(1,src.w); c.height=Math.max(1,src.h);
+    const ctx=c.getContext("2d");
+    ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+    if(bg){ ctx.fillStyle=bg; ctx.fillRect(0,0,c.width,c.height); }
+    ctx.drawImage(src.img,0,0,c.width,c.height);
+    return c;
+  }
+
+  /* ---- TIFF 解码（按需加载 utif.js） ---- */
+  let utifReady=null;
+  function loadUTIF(){
+    if(self.UTIF) return Promise.resolve();
+    if(utifReady) return utifReady;
+    utifReady=new Promise((res,rej)=>{
+      const s=document.createElement("script");
+      s.src="utif.js"; s.onload=()=>res(); s.onerror=()=>rej(new Error("utif"));
+      document.head.appendChild(s);
+    });
+    return utifReady;
+  }
+  async function decodeTIFF(f){
+    await loadUTIF();
+    const ab=await f.arrayBuffer();
+    const ifds=window.UTIF.decode(ab);
+    const page=ifds[0];
+    window.UTIF.decodeImage(ab, page);
+    const rgba=window.UTIF.toRGBA8(page);
+    const w=page.width, h=page.height;
+    const c=document.createElement("canvas"); c.width=w; c.height=h;
+    const ctx=c.getContext("2d");
+    const id=ctx.createImageData(w,h); id.data.set(new Uint8ClampedArray(rgba));
+    ctx.putImageData(id,0,0);
+    const blob=new Blob([c.toDataURL("image/png")]);
+    return {img:c,w,h,url:URL.createObjectURL(blob)};
+  }
+
+  const isTIFF=f=>/\.(tif|tiff)$/i.test(f.name||"") || /tiff/i.test(f.type||"");
+  const tagOf=f=>{
+    let m=(f.type||"").split("/")[1];
+    if(m){
+      if(/svg/i.test(m)) return "SVG";
+      m=m.replace("+xml","").replace("x-icon","ICO");
+      return m.toUpperCase().replace("JPEG","JPG");
+    }
+    const e=(f.name||"").split(".").pop().toLowerCase();
+    return e?e.toUpperCase():"图片";
+  };
+
+  async function decodeFile(f){
+    if(isTIFF(f)){
+      const d=await decodeTIFF(f);
+      return {img:d.img,w:d.w,h:d.h,url:d.url,type:"image/tiff",name:f.name,size:f.size,tag:"TIFF"};
+    }
+    const it=await readImgFile(f);
+    it.tag=tagOf(f);
+    if(!it.w || !it.h) throw new Error("decode");
+    return it;
+  }
 
   function addFiles(fs){
-    const arr=[...fs].slice(0,10);
-    let todo=arr.length;
+    let arr=[...fs].slice(0,10);
+    if(items.length+arr.length>10){
+      arr=arr.slice(0,Math.max(0,10-items.length));
+      st.className="status"; st.textContent="最多 10 张，超出的已忽略。";
+    }
     if(!arr.length) return;
     arr.forEach(f=>{
-      readImgFile(f).then(it=>{ it.file=f; items.push(it); render(); })
-        .catch(()=>{ st.className="status"; st.textContent=`「${f.name}」打不开，可能是 HEIC 等格式，浏览器无法解码。`; })
-        .finally(()=>{ if(--todo===0) render(); });
+      decodeFile(f).then(it=>{ it.file=f; it.sel=true; items.push(it); render(); })
+        .catch(err=>{
+          st.className="status";
+          st.textContent=`「${f.name}」打不开：HEIC/RAW 这类格式浏览器无法解码，请先在系统相册里导出为 JPG 再试。`;
+        });
     });
+  }
+
+  const FMT_HINT={
+    jpeg:"JPG：有损压缩、体积最小、到处都能打开；不支持透明，透明区会填成底色。",
+    png:"PNG：无损、保留透明，体积偏大；适合截图、Logo、要反复编辑的图。",
+    webp:"WebP：同样画质下比 JPG 小 25–35%，支持透明，现代浏览器与微信都认。",
+    bmp:"BMP：无损且不压缩，体积最大，只用于特殊老系统或打印软件的导入。",
+    ico:"ICO：Windows 图标格式，会自动缩到 256px 以内并保留透明，适合做 favicon。"
+  };
+  const FMT_EXT={jpeg:"jpg",png:"png",webp:"webp",bmp:"bmp",ico:"ico"};
+
+  function renderInfo(){
+    if(!items.length){ info.classList.add("hidden"); return; }
+    info.classList.remove("hidden");
+    const total=items.reduce((a,b)=>a+b.size,0);
+    const tags=[...new Set(items.map(i=>i.tag))].join(" / ");
+    info.innerHTML=`原图 <b>${items.length}</b> 张 · 总体积 <b>${fmtSize(total)}</b> · 格式 ${tags}`;
   }
 
   function render(){
     listEl.textContent="";
     items.forEach((it,i)=>{
-      const row=document.createElement("div"); row.className="img-row";
-      const th=document.createElement("img"); th.src=it.url;
+      const row=document.createElement("div"); row.className="img-row"+(it.sel?" sel":"");
+      const dot=document.createElement("span"); dot.className="dot";
+      const th=document.createElement("img"); th.src=it.url; th.alt="";
       const m=document.createElement("div"); m.className="m";
-      const n=document.createElement("div"); n.className="n"; n.textContent=it.name;
+      let n;
+      if(it.out){
+        n=document.createElement("input");
+        n.className="rn"; n.value=it.out.name; n.spellcheck=false; n.autocomplete="off";
+        n.addEventListener("click",e=>e.stopPropagation());
+        n.addEventListener("input",()=>{ const v=n.value.trim(); if(v) it.out.name=ensureExt(v,extOf(it.out.mime)); });
+      }else{
+        n=document.createElement("div"); n.className="n"; n.textContent=it.name;
+      }
       const s=document.createElement("div"); s.className="s";
-      s.textContent=`${it.w}×${it.h} · ${fmtSize(it.size)}`;
-      if(it.out){ s.innerHTML=`→ ${extOf(it.out.mime).toUpperCase()} · <b>${fmtSize(it.out.blob.size)}</b>`; }
+      s.innerHTML = it.out
+        ? `${it.tag} ${it.w}×${it.h} · ${fmtSize(it.size)}<br>→ <b>${extOf(it.out.mime).toUpperCase()} ${it.out.w}×${it.out.h} · ${fmtSize(it.out.blob.size)}</b>`
+        : `${it.tag} ${it.w}×${it.h} · ${fmtSize(it.size)}`;
       m.appendChild(n); m.appendChild(s);
       const x=document.createElement("button"); x.className="x"; x.textContent="✕";
-      x.addEventListener("click",()=>{ items.splice(i,1); render(); });
-      row.appendChild(th); row.appendChild(m);
-      if(it.out){
-        const dl=document.createElement("button"); dl.className="dl"; dl.textContent="保存";
-        dl.addEventListener("click",()=>saveBlob(it.out.blob,it.out.name));
-        row.appendChild(dl);
+      x.addEventListener("click",e=>{ e.stopPropagation(); try{URL.revokeObjectURL(it.url);}catch(_){} items.splice(i,1); render(); });
+      row.appendChild(dot); row.appendChild(th); row.appendChild(m);
+      if(it.out && it.size){
+        const p=document.createElement("span"); p.className="pct";
+        const d=(1-it.out.blob.size/it.size)*100;
+        p.textContent=(d>=0?"−":"+")+Math.abs(Math.round(d))+"%";
+        row.appendChild(p);
       }
-      row.appendChild(x); listEl.appendChild(row);
+      row.appendChild(x);
+      row.addEventListener("click",()=>{ it.sel=!it.sel; render(); });
+      listEl.appendChild(row);
+    });
+    renderInfo();
+  }
+
+  /* ---- 输出编码 ---- */
+  function outNameFor(it, idx, ext, prefix){
+    const base=(prefix||"").trim() || baseName(it.name);
+    const dup=items.filter(x=>x.out).length;
+    return `${base}${items.length>1?("-"+(idx+1)):""}.${ext}`;
+  }
+  async function convertOne(it, idx){
+    const q=Number($("cnvQ").value)/100;
+    const bg=$("cnvBg").value;
+    if(fmt==="bmp"){
+      const c=fitCanvas(it, bg);
+      return {blob:canvasToBMP(c), w:c.width, h:c.height, mime:"image/bmp"};
+    }
+    if(fmt==="ico"){
+      const c=fitCanvas(it, null);
+      const blob=await canvasToICO(c);
+      return {blob, w:c.width, h:c.height, mime:"image/x-icon"};
+    }
+    const mime="image/"+fmt;
+    const c=fitCanvas(it, fmt==="jpeg"?bg:null);
+    return new Promise((res,rej)=>{
+      c.toBlob(b=>{
+        if(!b) return rej(new Error("encode"));
+        res({blob:b,w:c.width,h:c.height,mime});
+      }, mime, fmt==="png"?undefined:q);
     });
   }
 
@@ -3733,29 +3906,45 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
   document.querySelectorAll("#cnvFmt button").forEach(b=>b.addEventListener("click",()=>{
     fmt=b.dataset.fmt;
     document.querySelectorAll("#cnvFmt button").forEach(x=>x.classList.toggle("active",x===b));
+    $("cnvFmtHint").textContent=FMT_HINT[fmt]||"";
+    syncRangeFill($("cnvQ"));
     render();
   }));
-  qs.addEventListener("input",()=>{ $("cnvQVal").textContent=qs.value; qs.style.setProperty("--fill",((qs.value-40)/60*100)+"%"); });
+  const qEl=$("cnvQ");
+  qEl.addEventListener("input",()=>{ $("cnvQVal").textContent=qEl.value; syncRangeFill(qEl); });
 
   $("cnvRun").addEventListener("click",async()=>{
-    if(!items.length){ st.className="status"; st.textContent="请先添加图片。"; return; }
+    if(running) return;
+    const picked=items.filter(i=>i.sel);
+    if(!picked.length){ st.className="status"; st.textContent="还没有勾选图片，点一下行首圆圈即可勾选。"; return; }
     if(fmt==="webp" && !WEBP_OK){ st.className="status"; st.textContent="当前浏览器不支持 WebP 导出，请换 JPG 或 PNG。"; return; }
-    st.className="status"; st.textContent="转换中…";
-    const mime="image/"+fmt;
-    for(const it of items){
+    running=true;
+    st.className="status"; st.textContent=`转换中… 0/${picked.length}`;
+    const prefix=$("cnvName").value;
+    let done=0;
+    for(const it of picked){
       try{
-        const r=await encodeImg(it,{mime,quality:Number(qs.value)/100,bg:fmt==="jpeg"?$("cnvBg").value:"#ffffff"});
-        r.mime=mime;
-        r.name=`${baseName(it.name)}.${extOf(mime)}`;
-        if(fmt!=="jpeg" && it.type==="image/jpeg"){
-          /* 已是 JPG 转 PNG/WebP 时保持原尺寸，不做缩放 */
-        }
+        const r=await convertOne(it, items.indexOf(it));
+        r.name=`${(prefix||"").trim() || baseName(it.name)}${items.length>1?("-"+(items.indexOf(it)+1)):""}.${FMT_EXT[fmt]}`;
         it.out=r;
       }catch(e){ it.out=null; }
+      done++; st.textContent=`转换中… ${done}/${picked.length}`;
+      render();
     }
-    render();
+    const before=items.reduce((a,b)=>a+b.size,0), after=items.filter(i=>i.out).reduce((a,b)=>a+b.out.blob.size,0);
     st.className="status ok";
-    st.textContent=`已转换 ${items.filter(i=>i.out).length}/${items.length} 张为 ${extOf(mime).toUpperCase()}`;
+    st.textContent=`已转换 ${items.filter(i=>i.out).length}/${picked.length} 张为 ${FMT_EXT[fmt].toUpperCase()}，${fmtSize(before)} → ${fmtSize(after)}`;
+    running=false;
+  });
+
+  $("cnvSaveOne").addEventListener("click",()=>{
+    const picked=items.filter(i=>i.sel);
+    if(!picked.length){ st.className="status"; st.textContent="还没有勾选图片，点一下行首圆圈即可勾选。"; return; }
+    const ready=picked.filter(i=>i.out);
+    if(!ready.length){ st.className="status"; st.textContent="勾选的图片还没有转换结果，先点「开始转换」。"; return; }
+    ready.forEach((it,i)=>setTimeout(()=>saveBlob(it.out.blob,it.out.name), i*500));
+    st.className="status ok";
+    st.textContent=ready.length===1?`已保存：${ready[0].out.name}`:`已保存勾选的 ${ready.length} 张`;
   });
 
   $("cnvAll").addEventListener("click",()=>{
@@ -3763,9 +3952,13 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
     if(!done.length){ st.className="status"; st.textContent="还没有转换结果，先点「开始转换」。"; return; }
     done.forEach((it,i)=>setTimeout(()=>saveBlob(it.out.blob,it.out.name), i*500));
   });
-  $("cnvClear").addEventListener("click",()=>{ items=[]; render(); st.textContent=""; st.className="status"; });
+  $("cnvClear").addEventListener("click",()=>{
+    items.forEach(i=>{try{URL.revokeObjectURL(i.url);}catch(_){}});
+    items=[]; render(); st.textContent=""; st.className="status";
+  });
 
-  bgI.addEventListener("input",()=>{});
+  $("cnvBg").addEventListener("input",()=>{ $("cnvBgVal").textContent=$("cnvBg").value.toUpperCase(); });
+  $("cnvFmtHint").textContent=FMT_HINT.jpeg;
 })();
 </script>
 </body>
