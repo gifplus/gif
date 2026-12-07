@@ -970,6 +970,10 @@ input[type=range]{height:26px;}
 @media (max-width:360px){.mc-cta{padding:0 12px 0 14px;font-size:12px;} .member-card{padding:14px;}}
   .member-card .vip-pill.show{transform:translateY(-1px);}
   .mc-cta{box-shadow:0 4px 12px rgba(47,107,255,.20);}
+  .gate-msg.info{color:#8a96a8;}
+  .gate-msg:empty{min-height:0;margin-top:0;}
+  .g-input::placeholder{color:#c3cad6;font-weight:400;font-size:14px;letter-spacing:.3px;}
+  .g-input{font-weight:700;letter-spacing:.6px;}
 </style>
 
 
@@ -2124,7 +2128,7 @@ function openGateFor(msg){
   pendingView=null;
   const mask=$("gateMask");
   if(!mask) return;
-  $("gateMsg").textContent=msg||"";
+  const gm=$("gateMsg"); gm.classList.add("info"); gm.textContent=msg||"";
   $("codeInput").value="";
   gateOpenedAt=performance.now();
   mask.classList.remove("hidden");
@@ -2292,6 +2296,7 @@ function parseExp(stamp){
 
 async function doActivate(){
   const msg=$("gateMsg"), btn=$("actBtn");
+  msg.classList.remove("info");
   const raw=($("codeInput").value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
   if(raw.length!==18){ msg.textContent="卡密共 18 位，请完整输入（中间 6 位为到期日期）"; return; }
   const pref=raw.slice(0,4), stamp=raw.slice(4,10), body=raw.slice(10);
