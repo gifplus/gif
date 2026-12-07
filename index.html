@@ -447,6 +447,13 @@
   .col-drop .t2{font-size:10.5px;color:#7d8ca3;margin-top:2px;}
   .col-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
   .col-thumbs img{width:44px;height:44px;object-fit:cover;border-radius:8px;box-shadow:0 2px 6px rgba(30,60,100,.14);}
+  .col-canvas-wrap{position:relative;}
+  .col-prog{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;
+    display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;
+    background:rgba(22,104,240,.94);color:#fff;font-size:11.5px;font-weight:800;
+    box-shadow:0 6px 16px rgba(22,104,240,.3);white-space:nowrap;}
+  .col-prog .bar{width:64px;height:5px;background:rgba(255,255,255,.34);border-radius:3px;overflow:hidden;}
+  .col-prog .bar i{display:block;height:100%;width:0;background:#fff;border-radius:3px;transition:width .1s linear;}
   .col-tools{display:flex;gap:8px;margin-top:10px;}
   .col-tools button{flex:1;border:1px dashed #bcd6f5;background:#f5f9ff;color:#1668f0;font-size:12px;font-weight:800;
     padding:9px 0;border-radius:10px;cursor:pointer;font-family:inherit;}
@@ -714,7 +721,10 @@
         <button data-w="4096">4096px</button>
         <button data-w="first">按首张</button>
       </div>
-      <div class="col-canvas-wrap hidden" id="colWrap"><canvas id="colPreview"></canvas></div>
+      <div class="col-canvas-wrap hidden" id="colWrap">
+        <div class="col-prog hidden" id="colProg"><span class="bar"><i id="colProgBar"></i></span><span id="colProgTxt">正在生成预览…</span></div>
+        <canvas id="colPreview"></canvas>
+      </div>
 
       <div class="actions">
         <button class="btn primary" id="colExport">导出拼图</button>
@@ -3457,7 +3467,34 @@ $("sExportBtn").addEventListener("click", async ()=>{
     }
   }
 
-  function drawTo(canvas, W){
+  /* ---------- 预览进度浮层 ---------- */
+  const prog=$("colProg"), progBar=$("colProgBar"), progTxt=$("colProgTxt");
+  let progShownAt=0, progHideTimer=0;
+  function showProg(label){
+    if(progHideTimer){ clearTimeout(progHideTimer); progHideTimer=0; }
+    progTxt.textContent=label;
+    progBar.style.width="0%";
+    if(prog.classList.contains("hidden")){ progShownAt=performance.now(); prog.classList.remove("hidden"); }
+  }
+  function hideProg(seq){
+    /* 至少显示 320ms，太快的情况也让用户看到“正在生成”的反馈 */
+    const left=Math.max(0, 320-(performance.now()-progShownAt));
+    if(progHideTimer) clearTimeout(progHideTimer);
+    progHideTimer=setTimeout(()=>{
+      progHideTimer=0;
+      if(seq==null || seq===renderSeq) prog.classList.add("hidden");
+    }, left);
+  }
+  function setProg(p){
+    progBar.style.width=Math.max(0,Math.min(100,Math.round(p)))+"%";
+    progTxt.textContent=progTxt.textContent.replace(/\s*\d+%$/,"")+" "+Math.round(p)+"%";
+  }
+  function hideProg(){ prog.classList.add("hidden"); }
+
+  /* 分批绘制：每帧最多干 12ms，边画边报进度，界面不假死 */
+  let renderSeq=0;
+  async function drawTo(canvas, W, label){
+    const mySeq=++renderSeq;
     const m=build();
     const scale = W ? W/m.W : 1;
     const W2=Math.round(m.W*scale), H2=Math.max(1,Math.round(m.H*scale));
@@ -3465,29 +3502,45 @@ $("sExportBtn").addEventListener("click", async ()=>{
     const ctx=canvas.getContext("2d");
     ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
     paintBg(ctx,W2,H2);
-    m.cells.forEach(cell=>{
-      paint(ctx, cell.it, cell.x*scale, cell.y*scale, cell.w*scale, cell.h*scale, m.radius*scale);
+    const total=m.cells.length;
+    if(!total) return {W:W2,H:H2,m};
+    showProg(label||"正在生成预览");
+    setProg(0);
+    let i=0;
+    await new Promise(res=>{
+      const step=()=>{
+        if(mySeq!==renderSeq){ res(); return; }
+        const t0=performance.now();
+        while(i<total && performance.now()-t0<12){
+          const cell=m.cells[i++];
+          paint(ctx, cell.it, cell.x*scale, cell.y*scale, cell.w*scale, cell.h*scale, m.radius*scale);
+        }
+        setProg(i/total*100);
+        if(i<total) requestAnimationFrame(step); else res();
+      };
+      requestAnimationFrame(step);
     });
-    return {W:W2,H:H2,m};
+    hideProg(mySeq);
+    return {W:W2,H:H2,m,seq:mySeq};
   }
 
-  /* 预览节流：拖动滑块/切模板时合并成一次重绘，避免连点卡顿 */
-  let drawTimer=0, drawing=false;
+  /* 预览节流：拖动滑块/切模板时合并成一次重绘 */
+  let drawTimer=0;
   function drawAll(delay){
     if(!items.length) return;
+    /* 立刻亮出进度条，哪怕只是几百毫秒，用户也知道在算 */
+    showProg("正在生成预览");
     if(drawTimer) clearTimeout(drawTimer);
-    drawTimer=setTimeout(()=>{ drawTimer=0; renderNow(); }, delay==null?80:delay);
+    drawTimer=setTimeout(()=>{ drawTimer=0; renderNow(); }, delay==null?70:delay);
   }
 
-  function renderNow(){
-    if(!items.length || drawing) return;
-    drawing=true;
-    try{
+  async function renderNow(){
+    if(!items.length) return;
     const m=build();
-    /* 预览限制在小尺寸：宽 ≤760、高 ≤2400，再按比例缩，长图也不会卡 */
     let prevW=Math.min(760, m.W);
     if(m.H*prevW/m.W > 2400) prevW=Math.max(120, Math.floor(2400*m.W/m.H));
-    const r=drawTo(cv, prevW===m.W?0:prevW);
+    const r=await drawTo(cv, prevW===m.W?0:prevW, "正在生成预览");
+    if(r.seq!==renderSeq) return;
     let note=`画布 ${r.m.W} × ${r.m.H}，共 ${items.length} 张`;
     if(r.m.heart){
       note=`${r.m.heart.name} · ${r.m.need} 个格子`;
@@ -3496,7 +3549,6 @@ $("sExportBtn").addEventListener("click", async ()=>{
     }
     updateHeartNote();
     status.className="status ok"; status.textContent=note;
-    }finally{ drawing=false; }
   }
 
   function updateHeartNote(){
@@ -3583,16 +3635,15 @@ $("sExportBtn").addEventListener("click", async ()=>{
     if(!items.length){ status.className="status"; status.textContent="请先添加照片。"; return; }
     if(busy) return; busy=true;
     status.className="status"; status.textContent="正在导出，请稍等…";
-    /* 先让状态文字渲染出来，再做重活，避免界面像卡死 */
     setTimeout(doExport, 60);
   });
-  function doExport(){
+  async function doExport(){
     const m=build();
     if(m.H*m.W>60*1000*1000){
       status.className="status"; status.textContent=`画布 ${m.W}×${m.H} 太大了，浏览器存不下，请把输出宽度调小一点。`; busy=false; return;
     }
     const full=document.createElement("canvas");
-    const r=drawTo(full, 0);
+    const r=await drawTo(full, 0, "正在导出大图");
     full.toBlob(blob=>{
       if(!blob){ status.className="status"; status.textContent="导出失败，把输出宽度调小一点再试。"; busy=false; return; }
       const d=new Date();
