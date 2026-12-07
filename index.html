@@ -519,6 +519,36 @@
   .dev-avatar.cus svg{width:31px;height:31px;display:block;}
   .dev-sub{font-size:11.5px;color:#7b8da6;margin-top:3px;letter-spacing:.6px;}
 
+
+  /* ---------- 图片裁剪页 ---------- */
+  .ic-stage{position:relative;margin-top:12px;height:320px;border-radius:14px;overflow:hidden;
+    background:#e9eff8;touch-action:none;box-shadow:inset 0 1px 3px rgba(30,60,100,.08);}
+  .ic-stage canvas{display:block;width:100%;height:100%;}
+  .ic-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:0 26px;font-size:12.5px;color:#93a2b8;background:#eef3f8;line-height:1.6;}
+  .ic-thumbs{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:3px;}
+  .ic-thumb{flex:0 0 auto;width:52px;height:52px;border-radius:9px;overflow:hidden;
+    border:2px solid transparent;background:#f2f6fb;padding:0;}
+  .ic-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .ic-thumb.on{border-color:#1668f0;box-shadow:0 0 0 2px rgba(22,104,240,.15);}
+  .ic-tools{display:flex;align-items:center;gap:10px;margin-top:9px;flex-wrap:wrap;}
+  .ic-tools button{border:1px solid #dbe6f4;background:#f5f9ff;color:#3f5673;font-size:11.5px;
+    font-weight:700;border-radius:9px;padding:6px 11px;}
+  .ic-tip{font-size:11px;color:#9aabc0;}
+  .ic-presets{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:9px;}
+  .ic-presets button{border:1px solid #dbe6f4;background:#f7fafe;border-radius:11px;
+    padding:9px 7px;text-align:center;line-height:1.35;}
+  .ic-presets button b{display:block;font-size:11.5px;color:#1f2d3d;font-weight:700;}
+  .ic-presets button span{font-size:9.5px;color:#8fa3ba;}
+  .ic-presets button.active{border-color:#1668f0;background:#eaf3ff;}
+  .extra-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+  .extra-field{background:#f5f9ff;border:1px solid #e3edf9;border-radius:10px;padding:6px 10px;}
+  .extra-field label{display:block;font-size:10px;color:#8fa3ba;margin-bottom:2px;}
+  .extra-field input{width:100%;border:0;background:transparent;font-size:13px;font-weight:700;
+    color:#1f2d3d;outline:none;font-variant-numeric:tabular-nums;}
+  #view-icrop .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;}
+  #view-icrop .actions .btn.primary{grid-column:1/-1;}
+  #view-icrop .actions .btn{padding:13px 10px;font-size:13.5px;letter-spacing:.5px;}
 </style>
 </head>
 <body>
@@ -565,9 +595,9 @@
         <div class="cat-ic img">🧩</div>
         <div class="cat-txt">
           <h3>图片工具</h3>
-          <p>图片压缩 · 格式转换 · 拼图，批量处理更省事</p>
+          <p>图片压缩 · 格式转换 · 拼图 · 裁剪，批量处理更省事</p>
         </div>
-        <div class="cat-meta"><span>3 个功能</span><i>›</i></div>
+        <div class="cat-meta"><span>4 个功能</span><i>›</i></div>
       </button>
     </div>
 
@@ -645,7 +675,7 @@
 
   <!-- ===== 分类二：图片工具 ===== -->
   <section class="view hidden" id="view-imghub">
-    <p class="hub-lead">图片工具 · 3 个功能，全部本地处理，不上传服务器</p>
+    <p class="hub-lead">图片工具 · 4 个功能，全部本地处理，不上传服务器</p>
     <div class="home-grid hub-single">
       <button class="entry" data-view="compress">
         <div class="e-icon">🗜️</div>
@@ -668,8 +698,15 @@
           <p>长图 / 横向 / 宫格 / 心形，最多 64 张，间距圆角可调，导出高清大图</p>
         </div>
       </button>
+      <button class="entry" data-view="icrop">
+        <div class="e-icon">📐</div>
+        <div class="e-text">
+          <h3>图片裁剪</h3>
+          <p>按比例或常用规格裁图，拖动画面定位置，批量一次导出</p>
+        </div>
+      </button>
     </div>
-    <p class="hub-tip">即将上线：批量裁剪、加水印</p>
+    <p class="hub-tip">即将上线：加水印</p>
   </section>
 
   <!-- ===== 功能：拼图（图片工具） ===== -->
@@ -891,6 +928,73 @@
         <button class="btn ghost" id="cnvClear">清空</button>
       </div>
       <div class="status" id="cnvStatus"></div>
+    </div>
+  </section>
+
+
+  <!-- ===== 功能：图片裁剪（图片工具） ===== -->
+  <section class="view hidden" id="view-icrop">
+    <div class="card">
+      <div class="col-drop" id="icDrop">
+        <div class="icon">📐</div>
+        <div class="t1">点击选择或拖入图片（最多 20 张）</div>
+        <div class="t2">选好比例、摆好位置，一次导出全部；本地处理不上传</div>
+        <input type="file" id="icFile" accept="image/*" multiple hidden>
+      </div>
+      <div class="ic-thumbs" id="icThumbs"></div>
+
+      <div class="section-label" style="margin-top:16px;">裁剪比例</div>
+      <div class="seg" id="icRatio">
+        <button class="active" data-r="0">原图比例</button>
+        <button data-r="1">1:1</button>
+        <button data-r="1.3333">4:3</button>
+        <button data-r="0.75">3:4</button>
+        <button data-r="1.7778">16:9</button>
+        <button data-r="0.5625">9:16</button>
+        <button data-r="0.6667">2:3</button>
+        <button data-r="1.5">3:2</button>
+      </div>
+
+      <div class="ic-stage" id="icStage">
+        <canvas id="icCanvas"></canvas>
+        <div class="ic-empty" id="icEmpty">上传图片后，在这里按住画面拖动<br>白框里的部分就是裁出来的画面</div>
+      </div>
+      <div class="ic-tools">
+        <button id="icCenter">画面居中</button>
+        <span class="ic-tip">按住画面上下左右拖动，可微调裁切位置</span>
+      </div>
+
+      <div class="slider-label" style="margin-top:16px;">
+        <span class="name">缩放</span><span class="val" id="icZoomVal">100%</span>
+      </div>
+      <input type="range" id="icZoom" min="100" max="300" step="5" value="100">
+
+      <div class="section-label">常用规格</div>
+      <div class="seg" id="icTabs">
+        <button class="active" data-g="0">社交平台</button>
+        <button data-g="1">电商店铺</button>
+        <button data-g="2">证件印刷</button>
+      </div>
+      <div class="ic-presets" id="icPresets"></div>
+      <p class="s-hint" id="icPresetHint">点规格会自动套用它的比例与像素；也可以用下面的自定义尺寸。</p>
+
+      <div class="extra-row">
+        <div class="extra-field"><label>自定义宽（px）</label><input id="icW" type="number" min="100" max="8000" placeholder="留空＝按裁剪像素"></div>
+        <div class="extra-field"><label>自定义高（px）</label><input id="icH" type="number" min="100" max="8000" placeholder="留空＝按裁剪像素"></div>
+      </div>
+
+      <div class="section-label">输出格式</div>
+      <div class="seg" id="icFmt">
+        <button class="active" data-f="jpeg">JPG</button>
+        <button data-f="png">PNG</button>
+      </div>
+      <p class="s-hint">JPG 体积小，适合发朋友圈和消息；PNG 可保留透明底，适合图标、贴图。</p>
+
+      <div class="actions">
+        <button class="btn primary" id="icropExport">导出全部</button>
+        <button class="btn ghost" id="icClear">清空</button>
+      </div>
+      <div class="status" id="icStatus"></div>
     </div>
   </section>
 
@@ -1319,10 +1423,10 @@ const $ = id => document.getElementById(id);
 
 /* ============ 视图路由 ============ */
 const NAV = { home:null, gifhub:"动图工具", imghub:"图片工具", collage:"拼图",
-  compress:"图片压缩", convert:"格式转换",
+  compress:"图片压缩", convert:"格式转换", icrop:"图片裁剪",
   resize:"GIF 放大缩小", v2g:"视频转 GIF", crop:"GIF 裁剪", img:"图片转 GIF", bg:"GIF 背景去除", speed:"GIF 变速" };
-const ALL_VIEWS = ["home","gifhub","imghub","collage","compress","convert","resize","v2g","crop","img","bg","speed"];
-const FEATURE_HUB = { resize:"gifhub", v2g:"gifhub", crop:"gifhub", img:"gifhub", bg:"gifhub", speed:"gifhub", collage:"imghub", compress:"imghub", convert:"imghub" };
+const ALL_VIEWS = ["home","gifhub","imghub","collage","compress","convert","icrop","resize","v2g","crop","img","bg","speed"];
+const FEATURE_HUB = { resize:"gifhub", v2g:"gifhub", crop:"gifhub", img:"gifhub", bg:"gifhub", speed:"gifhub", collage:"imghub", compress:"imghub", convert:"imghub", icrop:"imghub" };
 let backTarget = "home";
 /* 滑块填充同步：没点过时 <input range> 的 --fill 还是默认 50%，
    会导致「已填充色条」和「圆点」之间留一段空白或溢出 */
@@ -1481,12 +1585,12 @@ function vipGuard(label){
   return false;
 }
 document.addEventListener("click", function(e){
-  const el=e.target && e.target.closest ? e.target.closest("#colExport,#cmpSaveOne,#cmpAll,#cnvSaveOne,#cnvAll,#cSave,#bExportBtn,#sExportBtn,#downloadBtn,#vConvertBtn,#iConvertBtn") : null;
+  const el=e.target && e.target.closest ? e.target.closest("#colExport,#icropExport,#cmpSaveOne,#cmpAll,#cnvSaveOne,#cnvAll,#cSave,#bExportBtn,#sExportBtn,#downloadBtn,#vConvertBtn,#iConvertBtn") : null;
   if(!el || isActive()) return;
   e.preventDefault(); e.stopPropagation();
   gatePendingEl=el;
   const label={colExport:"导出拼图",cmpSaveOne:"保存图片",cmpAll:"批量保存",cnvSaveOne:"保存图片",cnvAll:"批量保存",
-    cSave:"保存 GIF",bExportBtn:"导出 GIF",sExportBtn:"导出 GIF",downloadBtn:"保存 GIF",
+    icropExport:"导出裁剪图",cSave:"保存 GIF",bExportBtn:"导出 GIF",sExportBtn:"导出 GIF",downloadBtn:"保存 GIF",
     vConvertBtn:"生成 GIF",iConvertBtn:"生成 GIF"}[el.id]||"导出";
   vipGuard(label);
 }, true);
@@ -4376,6 +4480,266 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
   updateQualityUI();
 })();
 
+
+
+/* ============ 图片裁剪（图片工具） ============ */
+(function(){
+  const drop=document.getElementById("icDrop"), file=document.getElementById("icFile");
+  const thumbs=document.getElementById("icThumbs"), stage=document.getElementById("icStage");
+  const cv=document.getElementById("icCanvas"), empty=document.getElementById("icEmpty");
+  const st=document.getElementById("icStatus");
+  if(!cv) return;
+
+  let items=[], cur=0, ratio=0, zoom=1, fx=0, fy=0, fmt="jpeg";
+  let bs=1, dragging=null, renderSeq=0, rafId=0;
+
+  const GROUPS={
+    0:[["朋友圈方图",1080,1080],["笔记竖图",1080,1440],["竖版视频封面",1080,1920],
+       ["横版视频封面",1920,1080],["公众号首图",1080,460],["聊天表情",512,512]],
+    1:[["商品主图 1:1",1200,1200],["商品竖图 3:4",1200,1500],["店铺横幅 3:1",1920,640],
+       ["详情长图 1:2",750,1500]],
+    2:[["一寸照",295,413],["二寸照",413,579],["A4 打印",2480,3508],["A5 海报",1748,2480],["工牌",709,1087]]
+  };
+  let group=0, presetIdx=-1, presetButtons=[];
+
+  /* ---------- 几何：每张图按同一套参数算出裁剪矩形 ---------- */
+  function rectOf(it){
+    let cw,ch;
+    if(ratio>0){
+      if(it.w/it.h > ratio){ ch=it.h; cw=it.h*ratio; }
+      else { cw=it.w; ch=it.w/ratio; }
+    } else { cw=it.w; ch=it.h; }
+    cw/=zoom; ch/=zoom;
+    const mx=(it.w-cw)/2, my=(it.h-ch)/2;
+    const cx=it.w/2+fx*mx, cy=it.h/2+fy*my;
+    return {x:cx-cw/2,y:cy-ch/2,w:cw,h:ch,mx,my};
+  }
+
+  function item(){ return items[cur]||null; }
+
+  /* ---------- 预览绘制 ---------- */
+  function draw(){
+    const dpr=Math.min(2,window.devicePixelRatio||1);
+    const SW=stage.clientWidth, SH=stage.clientHeight;
+    if(!SW||!SH) return;
+    if(cv.width!==Math.round(SW*dpr)||cv.height!==Math.round(SH*dpr)){
+      cv.width=Math.round(SW*dpr); cv.height=Math.round(SH*dpr);
+      cv.style.width=SW+"px"; cv.style.height=SH+"px";
+    }
+    const ctx=cv.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,SW,SH);
+    const it=item();
+    if(!it){ empty.classList.remove("hidden"); return; }
+    empty.classList.add("hidden");
+
+    const r=rectOf(it);
+    bs=Math.min((SW-24)/r.w,(SH-24)/r.h);
+    const dx=(SW/2)-(r.x+r.w/2)*bs, dy=(SH/2)-(r.y+r.h/2)*bs;
+    ctx.imageSmoothingQuality="high";
+    ctx.drawImage(it.img, dx,dy, it.w*bs, it.h*bs);
+
+    const ox=(SW/2)-r.w*bs/2, oy=(SH/2)-r.h*bs/2, ow=r.w*bs, oh=r.h*bs;
+    ctx.fillStyle="rgba(16,26,42,.55)";
+    ctx.fillRect(0,0,SW,oy);
+    ctx.fillRect(0,oy+oh,SW,SH-oy-oh);
+    ctx.fillRect(0,oy,ox,oh);
+    ctx.fillRect(ox+ow,oy,SW-ox-ow,oh);
+
+    ctx.strokeStyle="rgba(255,255,255,.5)"; ctx.lineWidth=1;
+    ctx.beginPath();
+    for(let i=1;i<3;i++){
+      const gx=ox+ow*i/3, gy=oy+oh*i/3;
+      ctx.moveTo(gx,oy); ctx.lineTo(gx,oy+oh);
+      ctx.moveTo(ox,gy); ctx.lineTo(ox+ow,gy);
+    }
+    ctx.stroke();
+    ctx.strokeStyle="#fff"; ctx.lineWidth=2;
+    ctx.strokeRect(ox,oy,ow,oh);
+
+    /* 四角小标记，跟参考稿区分开 */
+    ctx.fillStyle="#fff";
+    const L=14;
+    [[ox,oy,1,1],[ox+ow,oy,-1,1],[ox,oy+oh,1,-1],[ox+ow,oy+oh,-1,-1]].forEach(([x,y,sx,sy])=>{
+      ctx.fillRect(x+(sx>0?0:-L), y+(sy>0?0:-2), L, 2);
+      ctx.fillRect(x+(sx>0?0:-2), y+(sy>0?0:-L), 2, L);
+    });
+  }
+  function render(){
+    if(rafId) return;
+    rafId=requestAnimationFrame(()=>{ rafId=0; draw(); });
+  }
+
+  /* ---------- 上传 ---------- */
+  async function addFiles(list){
+    const arr=[...list].filter(f=>f && /image/i.test(f.type||""));
+    if(!arr.length) return;
+    st.className="status"; st.textContent="正在读取图片…";
+    for(const f of arr){
+      if(items.length>=20) break;
+      try{
+        const r=await readImgFile(f);
+        items.push({img:r.img,w:r.w,h:r.h,name:r.name,url:r.url,size:r.size});
+      }catch(e){}
+      st.textContent=`正在读取图片… ${items.length}/${Math.min(20,items.length+arr.length)}`;
+    }
+    if(!items.length){ st.className="status bad"; st.textContent="这些文件读不出来，换 JPG / PNG 试试"; return; }
+    if(cur>=items.length) cur=0;
+    renderThumbs(); render();
+    st.className="status ok"; st.textContent=`已加入 ${items.length} 张，拖动画面微调位置`;
+  }
+  function renderThumbs(){
+    thumbs.innerHTML="";
+    items.forEach((it,i)=>{
+      const b=document.createElement("button");
+      b.className="ic-thumb"+(i===cur?" on":"");
+      const im=document.createElement("img");
+      im.src=it.url; im.alt="";
+      b.appendChild(im);
+      b.addEventListener("click",()=>{ cur=i; renderThumbs(); render(); });
+      thumbs.appendChild(b);
+    });
+  }
+
+  drop.addEventListener("click", ()=>file.click());
+  drop.addEventListener("dragover", e=>{ e.preventDefault(); drop.classList.add("drag"); });
+  drop.addEventListener("dragleave", ()=>drop.classList.remove("drag"));
+  drop.addEventListener("drop", e=>{
+    e.preventDefault(); drop.classList.remove("drag");
+    if(e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
+  });
+  file.addEventListener("change", ()=>{ addFiles(file.files); file.value=""; });
+
+  /* ---------- 拖动画面 ---------- */
+  stage.addEventListener("pointerdown", e=>{
+    if(!item()) return;
+    stage.setPointerCapture(e.pointerId);
+    dragging={x:e.clientX,y:e.clientY};
+    stage.classList.add("grabbing");
+  });
+  stage.addEventListener("pointermove", e=>{
+    if(!dragging || !item()) return;
+    const dx=e.clientX-dragging.x, dy=e.clientY-dragging.y;
+    dragging={x:e.clientX,y:e.clientY};
+    const it=item(), r=rectOf(it);
+    if(r.mx>0) fx=Math.max(-1,Math.min(1, fx - dx/(bs*r.mx)));
+    if(r.my>0) fy=Math.max(-1,Math.min(1, fy - dy/(bs*r.my)));
+    draw();
+  });
+  const endDrag=()=>{ dragging=null; stage.classList.remove("grabbing"); };
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
+  stage.addEventListener("pointerleave", endDrag);
+
+  document.getElementById("icCenter").addEventListener("click", ()=>{ fx=0; fy=0; draw(); });
+
+  /* ---------- 比例 ---------- */
+  const ratioBox=document.getElementById("icRatio");
+  ratioBox.addEventListener("click", e=>{
+    const b=e.target.closest("button[data-r]"); if(!b) return;
+    ratioBox.querySelectorAll("button").forEach(x=>x.classList.toggle("active", x===b));
+    ratio=+b.dataset.r; fx=0; fy=0;
+    document.getElementById("icW").value="";
+    document.getElementById("icH").value="";
+    presetButtons.forEach(p=>p.classList.remove("active")); presetIdx=-1;
+    render();
+  });
+
+  /* ---------- 缩放 ---------- */
+  const zs=document.getElementById("icZoom");
+  zs.addEventListener("input", ()=>{
+    zoom=+zs.value/100;
+    document.getElementById("icZoomVal").textContent=zs.value+"%";
+    draw();
+  });
+
+  /* ---------- 常用规格 ---------- */
+  const tabs=document.getElementById("icTabs"), presetBox=document.getElementById("icPresets");
+  function buildPresets(){
+    presetBox.innerHTML=""; presetButtons=[]; presetIdx=-1;
+    GROUPS[group].forEach(([name,w,h],i)=>{
+      const b=document.createElement("button");
+      b.innerHTML=`<b>${name}</b><span>${w} × ${h}</span>`;
+      b.addEventListener("click", ()=>{
+        presetButtons.forEach(x=>x.classList.remove("active"));
+        b.classList.add("active"); presetIdx=i;
+        ratio=w/h;
+        ratioBox.querySelectorAll("button").forEach(x=>x.classList.remove("active"));
+        document.getElementById("icW").value=w;
+        document.getElementById("icH").value=h;
+        fx=0; fy=0;
+        render();
+      });
+      presetButtons.push(b); presetBox.appendChild(b);
+    });
+  }
+  tabs.addEventListener("click", e=>{
+    const b=e.target.closest("button[data-g]"); if(!b) return;
+    tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("active", x===b));
+    group=+b.dataset.g; buildPresets();
+  });
+  buildPresets();
+
+  /* ---------- 格式 ---------- */
+  const fmtBox=document.getElementById("icFmt");
+  fmtBox.addEventListener("click", e=>{
+    const b=e.target.closest("button[data-f]"); if(!b) return;
+    fmtBox.querySelectorAll("button").forEach(x=>x.classList.toggle("active", x===b));
+    fmt=b.dataset.f;
+  });
+
+  /* ---------- 导出 ---------- */
+  function outSize(r){
+    let W=parseInt(document.getElementById("icW").value,10)||0;
+    let H=parseInt(document.getElementById("icH").value,10)||0;
+    if(!W||!H){ W=Math.round(r.w); H=Math.round(r.h); }
+    W=Math.max(100,Math.min(8000,W)); H=Math.max(100,Math.min(8000,H));
+    return [W,H];
+  }
+  document.getElementById("icropExport").addEventListener("click", async ()=>{
+    if(!items.length){ st.className="status bad"; st.textContent="先添加图片再导出"; return; }
+    if(!isActive()){ vipGuard("导出裁剪图"); return; }
+    const btn=document.getElementById("icropExport");
+    btn.disabled=true;
+    const d=new Date(), pad=n=>String(n).padStart(2,"0");
+    const stamp=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+    st.className="status"; st.textContent="正在裁剪导出…";
+    try{
+      for(let i=0;i<items.length;i++){
+        const it=items[i], r=rectOf(it);
+        const [W,H]=outSize(r);
+        const c=document.createElement("canvas"); c.width=W; c.height=H;
+        const ctx=c.getContext("2d");
+        if(fmt==="jpeg"){ ctx.fillStyle="#fff"; ctx.fillRect(0,0,W,H); }
+        ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+        ctx.drawImage(it.img, r.x, r.y, r.w, r.h, 0, 0, W, H);
+        const blob=await new Promise(res=>c.toBlob(res, fmt==="png"?"image/png":"image/jpeg", 0.92));
+        saveBlob(blob, `裁剪_${stamp}_${i+1}.${fmt==="png"?"png":"jpg"}`);
+        st.textContent=`正在导出 ${i+1}/${items.length}`;
+        await new Promise(res=>setTimeout(res,180));
+      }
+      const r0=rectOf(items[0]), [W0,H0]=outSize(r0);
+      st.className="status ok";
+      st.textContent=`✅ 已导出 ${items.length} 张，尺寸 ${W0}×${H0}`;
+    }catch(e){
+      console.error(e); st.className="status bad"; st.textContent="导出失败，请重试";
+    }
+    btn.disabled=false;
+  });
+
+  /* ---------- 清空 ---------- */
+  document.getElementById("icClear").addEventListener("click", ()=>{
+    items.forEach(it=>{ try{URL.revokeObjectURL(it.url);}catch(e){} });
+    items=[]; cur=0; fx=0; fy=0; zoom=1; zs.value=100;
+    document.getElementById("icZoomVal").textContent="100%";
+    document.getElementById("icW").value=""; document.getElementById("icH").value="";
+    renderThumbs(); render();
+    st.className="status"; st.textContent="已清空，可以重新选图";
+  });
+
+  let rzT=null;
+  window.addEventListener("resize", ()=>{ clearTimeout(rzT); rzT=setTimeout(render,160); });
+})();
 
 /* ---------- 首次进入：加载层（资源就绪后自动消失，避免“点了没反应”） ---------- */
 (function(){
