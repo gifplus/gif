@@ -398,13 +398,14 @@
   .cat-meta i{font-style:normal;font-size:16px;color:#b3c2d6;}
 
   .hub-lead{font-size:11.5px;color:#7d8ca3;margin:0 0 10px;}
-  .hub-single{grid-template-columns:1fr;}
-  .hub-single .entry{flex-direction:row;align-items:center;gap:13px;padding:15px 14px;border:0;
-    box-shadow:0 8px 24px rgba(30,60,100,.09);}
-  .hub-single .entry .e-icon{width:46px;height:46px;border-radius:14px;font-size:22px;}
-  .hub-single .entry .e-text{flex:1;min-width:0;}
-  .hub-single .entry .e-text h3{font-size:16px;font-weight:900;color:#1f2d3d;letter-spacing:.3px;}
-  .hub-single .entry .e-text p{font-size:11px;color:#71809a;margin-top:4px;}
+  .entry-soon{
+    background:#fbfcfe;border-style:dashed;border-color:#e6ebf3;cursor:default;
+  }
+  .entry-soon .e-icon{background:#f6f8fb;border-color:#eef2f7;box-shadow:none;}
+  .entry-soon .e-text h3{color:#5c6878;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .entry-soon .e-text p{color:#a3adbb;}
+  .soon-pill{font-style:normal;font-size:9.5px;font-weight:600;color:#8a96a8;background:#eef2f7;
+    border-radius:999px;padding:2px 6px;letter-spacing:0;}
   .hub-tip{margin-top:12px;font-size:10.5px;color:#9aa9bd;text-align:center;}
 
 
@@ -762,10 +763,8 @@ body{
   width:42px;height:42px;border-radius:12px;font-size:0;background:#f2f6ff;
   border:1px solid #e8eeff;box-shadow:none;
 }
-.hub-single .entry{border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.04);border-radius:18px;}
-.hub-single .entry .e-icon{width:42px;height:42px;border-radius:12px;}
-.entry .e-text h3,.hub-single .entry .e-text h3{font-size:15px;font-weight:750;letter-spacing:.2px;color:#0f172a;}
-.entry .e-text p,.hub-single .entry .e-text p{font-size:11px;color:#94a3b8;margin-top:4px;line-height:1.5;}
+.entry .e-text h3{font-size:15px;font-weight:750;letter-spacing:.2px;color:#0f172a;}
+.entry .e-text p{font-size:11px;color:#94a3b8;margin-top:4px;line-height:1.5;}
 .hub-tip{color:#a9b2c0;}
 
 /* ---------- 通用卡片 / 上传 / 按钮 ---------- */
@@ -929,7 +928,6 @@ input[type=range]{height:26px;}
     display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;flex:0 0 18px;}
   .home-grid{grid-auto-rows:1fr;}
   .entry{height:100%;}
-  .hub-single .entry{height:auto;}
   .tk-item{height:28px;}
   .tk-list{height:84px;}
   .ticker{height:108px;}
@@ -1245,45 +1243,51 @@ input[type=range]{height:26px;}
 
   <!-- ===== 分类二：图片工具 ===== -->
   <section class="view hidden" id="view-imghub">
-    <p class="hub-lead">图片工具 · 5 个功能，全部本地处理，不上传服务器</p>
-    <div class="home-grid hub-single">
+    <p class="hub-lead">5 个图片工具 · 全部在本机处理，不上传服务器</p>
+    <div class="home-grid">
       <button class="entry" data-view="compress">
         <div class="e-icon" style="color:#2f6bff"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2f6bff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5v5.5H3.5M15 3.5v5.5H20.5M9 20.5v-5.5H3.5M15 20.5v-5.5H20.5"/></svg></div>
         <div class="e-text">
           <h3>图片压缩</h3>
-          <p>100KB–3MB 一键压缩，画质可调，PNG 透明底保留，批量处理</p>
+          <p>压到指定体积，画质可调，批量处理</p>
         </div>
       </button>
       <button class="entry" data-view="convert">
         <div class="e-icon" style="color:#0ea5a3"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#0ea5a3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h12.5l-3-3M20 15.5H7.5l3 3"/></svg></div>
         <div class="e-text">
           <h3>格式转换</h3>
-          <p>JPG / PNG / WebP / BMP / ICO 任选，TIFF·SVG 也能读，批量转换</p>
+          <p>JPG / PNG / WebP 等互转，批量处理</p>
         </div>
       </button>
       <button class="entry" data-view="collage">
         <div class="e-icon" style="color:#7c5cff"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#7c5cff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="2"/><rect x="13.3" y="3.5" width="7.2" height="7.2" rx="2"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="2"/><rect x="13.3" y="13.3" width="7.2" height="7.2" rx="2"/></svg></div>
         <div class="e-text">
           <h3>拼图</h3>
-          <p>长图 / 横向 / 宫格 / 心形，最多 64 张，间距圆角可调，导出高清大图</p>
+          <p>宫格 / 长图 / 心形，最多 64 张</p>
         </div>
       </button>
       <button class="entry" data-view="icrop">
         <div class="e-icon" style="color:#ef7a3d"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ef7a3d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.2v13.8a1.5 1.5 0 0 0 1.5 1.5h13.8"/><path d="M3.2 6.5h13.8a1.5 1.5 0 0 1 1.5 1.5v13.8"/></svg></div>
         <div class="e-text">
           <h3>图片裁剪</h3>
-          <p>按比例或常用规格裁图，拖动画面定位置，批量一次导出</p>
+          <p>按比例或常用规格裁图，批量导出</p>
         </div>
       </button>
       <button class="entry" data-view="idphoto">
         <div class="e-icon" style="color:#7c5cff"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#7c5cff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.4" cy="10.6" r="2.1"/><path d="M5.4 16.2c.5-1.7 1.6-2.6 3-2.6s2.5.9 3 2.6"/><path d="M14 9.6h4.4M14 13.4h4.4"/></svg></div>
         <div class="e-text">
           <h3>证件照制作</h3>
-          <p>150+ 规格可搜可点，抠人像换白蓝红底，按证件要求出体积</p>
+          <p>150+ 规格，换白蓝红底，按需控体积</p>
+        </div>
+      </button>
+      <button class="entry entry-soon" type="button" disabled aria-disabled="true">
+        <div class="e-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9aa7b8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4c3.3 4 5.2 6.7 5.2 9.3a5.2 5.2 0 0 1-10.4 0c0-2.6 1.9-5.3 5.2-9.3z"/><path d="M9.6 13.6c0 1.4 1.1 2.4 2.4 2.4"/></svg></div>
+        <div class="e-text">
+          <h3>加水印<i class="soon-pill">即将上线</i></h3>
+          <p>给图片加文字或图标水印，可调透明度</p>
         </div>
       </button>
     </div>
-    <p class="hub-tip">即将上线：加水印</p>
   </section>
 
   <!-- ===== 功能：拼图（图片工具） ===== -->
