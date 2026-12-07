@@ -56,7 +56,10 @@
   .timer-sub.on{font-size:10.5px;color:#93a2b8;margin-top:5px;}
   /* 首页顶部：左侧会员信息 + 右侧实时开通播报 */
   .hero-top{display:flex;align-items:center;gap:10px;margin-top:2px;}
-  .hero-left{flex:1 1 auto;min-width:0;text-align:left;}
+  .hero-left{flex:1 1 auto;min-width:0;text-align:left;min-height:114px;box-sizing:border-box;
+    display:flex;flex-direction:column;justify-content:center;padding:12px 14px;border-radius:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.88));
+    box-shadow:0 6px 16px rgba(30,60,100,.10),inset 0 0 0 1px rgba(255,255,255,.9);}
   .hero-left .vip-pill{margin:0 0 5px;}
   .hero-left .timer-num{font-size:18px;letter-spacing:0;white-space:nowrap;}
   .hero-left .timer-num.on{font-size:17px;}
@@ -92,9 +95,8 @@
   .vip-pill.show{display:inline-flex;}
   .vip-pill .crown{width:20px;height:20px;border-radius:6px;display:block;
     box-shadow:0 2px 5px rgba(120,80,8,.28);}
-  .vip-pill b{font-size:17px;font-weight:900;letter-spacing:1.6px;
-    background:linear-gradient(180deg,#8a5d05,#5c3c02);-webkit-background-clip:text;background-clip:text;color:transparent;}
-  .vip-pill i{font-style:normal;font-size:10.5px;font-weight:800;color:#8a6413;letter-spacing:.5px;}
+  .vip-pill b{font-size:17px;font-weight:900;letter-spacing:1.6px;}
+  .vip-pill i{font-style:normal;font-size:14px;font-weight:900;color:#5c3c02;letter-spacing:.8px;}
 
   /* 会员到账弹窗 */
   .vip-mask{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;
@@ -477,6 +479,20 @@
 }
   .view{animation:fade .3s ease;}
   @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  /* ---------- 页面切换加载层（避免“点了没反应”的错觉） ---------- */
+  .pgmask{position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;
+    background:rgba(232,240,251,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    opacity:0;pointer-events:none;transition:opacity .16s ease;}
+  .pgmask.on{opacity:1;pointer-events:auto;}
+  .pgcard{width:min(78vw,300px);background:#fff;border-radius:16px;padding:16px 16px 14px;
+    box-shadow:0 18px 40px rgba(20,50,90,.18),inset 0 0 0 1px rgba(255,255,255,.9);text-align:center;}
+  .pgcard .pgt{font-size:13px;font-weight:800;color:#33475f;margin-bottom:11px;}
+  .pgbar{height:6px;border-radius:99px;background:#e8eff8;overflow:hidden;position:relative;}
+  .pgfill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#7db2f7,#3f7fe0);transition:width .18s ease;}
+  .pgsub{margin-top:9px;font-size:11px;color:#8fa3ba;letter-spacing:.3px;}
+
 </style>
 </head>
 <body>
@@ -494,9 +510,9 @@
       <div class="badge">● 本地处理 · 不上传 · 隐私保护</div>
       <div class="hero-top">
         <div class="timer-box hero-left">
-          <div class="vip-pill" id="vipPill"><img class="crown" src="crown.webp" alt="" width="20" height="20"><b>VIP</b><i id="vipPlan">会员</i></div>
+          <div class="vip-pill" id="vipPill"><img class="crown" src="crown.webp" alt="" width="22" height="22"><i id="vipPlan">会员</i></div>
           <div class="timer-num" id="tNum">未开通</div>
-          <div class="timer-sub" id="tSub">所有功能可免费用，导出/保存原图时再开通会员</div>
+          <div class="timer-sub" id="tSub"></div>
         </div>
         <div class="ticker" id="ticker">
           <div class="tk-head"><i></i>最近开通</div>
@@ -852,6 +868,15 @@
   </div>
 
   <!-- ===== 激活弹层 ===== -->
+  <!-- 页面切换加载层 -->
+  <div class="pgmask" id="pgMask">
+    <div class="pgcard">
+      <div class="pgt" id="pgText">正在加载</div>
+      <div class="pgbar"><div class="pgfill" id="pgFill"></div></div>
+      <div class="pgsub" id="pgSub">正在准备 …</div>
+    </div>
+  </div>
+
   <div class="gate-mask hidden" id="gateMask">
     <div class="gate">
       <div class="g-title">请输入激活码</div>
@@ -1276,7 +1301,42 @@ document.addEventListener("input", e=>{
 }, true);
 window.addEventListener("load", syncAllRanges);
 document.addEventListener("DOMContentLoaded", syncAllRanges);
-function showView(name){
+/* ---------- 页面切换加载层 ---------- */
+let pgRaf=null, pgSeq=0, pgShownAt=0;
+function showPageLoading(label){
+  const m=$("pgMask"); if(!m) return false;
+  pgSeq++;
+  $("pgText").textContent = label ? ("正在打开「"+label+"」") : "正在加载";
+  $("pgFill").style.width="6%";
+  $("pgSub").textContent="正在准备 …";
+  m.classList.add("on");
+  pgShownAt=performance.now();
+  cancelAnimationFrame(pgRaf);
+  let pct=6;
+  const tick=()=>{
+    pct += (90-pct)*0.08 + 0.5;
+    if(pct>90) pct=90;
+    const v=Math.round(pct);
+    $("pgFill").style.width=v+"%";
+    $("pgSub").textContent="正在加载 "+v+"%";
+    pgRaf=requestAnimationFrame(tick);
+  };
+  pgRaf=requestAnimationFrame(tick);
+  return true;
+}
+function hidePageLoading(){
+  const m=$("pgMask"); if(!m) return;
+  const seq=pgSeq;
+  cancelAnimationFrame(pgRaf);
+  const wait=Math.max(0, 320-(performance.now()-pgShownAt));
+  setTimeout(()=>{
+    if(seq!==pgSeq) return;
+    $("pgFill").style.width="100%";
+    $("pgSub").textContent="已完成";
+    setTimeout(()=>{ if(seq!==pgSeq) return; $("pgMask").classList.remove("on"); }, 180);
+  }, wait);
+}
+function doShowView(name){
   ALL_VIEWS.forEach(v=>{ const el=$("view-"+v); if(el) el.classList.toggle("hidden", v!==name); });
   backTarget = FEATURE_HUB[name] || "home";
   const nav=$("topnav");
@@ -1284,6 +1344,15 @@ function showView(name){
   else{ nav.classList.remove("hidden"); $("navTitle").textContent=NAV[name]; }
   window.scrollTo(0,0);
   try{ syncAllRanges(); }catch(e){}
+}
+function showView(name){
+  if(name==="home"){ doShowView(name); return; }
+  const ok=showPageLoading(NAV[name]||"");
+  if(!ok){ doShowView(name); return; }
+  requestAnimationFrame(()=>{ requestAnimationFrame(()=>{
+    doShowView(name);
+    requestAnimationFrame(()=>requestAnimationFrame(hidePageLoading));
+  }); });
 }
 $("backBtn").addEventListener("click", ()=>showView(backTarget));
 
@@ -1341,7 +1410,7 @@ function renderTimer(){
     num.textContent=""; sub.textContent=""; pill.classList.remove("show");
     num.classList.remove("on"); sub.classList.remove("on"); $("heroTip").classList.remove("hidden");
   };
-  if(!lic){ off(); num.textContent="未激活"; sub.textContent="点击下方任意功能，输入卡密开始使用"; return; }
+  if(!lic){ off(); num.textContent="未开通"; sub.textContent=""; return; }
   if(Date.now()>=lic.exp){ localStorage.removeItem(LIC_KEY); off(); num.textContent="已过期"; sub.textContent="输入新的卡密继续使用"; return; }
   pill.classList.add("show"); $("heroTip").classList.add("hidden");
   $("vipPlan").textContent = (PLAN_NAMES[lic.p]||"会员") + "会员";
