@@ -20,6 +20,7 @@
 | `index.html` | 全部页面与逻辑 | 唯一需要经常改的文件 |
 | `sw.js` | 离线缓存层 | **换了 wasm/字体后要把 `VER` 改一下**，否则老缓存不更新 |
 | `licenses.html` | 第三方许可声明（对外展示） | 由 `licenses.txt` 生成，改内容要两份一起改 |
+| `terms.html` | 使用规范（禁止用途、责任、法律依据） | 站内弹层有摘要，改文案两边同步 |
 | `font-*.woff2` | 界面字体（Noto 子集，改名 BaiCai Sans SC） | 不要再内嵌其他商用字体 |
 | `vision_wasm_internal.wasm` 等 | 本地 AI 抠图引擎（9.4MB） | 只在首次点「更换背景」时加载，勿改为首屏加载 |
 | `codes-d/w/m/y.json` | 兑换码哈希表（公开） | 只放哈希，不放明文码 |
