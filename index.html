@@ -1175,6 +1175,22 @@ const NAV = { home:null, gifhub:"动图工具", imghub:"图片工具", collage:"
 const ALL_VIEWS = ["home","gifhub","imghub","collage","compress","convert","resize","v2g","crop","img","bg","speed"];
 const FEATURE_HUB = { resize:"gifhub", v2g:"gifhub", crop:"gifhub", img:"gifhub", bg:"gifhub", speed:"gifhub", collage:"imghub", compress:"imghub", convert:"imghub" };
 let backTarget = "home";
+/* 滑块填充同步：没点过时 <input range> 的 --fill 还是默认 50%，
+   会导致「已填充色条」和「圆点」之间留一段空白或溢出 */
+function syncRangeFill(r){
+  const min=Number(r.min)||0, max=Number(r.max)||100, v=Number(r.value);
+  const pct = (max===min) ? 0 : Math.max(0, Math.min(100, ((v-min)/(max-min))*100));
+  r.style.setProperty("--fill", pct.toFixed(2)+"%");
+}
+function syncAllRanges(){
+  document.querySelectorAll('input[type="range"]').forEach(syncRangeFill);
+}
+document.addEventListener("input", e=>{
+  const t=e.target;
+  if(t && t.type==="range") syncRangeFill(t);
+}, true);
+window.addEventListener("load", syncAllRanges);
+document.addEventListener("DOMContentLoaded", syncAllRanges);
 function showView(name){
   ALL_VIEWS.forEach(v=>{ const el=$("view-"+v); if(el) el.classList.toggle("hidden", v!==name); });
   backTarget = FEATURE_HUB[name] || "home";
@@ -1182,6 +1198,7 @@ function showView(name){
   if(name==="home"){ nav.classList.add("hidden"); }
   else{ nav.classList.remove("hidden"); $("navTitle").textContent=NAV[name]; }
   window.scrollTo(0,0);
+  try{ syncAllRanges(); }catch(e){}
 }
 $("backBtn").addEventListener("click", ()=>showView(backTarget));
 
