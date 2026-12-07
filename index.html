@@ -422,6 +422,7 @@
   .img-row .dot{width:17px;height:17px;border-radius:50%;border:2px solid #cfdcf0;flex:0 0 17px;background:#fff;}
   .img-row.sel{border-color:#8fc0ff;background:#edf5ff;}
   .img-row.sel .dot{border-color:#1668f0;background:#1668f0;box-shadow:inset 0 0 0 3px #fff;}
+  .s-hint{font-size:10px;color:#93a2b8;margin:3px 0 0;text-align:right;line-height:1.4;}
   .name-input{width:100%;margin-top:6px;border:1px solid #dbe6f4;background:#fff;border-radius:10px;
     padding:10px 12px;font-size:12px;color:#2a3f59;font-family:inherit;}
   .name-input:focus{outline:none;border-color:#8fc0ff;box-shadow:0 0 0 3px rgba(22,104,240,.10);}
@@ -681,16 +682,17 @@
 
       <div id="cmpSizeBox" class="hidden">
         <div class="slider-label" style="margin-top:16px;">
-          <span class="name">目标体积</span><span class="val" id="cmpSizeVal">300 KB</span>
+          <span class="name">目标大小</span><span class="val" id="cmpSizeVal">300 KB</span>
         </div>
+        <p class="s-hint">数值越小，文件越小、越省内存</p>
         <input type="range" id="cmpSize" min="50" max="3000" step="10" value="300">
       </div>
 
       <div class="slider-label" style="margin-top:18px;">
         <span class="name">压缩质量</span><span class="val" id="cmpQVal">75</span>
       </div>
+      <p class="s-hint">数值越小，画质损失越大</p>
       <input type="range" id="cmpQ" min="30" max="95" step="5" value="75">
-      <p class="note">数值越小压得越狠、画质损失越大；点上面「快速压缩到」会按目标体积自动试画质。</p>
 
       <div class="section-label" style="margin-top:16px;">输出格式</div>
       <div class="seg" id="cmpFmt">
@@ -3398,7 +3400,7 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
 /* ============ 图片压缩 ============ */
 (function(){
   const drop=$("cmpDrop"), inp=$("cmpFile"), listEl=$("cmpList"), st=$("cmpStatus"), info=$("cmpInfo");
-  let items=[], mode="q", fmt="auto", presetKB=0, selIndex=-1;
+  let items=[], mode="q", fmt="auto", presetKB=0;
   const qs=$("cmpQ"), sz=$("cmpSize");
 
   function addFiles(fs){
@@ -3409,7 +3411,7 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
     }
     if(!arr.length) return;
     arr.forEach(f=>{
-      readImgFile(f).then(it=>{ it.file=f; items.push(it); render(); })
+      readImgFile(f).then(it=>{ it.file=f; it.sel=true; items.push(it); render(); })
         .catch(()=>{ st.className="status"; st.textContent=`「${f.name}」打不开，可能是 HEIC 等浏览器不支持格式，请先转成 JPG。`; });
     });
   }
@@ -3417,7 +3419,7 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
   function render(){
     listEl.textContent="";
     items.forEach((it,i)=>{
-      const row=document.createElement("div"); row.className="img-row"+(i===selIndex?" sel":"");
+      const row=document.createElement("div"); row.className="img-row"+(it.sel?" sel":"");
       const dot=document.createElement("span"); dot.className="dot";
       const th=document.createElement("img"); th.src=it.url; th.alt="";
       const m=document.createElement("div"); m.className="m";
@@ -3441,7 +3443,7 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
         : `${it.w}×${it.h} · ${fmtSize(it.size)}`;
       m.appendChild(n); m.appendChild(s);
       const x=document.createElement("button"); x.className="x"; x.textContent="✕";
-      x.addEventListener("click",e=>{ e.stopPropagation(); try{URL.revokeObjectURL(it.url);}catch(_){} items.splice(i,1); if(selIndex>=items.length) selIndex=-1; render(); });
+      x.addEventListener("click",e=>{ e.stopPropagation(); try{URL.revokeObjectURL(it.url);}catch(_){} items.splice(i,1); render(); });
       row.appendChild(dot); row.appendChild(th); row.appendChild(m);
       if(it.out && it.size){
         const p=document.createElement("span"); p.className="pct";
@@ -3449,7 +3451,7 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
         row.appendChild(p);
       }
       row.appendChild(x);
-      row.addEventListener("click",()=>{ selIndex = (selIndex===i? -1 : i); render(); });
+      row.addEventListener("click",()=>{ it.sel = !it.sel; render(); });
       listEl.appendChild(row);
     });
     renderInfo();
@@ -3648,11 +3650,13 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
   $("cmpRun").addEventListener("click", runAll);
 
   $("cmpSaveOne").addEventListener("click", ()=>{
-    if(selIndex<0 || !items[selIndex]){ st.className="status"; st.textContent="先在列表里点选一张图片，再点「保存选中」。"; return; }
-    const it=items[selIndex];
-    if(!it.out){ st.className="status"; st.textContent="这张还没有压缩结果，先点「开始压缩」。"; return; }
-    saveBlob(it.out.blob, it.out.name);
-    st.className="status ok"; st.textContent=`已保存：${it.out.name}`;
+    const picked=items.filter(i=>i.sel);
+    if(!picked.length){ st.className="status"; st.textContent="还没有勾选图片，点一下缩略图行首的圆圈即可勾选。"; return; }
+    const ready=picked.filter(i=>i.out);
+    if(!ready.length){ st.className="status"; st.textContent="勾选的图片还没有压缩结果，先点「开始压缩」。"; return; }
+    ready.forEach((it,i)=>setTimeout(()=>saveBlob(it.out.blob,it.out.name), i*500));
+    st.className="status ok";
+    st.textContent = ready.length===1 ? `已保存：${ready[0].out.name}` : `已保存勾选的 ${ready.length} 张`;
   });
 
   $("cmpAll").addEventListener("click", ()=>{
@@ -3660,7 +3664,7 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
     if(!done.length){ st.className="status"; st.textContent="还没有压缩结果，先点「开始压缩」。"; return; }
     done.forEach((it,i)=>setTimeout(()=>saveBlob(it.out.blob,it.out.name), i*500));
   });
-  $("cmpClear").addEventListener("click",()=>{ items.forEach(i=>{try{URL.revokeObjectURL(i.url);}catch(_){}}); items=[]; selIndex=-1; render(); st.textContent=""; st.className="status"; });
+  $("cmpClear").addEventListener("click",()=>{ items.forEach(i=>{try{URL.revokeObjectURL(i.url);}catch(_){}}); items=[]; render(); st.textContent=""; st.className="status"; });
 })();
 
 /* ============ 格式转换 ============ */
