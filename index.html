@@ -1054,6 +1054,23 @@ input[type=range]{height:26px;}
 .g-buy{margin-top:10px;border-radius:13px;padding:13px 10px;font-size:12.5px;}
 .g-buy b{font-size:14px;}
 .g-cancel{margin-top:6px;font-size:11.5px;letter-spacing:.5px;}
+/* ===== 开通进度 v7 ===== */
+.g-prog{display:none;margin-top:12px;}
+.g-prog.on{display:block;}
+.g-prog-row{display:flex;align-items:center;gap:7px;}
+.g-prog-row em{font-style:normal;font-size:12px;font-weight:600;color:#334155;letter-spacing:.2px;}
+.g-prog-row b{margin-left:auto;font-size:11px;font-weight:600;color:#9aa6b6;font-variant-numeric:tabular-nums;}
+.gspin{width:13px;height:13px;flex:0 0 13px;border-radius:50%;box-sizing:border-box;
+  border:1.6px solid #e2e8f2;border-top-color:#2f6bff;animation:gSpin .72s linear infinite;
+  transition:background .2s,border-color .2s;}
+@keyframes gSpin{to{transform:rotate(360deg);}}
+.g-prog.done .gspin{border-color:#16a34a;background:#16a34a;animation:none;}
+.g-prog.done .g-prog-row em{color:#15803d;}
+.g-prog-bar{margin-top:9px;height:3px;border-radius:2px;background:#eef1f6;overflow:hidden;}
+.g-prog-bar i{display:block;height:100%;width:0;border-radius:2px;
+  background:linear-gradient(90deg,#4d84ff,#2f6bff);transition:width .34s cubic-bezier(.4,.1,.3,1);}
+.g-prog.done .g-prog-bar i{background:#16a34a;}
+.g-btn[disabled]{background:linear-gradient(180deg,#5c8bff,#4a7dff);box-shadow:0 6px 18px rgba(47,107,255,.16);opacity:1;}
   #devCard{padding:15px 16px;}
   .dev-card .dev-avatar{width:48px;height:48px;border-radius:14px;}
   .dev-card .dev-info{margin-left:2px;}
@@ -1608,7 +1625,7 @@ input[type=range]{height:26px;}
     <canvas id="vipFx"></canvas>
     <div class="vip-card">
       <div class="vip-seal"><svg class="crownwalk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 8.6l4 3.1L12 4.9l4.6 6.8 4-3.1-1.7 9.2H5.1z"/><path d="M5.1 17.8h13.8"/></svg></div>
-      <div class="vip-title">会员已到账</div>
+      <div class="vip-title" id="vipTitle">开通成功</div>
       <div class="vip-plan" id="vipPlanText">月卡会员</div>
       <div class="vip-exp" id="vipExpText">有效期至 2026-12-31</div>
       <button class="vip-btn" id="vipGo">开始使用</button>
@@ -1627,16 +1644,20 @@ input[type=range]{height:26px;}
 
   <div class="gate-mask hidden" id="gateMask">
     <div class="gate">
-      <div class="g-title" id="gateTitle">输入激活码</div>
-      <div class="g-hint" id="gateHint">输入卡密即刻激活，时长自动开始计算</div>
+      <div class="g-title" id="gateTitle">开通会员</div>
+      <div class="g-hint" id="gateHint">输入兑换码，会员权益立即生效</div>
       <div class="g-plans"><em>可用时长</em><i>日卡</i><i>周卡</i><i>月卡</i><i>年卡</i></div>
       <div class="g-field">
         <input class="g-input" id="codeInput" placeholder="GIFD-261207-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="24">
         <button class="g-paste" id="patBtn" type="button">粘贴</button>
       </div>
       <div class="gate-msg" id="gateMsg"></div>
-      <button class="g-btn" id="actBtn">激活并进入</button>
-      <button class="g-buy" id="buyCopy">获取卡密 微信 <b>L88Z88C881</b> <em>点击复制</em></button>
+      <div class="g-prog" id="gProg">
+        <div class="g-prog-row"><span class="gspin"></span><em id="gProgTxt">正在校验兑换码</em><b id="gProgPct">0%</b></div>
+        <div class="g-prog-bar"><i id="gProgFill"></i></div>
+      </div>
+      <button class="g-btn" id="actBtn">开通会员</button>
+      <button class="g-buy" id="buyCopy">获取兑换码 · 微信 <b>L88Z88C881</b> <em>点击复制</em></button>
       <button class="g-cancel" id="gateClose">先看看别的</button>
     </div>
   </div>
@@ -2200,7 +2221,7 @@ function renderTimer(){
     num.classList.remove("on"); sub.classList.remove("on");
   };
   if(!lic){ off(); num.textContent="未开通"; sub.textContent="开通后可导出成片"; return; }
-  if(Date.now()>=lic.exp){ localStorage.removeItem(LIC_KEY); off(); num.textContent="已过期"; sub.textContent="输入新的卡密继续使用"; return; }
+  if(Date.now()>=lic.exp){ localStorage.removeItem(LIC_KEY); off(); num.textContent="已过期"; sub.textContent="输入兑换码继续使用"; return; }
   pill.classList.add("show");
   $("vipPlan").textContent = (PLAN_NAMES[lic.p]||"会员") + "会员";
   const leftDays=Math.ceil((lic.exp-Date.now())/86400000);
@@ -2220,10 +2241,11 @@ function openGateFor(msg){
   const gm=$("gateMsg"); gm.classList.remove("info"); gm.textContent="";
   const act=(typeof isActive==="function") && isActive();
   const gt=$("gateTitle"), gh=$("gateHint");
-  if(gt) gt.textContent = act ? "续期激活码" : "输入激活码";
-  const ab=$("actBtn"); if(ab) ab.textContent = act ? "确认续期" : "激活并进入";
-  if(gh) gh.textContent = msg || (act ? "已开通 · 输入新卡密可顺延到期时间" : "输入卡密即刻激活，时长自动开始计算");
+  if(gt) gt.textContent = act ? "续费会员" : "开通会员";
+  const ab=$("actBtn"); if(ab) ab.textContent = act ? "续费" : "开通会员";
+  if(gh) gh.textContent = msg || (act ? "输入兑换码，可用时长将顺延" : "输入兑换码，会员权益立即生效");
   $("codeInput").value="";
+  (typeof progReset==="function") && progReset();
   gateOpenedAt=performance.now();
   mask.classList.remove("hidden");
   mask.classList.add("open");
@@ -2234,7 +2256,7 @@ function openGateFor(msg){
 let gatePendingEl=null;
 function vipGuard(label){
   if(isActive()) return true;
-  openGateFor(`「${label||"导出"}」需要会员 · 激活后即可导出`);
+  openGateFor(`「${label||"导出"}」需要会员 · 开通后即可导出`);
   return false;
 }
 document.addEventListener("click", function(e){
@@ -2344,7 +2366,7 @@ function showVipSuccess(plan, exp, cb){
   };
   $("vipGo").onclick=close;
   mask.onclick=e=>{ if(e.target===mask) close(); };
-  vipTimer=setTimeout(close, 3500);
+  vipTimer=setTimeout(close, 5200);
 }
 
 let lastGateAt=-9999, gateOpenedAt=-9999;
@@ -2376,7 +2398,7 @@ function gotoFeature(v){
   /* 现在所有功能都可以直接进去用（预览/上传/调参免费），只在导出时校验会员 */
   showView(v);
 }
-function closeGate(){ const gm=$("gateMask"); gm.classList.remove("open"); gm.classList.add("hidden"); document.body.classList.remove("gate-open"); pendingView=null; }
+function closeGate(){ const gm=$("gateMask"); gm.classList.remove("open"); gm.classList.add("hidden"); document.body.classList.remove("gate-open"); pendingView=null; (typeof progReset==="function") && progReset(); }
 
 const PREFIX_PLAN={GIFD:"d",GIFW:"w",GIFM:"m",GIFY:"y"};
 
@@ -2388,46 +2410,79 @@ function parseExp(stamp){
   return d.getTime();
 }
 
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function progReset(){
+  const w=$("gProg"); if(!w) return;
+  w.classList.remove("on","done");
+  $("gProgFill").style.width="0%"; $("gProgTxt").textContent="正在校验兑换码"; $("gProgPct").textContent="0%";
+}
+function progSet(p, txt, done){
+  const w=$("gProg"); if(!w) return;
+  if(!w.classList.contains("on")) w.classList.add("on");
+  $("gProgFill").style.width=p+"%";
+  $("gProgPct").textContent=Math.round(p)+"%";
+  if(txt) $("gProgTxt").textContent=txt;
+  if(done) w.classList.add("done");
+}
+
 async function doActivate(){
   const msg=$("gateMsg"), btn=$("actBtn");
   msg.classList.remove("info");
+  const act=isActive();
   const raw=($("codeInput").value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-  if(raw.length!==18){ msg.textContent="卡密共 18 位，请完整输入（中间 6 位为到期日期）"; return; }
+  if(raw.length!==18){ msg.textContent="兑换码共 18 位，请完整输入（中间 6 位为到期日期）"; return; }
   const pref=raw.slice(0,4), stamp=raw.slice(4,10), body=raw.slice(10);
   const code=`${pref}-${stamp}-${body.slice(0,4)}-${body.slice(4)}`;
   const plan=PREFIX_PLAN[pref];
-  if(!plan){ msg.textContent="卡密前缀不正确，请核对后再试"; return; }
+  if(!plan){ msg.textContent="兑换码前缀不正确，请核对后再试"; return; }
   const exp=parseExp(stamp);
-  if(!exp){ msg.textContent="卡密中的日期段不正确，请核对后再试"; return; }
-  if(Date.now()>=exp){ msg.textContent="这张卡密已过期，请使用新的卡密"; return; }
-  btn.disabled=true; btn.textContent="校验中…"; msg.textContent="";
+  if(!exp){ msg.textContent="兑换码中的日期段不正确，请核对后再试"; return; }
+  if(Date.now()>=exp){ msg.textContent="这张兑换码已过期，请使用新的兑换码"; return; }
+  msg.textContent="";
+  const reset=()=>{ btn.disabled=false; btn.textContent=(isActive()?"续费":"开通会员"); };
+  btn.disabled=true; btn.textContent=act?"正在续费…":"正在开通…";
+  progReset(); progSet(6,"正在校验兑换码");
+  await sleep(420);
+  progSet(48,"正在校验兑换码");
+  let list, hash;
   try{
-    const list=await loadCodes(plan);
-    const hash=await hashCode(code);
-    if(list.indexOf(hash)<0){
-      msg.textContent="卡密无效，请核对数字与字母"; btn.disabled=false; btn.textContent=(isActive()?"确认续期":"激活并进入"); return;
-    }
-    const cur=getLic();
-    if(cur && cur.exp>=exp){
-      btn.disabled=false; btn.textContent=(isActive()?"确认续期":"激活并进入");
-      $("gateMask").classList.remove("open"); document.body.classList.remove("gate-open");
-      showToast("当前授权有效期更长，无需重复激活");
-      const pv0=pendingView; pendingView=null;
-      const el0=gatePendingEl; gatePendingEl=null;
-      if(pv0) setTimeout(()=>showView(pv0),260);
-      else if(el0) setTimeout(()=>{ try{ el0.click(); }catch(e){} },260);
-      return;
-    }
-    setLic({c:code,p:plan,exp:exp,at:Date.now()});
-    btn.disabled=false; btn.textContent=(isActive()?"确认续期":"激活并进入");
-    $("gateMask").classList.remove("open"); document.body.classList.remove("gate-open");
-    startTimer();
-    const pv=pendingView; pendingView=null;
-    const replay=()=>{ const el=gatePendingEl; gatePendingEl=null; if(el){ try{ el.click(); }catch(e){} } };
-    showVipSuccess(plan, exp, ()=>{ if(pv) showView(pv); else setTimeout(replay,120); });
+    list=await loadCodes(plan);
+    hash=await hashCode(code);
   }catch(e){
-    msg.textContent="校验失败，请检查网络后重试"; btn.disabled=false; btn.textContent=(isActive()?"确认续期":"激活并进入");
+    $("gProg").classList.remove("on");
+    msg.textContent="校验失败，请检查网络后重试"; reset(); return;
   }
+  if(list.indexOf(hash)<0){
+    $("gProg").classList.remove("on");
+    msg.textContent="兑换码无效，请核对数字与字母"; reset(); return;
+  }
+  const cur=getLic();
+  if(cur && cur.exp>=exp){
+    $("gProg").classList.remove("on");
+    reset();
+    $("gateMask").classList.remove("open"); document.body.classList.remove("gate-open");
+    showToast("当前有效期更长，无需重复兑换");
+    const pv0=pendingView; pendingView=null;
+    const el0=gatePendingEl; gatePendingEl=null;
+    if(pv0) setTimeout(()=>showView(pv0),260);
+    else if(el0) setTimeout(()=>{ try{ el0.click(); }catch(e){} },260);
+    return;
+  }
+  progSet(74,"正在写入本机授权");
+  await sleep(300);
+  setLic({c:code,p:plan,exp:exp,at:Date.now()});
+  progSet(94,"正在生效权益");
+  await sleep(240);
+  progSet(100,"权益已生效",true);
+  const vt=$("vipTitle"); if(vt) vt.textContent = act?"续费成功":"开通成功";
+  await sleep(340);
+  btn.disabled=false; btn.textContent=(isActive()?"续费":"开通会员");
+  $("gateMask").classList.remove("open"); document.body.classList.remove("gate-open");
+  startTimer();
+  const pv=pendingView; pendingView=null;
+  const replay=()=>{ const el=gatePendingEl; gatePendingEl=null; if(el){ try{ el.click(); }catch(e){} } };
+  showVipSuccess(plan, exp, ()=>{ if(pv) showView(pv); else setTimeout(replay,120); });
+  progReset();
 }
 
 $("actBtn").addEventListener("click", doActivate);
@@ -6463,7 +6518,7 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
   const card=document.getElementById("memCard"); if(!card) return;
   const go=()=>{
     const act=isActive();
-    openGateFor(act? "已开通 · 输入新卡密可顺延到期时间" : "输入卡密即刻激活，时长自动开始计算");
+    openGateFor(act? "输入兑换码，可用时长将顺延" : "输入兑换码，会员权益立即生效");
   };
   card.addEventListener("click", go);
   card.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } });
