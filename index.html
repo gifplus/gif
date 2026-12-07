@@ -406,6 +406,7 @@
   .img-info b{color:#1257c8;font-weight:900;}
   .img-info i{font-style:normal;color:#8b9ab0;}
   #view-compress .actions,#view-convert .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;}
+  #view-compress .actions{grid-template-columns:repeat(3,1fr);}
   #view-compress .actions .btn.primary,#view-convert .actions .btn.primary{grid-column:1/-1;}
   #view-compress .actions .btn,#view-convert .actions .btn{padding:13px 10px;font-size:13.5px;letter-spacing:.5px;}
   .img-list{margin-top:10px;display:flex;flex-direction:column;gap:8px;}
@@ -418,6 +419,9 @@
   .img-row .s{font-size:10px;color:#7d8ca3;margin-top:3px;line-height:1.5;letter-spacing:-.1px;}
   .img-row .s b{color:#0f9d6a;}
   .img-row .x{border:0;background:transparent;color:#b3c2d6;font-size:17px;line-height:1;cursor:pointer;padding:4px;}
+  .img-row .dot{width:17px;height:17px;border-radius:50%;border:2px solid #cfdcf0;flex:0 0 17px;background:#fff;}
+  .img-row.sel{border-color:#8fc0ff;background:#edf5ff;}
+  .img-row.sel .dot{border-color:#1668f0;background:#1668f0;box-shadow:inset 0 0 0 3px #fff;}
   .img-row .pct{font-size:10px;font-weight:900;color:#0f9d6a;background:#e9f8f1;border-radius:8px;
     padding:3px 6px;flex:0 0 auto;}
   .img-row .dl{border:1px solid #dbe6f4;background:#fff;color:#1668f0;font-size:10.5px;font-weight:800;
@@ -661,6 +665,7 @@
 
       <div class="section-label" style="margin-top:18px;">快速压缩到</div>
       <div class="presets4" id="cmpPreset">
+        <button data-kb="100">100KB</button>
         <button data-kb="200">200KB</button>
         <button data-kb="500">500KB</button>
         <button data-kb="1024">1MB</button>
@@ -683,14 +688,16 @@
 
       <div class="section-label" style="margin-top:16px;">输出格式</div>
       <div class="seg" id="cmpFmt">
-        <button class="active" data-fmt="auto">自动</button>
+        <button class="active" data-fmt="auto">保持原格式</button>
         <button data-fmt="jpeg">JPG</button>
         <button data-fmt="webp">WebP</button>
         <button data-fmt="png">PNG</button>
       </div>
+      <p class="note" id="cmpFmtTip">默认与上传的图片格式一致：PNG 来 PNG 走（有透明底照样保留），WebP 来 WebP 走。</p>
 
       <div class="actions">
         <button class="btn primary" id="cmpRun">开始压缩</button>
+        <button class="btn ghost" id="cmpSaveOne">保存选中</button>
         <button class="btn ghost" id="cmpAll">全部保存</button>
         <button class="btn ghost" id="cmpClear">清空</button>
       </div>
@@ -3335,16 +3342,21 @@ $("sExportBtn").addEventListener("click", async ()=>{
 /* ============ 图片工具：公共方法 ============ */
 function readImgFile(f){
   return new Promise((res,rej)=>{
-    const fr=new FileReader();
-    fr.onload=()=>{
+    const url=URL.createObjectURL(f);
+    const done=(img,w,h)=>res({img,w,h,url,type:f.type||"",name:f.name||"image",size:f.size||0});
+    const fallback=()=>{
       const im=new Image();
-      im.onload=()=>res({img:im,w:im.naturalWidth||im.width,h:im.naturalHeight||im.height,
-        url:fr.result,type:f.type||"",name:f.name||"image",size:f.size||0});
-      im.onerror=()=>rej(new Error("decode"));
-      im.src=fr.result;
+      im.onload=()=>done(im,im.naturalWidth||im.width,im.naturalHeight||im.height);
+      im.onerror=()=>{ try{URL.revokeObjectURL(url);}catch(e){} rej(new Error("decode")); };
+      im.src=url;
     };
-    fr.onerror=()=>rej(new Error("read"));
-    fr.readAsDataURL(f);
+    if(window.createImageBitmap){
+      createImageBitmap(f,{imageOrientation:"from-image"})
+        .then(b=>done(b,b.width,b.height))
+        .catch(()=>fallback());
+    }else{
+      fallback();
+    }
   });
 }
 function fmtSize(n){
@@ -3376,29 +3388,27 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
 /* ============ 图片压缩 ============ */
 (function(){
   const drop=$("cmpDrop"), inp=$("cmpFile"), listEl=$("cmpList"), st=$("cmpStatus"), info=$("cmpInfo");
-  let items=[], mode="q", fmt="auto", presetKB=0;
+  let items=[], mode="q", fmt="auto", presetKB=0, selIndex=-1;
   const qs=$("cmpQ"), sz=$("cmpSize");
 
   function addFiles(fs){
-    const arr=[...fs].slice(0,10);
-    if(!arr.length) return;
+    let arr=[...fs];
     if(items.length+arr.length>10){
-      st.className="status"; st.textContent="最多 10 张，已只取前 10 张。";
-      arr.length=Math.max(0,10-items.length);
+      arr=arr.slice(0, Math.max(0,10-items.length));
+      st.className="status"; st.textContent="最多 10 张，超出的已忽略。";
     }
+    if(!arr.length) return;
     arr.forEach(f=>{
       readImgFile(f).then(it=>{ it.file=f; items.push(it); render(); })
-        .catch(()=>{
-          st.className="status";
-          st.textContent=`「${f.name}」打不开，可能是 HEIC 等浏览器不支持格式，请先转成 JPG。`;
-        }).finally(render);
+        .catch(()=>{ st.className="status"; st.textContent=`「${f.name}」打不开，可能是 HEIC 等浏览器不支持格式，请先转成 JPG。`; });
     });
   }
 
   function render(){
     listEl.textContent="";
     items.forEach((it,i)=>{
-      const row=document.createElement("div"); row.className="img-row";
+      const row=document.createElement("div"); row.className="img-row"+(i===selIndex?" sel":"");
+      const dot=document.createElement("span"); dot.className="dot";
       const th=document.createElement("img"); th.src=it.url; th.alt="";
       const m=document.createElement("div"); m.className="m";
       const n=document.createElement("div"); n.className="n"; n.textContent=it.name;
@@ -3408,19 +3418,15 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
         : `${it.w}×${it.h} · ${fmtSize(it.size)}`;
       m.appendChild(n); m.appendChild(s);
       const x=document.createElement("button"); x.className="x"; x.textContent="✕";
-      x.addEventListener("click",()=>{ items.splice(i,1); render(); });
-      row.appendChild(th); row.appendChild(m);
+      x.addEventListener("click",e=>{ e.stopPropagation(); try{URL.revokeObjectURL(it.url);}catch(_){} items.splice(i,1); if(selIndex>=items.length) selIndex=-1; render(); });
+      row.appendChild(dot); row.appendChild(th); row.appendChild(m);
       if(it.out && it.size){
         const p=document.createElement("span"); p.className="pct";
         p.textContent = it.out.passthrough ? "已达标" : "−"+Math.max(0,Math.round((1-it.out.blob.size/it.size)*100))+"%";
         row.appendChild(p);
       }
-      if(it.out){
-        const dl=document.createElement("button"); dl.className="dl"; dl.textContent="保存";
-        dl.addEventListener("click",()=>saveBlob(it.out.blob, it.out.name));
-        row.appendChild(dl);
-      }
       row.appendChild(x);
+      row.addEventListener("click",()=>{ selIndex = (selIndex===i? -1 : i); render(); });
       listEl.appendChild(row);
     });
     renderInfo();
@@ -3437,8 +3443,8 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
     if(done.length){
       const after=done.reduce((a,b)=>a+b.out.blob.size,0);
       const ow=done.map(i=>i.out.w), oh=done.map(i=>i.out.h);
-      const owmin=Math.min(...ow), owmax=Math.max(...ow), ohmin=Math.min(...oh), ohmax=Math.max(...oh);
-      const oTxt=(owmin===owmax&&ohmin===ohmax)?`${owmin}×${ohmin}`:`${owmin}×${ohmin} ~ ${owmax}×${ohmax}`;
+      const oTxt=(Math.min(...ow)===Math.max(...ow)&&Math.min(...oh)===Math.max(...oh))
+        ? `${ow[0]}×${oh[0]}` : `${Math.min(...ow)}×${Math.min(...oh)} ~ ${Math.max(...ow)}×${Math.max(...oh)}`;
       html+=`<br>输出 <b>${done.length}</b> 张 · 共 <b>${fmtSize(after)}</b> · 像素 ${oTxt} <i>（总体积 −${Math.round((1-after/total)*100)}%）</i>`;
     }
     info.innerHTML=html;
@@ -3457,24 +3463,20 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
 
   document.querySelectorAll("#cmpPreset button").forEach(b=>b.addEventListener("click",()=>{
     const kb=Number(b.dataset.kb);
-    presetKB=kb;
-    markPreset(kb);
+    presetKB=kb; mode="size"; markPreset(kb);
     if(kb===0){
-      mode="size";
       $("cmpSizeBox").classList.remove("hidden");
-      sz.style.setProperty("--fill",(sz.value-50)/(2950)*100+"%");
       return;
     }
-    mode="size";
     $("cmpSizeBox").classList.add("hidden");
     if(items.length) runAll();
   }));
 
   sz.addEventListener("input",()=>{
     $("cmpSizeVal").textContent=sz.value+" KB";
-    sz.style.setProperty("--fill",(sz.value-50)/(2950)*100+"%");
-    presetKB=Number(sz.value);
-    markPreset(presetKB);
+    sz.style.setProperty("--fill",(sz.value-50)/2950*100+"%");
+    presetKB=Number(sz.value); mode="size";
+    document.querySelectorAll("#cmpPreset button").forEach(b=>b.classList.remove("active"));
   });
 
   qs.addEventListener("input",()=>{
@@ -3487,44 +3489,101 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
   document.querySelectorAll("#cmpFmt button").forEach(b=>b.addEventListener("click",()=>{
     fmt=b.dataset.fmt;
     document.querySelectorAll("#cmpFmt button").forEach(x=>x.classList.toggle("active",x===b));
+    $("cmpFmtTip").textContent = fmt==="auto"
+      ? "默认与上传的图片格式一致：PNG 来 PNG 走（有透明底照样保留），WebP 来 WebP 走。"
+      : fmt==="png" ? "PNG 为无损格式，画质参数不生效，只能靠缩尺寸变小。"
+      : fmt==="jpeg" ? "JPEG 不支持透明，透明区域会填白底。" : "WebP 支持透明，同体积下通常比 JPG 更清晰。";
   }));
 
+  /* 输出格式：自动 = 与源图格式一致 */
   function pickMime(it){
-    if(fmt!=="auto") return "image/"+fmt;
-    if(mode==="size") return WEBP_OK?"image/webp":"image/jpeg";
-    if(it.type==="image/png"||it.type==="image/webp") return WEBP_OK?"image/webp":"image/jpeg";
-    return "image/jpeg";
+    if(fmt==="auto"){
+      const t=(it.type||"").toLowerCase();
+      if(t.indexOf("png")>-1) return "image/png";
+      if(t.indexOf("webp")>-1) return WEBP_OK?"image/webp":"image/png";
+      return "image/jpeg";
+    }
+    return "image/"+fmt;
+  }
+
+  /* 一次画好画布：多级折半缩放 + 自适应锐化（复用 hqCanvas），后续只换画质重编码 */
+  function prepare(it, mime, maxEdge){
+    const sc = maxEdge ? Math.min(1, maxEdge/Math.max(it.w,it.h)) : 1;
+    const tw=Math.max(1,Math.round(it.w*sc)), th=Math.max(1,Math.round(it.h*sc));
+    let cv;
+    try{ cv=hqCanvas(it.img, tw, th); }
+    catch(e){
+      cv=document.createElement("canvas"); cv.width=tw; cv.height=th;
+      const c=cv.getContext("2d"); c.imageSmoothingQuality="high"; c.drawImage(it.img,0,0,tw,th);
+    }
+    if(mime==="image/jpeg"){
+      const t=document.createElement("canvas"); t.width=tw; t.height=th;
+      const c=t.getContext("2d");
+      c.fillStyle="#ffffff"; c.fillRect(0,0,tw,th);
+      c.drawImage(cv,0,0);
+      return t;
+    }
+    return cv;
+  }
+  const toBlob=(cv,mime,q)=>new Promise(r=>cv.toBlob(b=>r(b),mime,q));
+  /* 重编码反而变大时（小图/纯色图常见），保持原图不动 */
+  function keepIfBigger(res, it, fmt){
+    if(fmt==="auto" && res.blob && it.size && res.blob.size>=it.size){
+      return {blob:it.file,w:it.w,h:it.h,name:it.name,passthrough:true};
+    }
+    return res;
   }
 
   async function runOne(it){
-    let mime=pickMime(it);
-    if(fmt==="png") mime="image/png";
+    const mime=pickMime(it);
+    const targetKB=(presetKB||Number(sz.value));
+    const newName=`${baseName(it.name)}_压缩.${extOf(mime)}`;
+
+    /* 无损 PNG：画质参数无效，只能靠缩尺寸 */
+    if(mime==="image/png"){
+      let maxEdge=0, cv=prepare(it,mime,0), blob=await toBlob(cv,mime);
+      if(mode==="size"){
+        let pass=0;
+        while(blob.size>targetKB*1024 && pass<3){
+          maxEdge = maxEdge ? Math.round(maxEdge*0.78) : Math.round(Math.max(it.w,it.h)*0.8);
+          if(maxEdge<420) break;
+          cv=prepare(it,mime,maxEdge);
+          blob=await toBlob(cv,mime);
+          pass++;
+        }
+        return keepIfBigger({blob,w:cv.width,h:cv.height,name:newName}, it, fmt);
+      }
+      return keepIfBigger({blob,w:cv.width,h:cv.height,name:newName}, it, fmt);
+    }
+
     if(mode==="q"){
-      const r=await encodeImg(it,{maxEdge:0,mime,quality:Number(qs.value)/100});
-      return {...r,name:`${baseName(it.name)}_压缩.${extOf(mime)}`};
+      const cv=prepare(it,mime,0);
+      const blob=await toBlob(cv,mime,Number(qs.value)/100);
+      return keepIfBigger({blob,w:cv.width,h:cv.height,name:newName}, it, fmt);
     }
-    /* 按目标体积：先二分画质，压不下去再等比缩尺寸 */
-    const target=(presetKB||Number(sz.value))*1024;
+
+    /* 按目标体积：固定画布二分画质；压不到再降一档尺寸重试 */
+    const target=targetKB*1024;
     if(it.size && it.size<=target && fmt==="auto"){
-      const srcMime=it.type||"image/jpeg";
-      return {blob:it.file, w:it.w, h:it.h, name:it.name, passthrough:true, mime:srcMime};
+      return {blob:it.file,w:it.w,h:it.h,name:it.name,passthrough:true};
     }
-    let maxEdge=0, best=null;
+    let maxEdge=0, best=null, cv=null;
     for(let pass=0; pass<4; pass++){
-      let lo=0.18, hi=0.96, found=null, fallback=null;
-      for(let i=0;i<7;i++){
+      cv=prepare(it,mime,maxEdge);
+      let lo=0.16, hi=0.96, found=null, fallback=null, fallbackQ=0;
+      for(let i=0;i<9;i++){
         const q=(lo+hi)/2;
-        const r=await encodeImg(it,{maxEdge,mime,quality:q});
-        if(!fallback || r.blob.size<fallback.blob.size) fallback=r;
-        if(r.blob.size<=target){ found=r; lo=q; } else { hi=q; }
+        const b=await toBlob(cv,mime,q);
+        if(!fallback || b.size<fallback.size){ fallback=b; fallbackQ=q; }
+        if(b.size<=target){ found=b; lo=q; } else { hi=q; }
       }
       best=found||fallback;
       if(found) break;
-      const next = maxEdge ? Math.round(maxEdge*0.72) : Math.round(Math.max(it.w,it.h)*0.8);
+      const next = maxEdge ? Math.round(maxEdge*0.75) : Math.round(Math.max(it.w,it.h)*0.85);
       if(next<420) break;
       maxEdge=next;
     }
-    return {...best,name:`${baseName(it.name)}_压缩.${extOf(mime)}`};
+    return {blob:best,w:cv.width,h:cv.height,name:newName};
   }
 
   let running=false;
@@ -3540,19 +3599,32 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
     render();
     const before=items.reduce((a,b)=>a+(b.size||0),0);
     const after=items.reduce((a,b)=>a+(b.out?b.out.blob.size:0),0);
+    const unfinished = mode==="size"
+      ? items.filter(i=>i.out && i.out.blob && i.out.blob.size>(presetKB||Number(sz.value))*1024*1.02)
+      : [];
     st.className="status ok";
     st.textContent=`完成 ${items.filter(i=>i.out).length}/${items.length} 张，${fmtSize(before)} → ${fmtSize(after)}`;
+    if(unfinished.length) st.textContent+=`；${unfinished.length} 张未压到目标（格式为无损或已到最小可压尺寸）`;
     if(fmt==="png") st.textContent+="（PNG 无损，画质参数无效，想明显变小请用 WebP 或 JPG）";
     running=false;
   }
 
   $("cmpRun").addEventListener("click", runAll);
+
+  $("cmpSaveOne").addEventListener("click", ()=>{
+    if(selIndex<0 || !items[selIndex]){ st.className="status"; st.textContent="先在列表里点选一张图片，再点「保存选中」。"; return; }
+    const it=items[selIndex];
+    if(!it.out){ st.className="status"; st.textContent="这张还没有压缩结果，先点「开始压缩」。"; return; }
+    saveBlob(it.out.blob, it.out.name);
+    st.className="status ok"; st.textContent=`已保存：${it.out.name}`;
+  });
+
   $("cmpAll").addEventListener("click", ()=>{
     const done=items.filter(i=>i.out);
     if(!done.length){ st.className="status"; st.textContent="还没有压缩结果，先点「开始压缩」。"; return; }
     done.forEach((it,i)=>setTimeout(()=>saveBlob(it.out.blob,it.out.name), i*500));
   });
-  $("cmpClear").addEventListener("click",()=>{ items=[]; render(); st.textContent=""; st.className="status"; });
+  $("cmpClear").addEventListener("click",()=>{ items.forEach(i=>{try{URL.revokeObjectURL(i.url);}catch(_){}}); items=[]; selIndex=-1; render(); st.textContent=""; st.className="status"; });
 })();
 
 /* ============ 格式转换 ============ */
