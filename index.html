@@ -1111,6 +1111,25 @@ input[type=range]{height:26px;}
 .foot-link{text-align:center;margin:-2px auto 10px;}
 .foot-link button{border:0;background:none;color:#aab4c2;font-size:11px;letter-spacing:.4px;cursor:pointer;
   text-decoration:underline;text-decoration-color:#d7dde7;text-underline-offset:3px;padding:6px 8px;-webkit-tap-highlight-color:transparent;}
+/* 参数计算中的进度遮罩 */
+.calc-mask{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
+  background:rgba(243,246,250,.82);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  opacity:0;pointer-events:none;transition:opacity .18s ease;}
+.calc-mask.on{opacity:1;pointer-events:auto;}
+.calc-box{width:218px;background:#fff;border:1px solid #e9edf3;border-radius:18px;padding:15px 16px 13px;
+  box-shadow:0 18px 44px rgba(15,23,42,.13);}
+.calc-top{display:flex;align-items:center;gap:9px;margin-bottom:11px;}
+.calc-spin{width:14px;height:14px;border-radius:50%;border:2px solid #e4ebf7;border-top-color:#2f6bff;
+  flex:none;animation:calcspin .85s linear infinite;}
+@keyframes calcspin{to{transform:rotate(360deg);}}
+.calc-txt{font-size:12.5px;color:#334155;font-weight:600;flex:1;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.calc-track{height:3px;border-radius:3px;background:#eef1f6;overflow:hidden;}
+.calc-track i{display:block;height:100%;width:0;background:#2f6bff;border-radius:3px;
+  transition:width .16s linear;}
+.calc-pct{font-size:10.5px;color:#94a3b8;margin-top:7px;text-align:right;
+  font-variant-numeric:tabular-nums;}
+
 .svc-mask{position:fixed;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;padding:18px;
   background:rgba(10,18,32,.44);backdrop-filter:blur(5px);opacity:0;transition:opacity .22s ease;}
 .svc-mask.show{opacity:1;}
@@ -2198,6 +2217,14 @@ input[type=range]{height:26px;}
   </div>
 </div>
 
+<div class="calc-mask" id="calcMask" aria-hidden="true">
+  <div class="calc-box">
+    <div class="calc-top"><div class="calc-spin"></div><div class="calc-txt" id="calcTxt">正在处理…</div></div>
+    <div class="calc-track"><i id="calcFill"></i></div>
+    <div class="calc-pct" id="calcPct">0%</div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="omggif.js"></script>
@@ -2653,6 +2680,48 @@ function parseExp(stamp){
 }
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- 计算中进度层 ----------
+   参数一变就能立刻给出"正在处理"的确定感：进度条按真实进度走，
+   期间整屏只动进度条，跑完才放开预览与下一次操作。 */
+let calcTok=0, calcBusy=false;
+const calcYield=()=>new Promise(r=>requestAnimationFrame(()=>r()));
+function calcShow(txt){
+  calcBusy=true;
+  $("calcTxt").textContent=txt||"正在处理…";
+  $("calcFill").style.width="0%"; $("calcPct").textContent="0%";
+  $("calcMask").classList.add("on");
+  $("calcMask").setAttribute("aria-hidden","false");
+}
+async function calcEnd(){
+  $("calcFill").style.width="100%"; $("calcPct").textContent="100%";
+  await sleep(170);
+  $("calcMask").classList.remove("on");
+  $("calcMask").setAttribute("aria-hidden","true");
+  calcBusy=false;
+}
+async function calcRun(label, task){
+  const tok=++calcTok;
+  calcShow(label);
+  await calcYield();                       // 先让遮罩画出来，再开始干活
+  const t0=performance.now();
+  let last=0;
+  const prog=(p,txt)=>{
+    if(tok!==calcTok) return;
+    const v=Math.min(99, Math.max(last, Math.round(p*100)));
+    last=v;
+    $("calcFill").style.width=v+"%"; $("calcPct").textContent=v+"%";
+    if(txt) $("calcTxt").textContent=txt;
+  };
+  try{
+    await task(prog, ()=>tok!==calcTok);
+  }finally{
+    const dt=performance.now()-t0;
+    if(dt<650) await sleep(650-dt);        // 再快也给一段可感知的进度，避免一闪而过
+    if(tok===calcTok) await calcEnd();
+  }
+  return tok===calcTok;
+}
 function progReset(){
   const w=$("gProg"); if(!w) return;
   w.classList.remove("on","done");
@@ -2892,7 +2961,7 @@ $("pxLock").addEventListener("click", ()=>{
   $("pxLock").classList.toggle("on");
   pxOnInput("w");
 });
-$("pxClear").addEventListener("click", ()=>{ clearTimeout(pxTimer); pxClearCustom(); applyRatio(); });
+$("pxClear").addEventListener("click", ()=>{ clearTimeout(pxTimer); pxClearCustom(); applyRatio("now"); });
 
 drop.addEventListener("click", ()=>fileInput.click());
 fileInput.addEventListener("change", e=>{ if(e.target.files[0]) loadFile(e.target.files[0]); });
@@ -2932,9 +3001,14 @@ function buildPresets(){
     box.appendChild(b);
   });
 }
-$("ratio").addEventListener("input", ()=>{ if(rCustom) pxClearCustom(); applyRatio(); });
+$("ratio").addEventListener("input", ()=>{ if(rCustom) pxClearCustom(); applyRatio("drag"); });
+$("ratio").addEventListener("change", ()=>{ clearTimeout(resizeTimer); applyRatio("now"); });
 
-function applyRatio(){
+let resizePlan=null, resizeTimer=null, resizeJobId=0;
+
+/* intent = "drag"（滑块拖动中，先给一帧快速预览，松手再整体重算）
+            = "now"（预设点击 / 像素确认 / 首次载入，直接走进度层） */
+function applyRatio(intent){
   if(!gifWidth || !gifHeight) return;
   const pct = Number($("ratio").value);
   const ratio = pct/100;
@@ -2963,35 +3037,79 @@ function applyRatio(){
   }
   if(rCustom && nw*nh*gifFrames.length > 4e7) line += " · 尺寸较大，处理会慢一些";
   $("sizeOut").innerHTML = line;
-
   document.querySelectorAll("#view-resize .preset").forEach(b=>{
     b.classList.toggle("active", !rCustom && Number(b.textContent.replace("%",""))===pct);
   });
-  buildScaled(nw, nh, dw, dh);
+
+  resizePlan = {nw, nh, dw, dh};
+
+  if(intent === "drag"){
+    drawOneFramePreview(nw, nh, dw, dh);     // 拖动时只画一帧，绝不卡手
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(()=>runResize(), 220);
+    return;
+  }
+  clearTimeout(resizeTimer);
+  runResize();
+}
+
+/* 拖动途中的低成本预览：只画第一帧，不走逐帧重算 */
+function drawOneFramePreview(nw, nh, dw, dh){
+  if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+  if(!gifFrames.length) return;
+  const pc = $("preview"), ctx = pc.getContext("2d");
+  if(pc.width !== nw || pc.height !== nh){ pc.width = nw; pc.height = nh; }
+  ctx.clearRect(0,0,nw,nh);
+  const src = document.createElement("canvas");
+  src.width = gifWidth; src.height = gifHeight;
+  src.getContext("2d").putImageData(gifFrames[0],0,0);
+  if(dw === nw && dh === nh){
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(src, 0, 0, nw, nh);
+  }else{
+    const sm = hqCanvas(src, dw, dh);
+    ctx.drawImage(sm, Math.round((nw-dw)/2), Math.round((nh-dh)/2));
+  }
+}
+
+async function runResize(){
+  if(!resizePlan) return;
+  const {nw, nh, dw, dh} = resizePlan;
+  const job = ++resizeJobId;
+  const ok = await calcRun(`正在生成 ${nw} × ${nh} 预览`, async (prog, cx)=>{
+    await buildScaled(nw, nh, dw, dh, prog, cx);
+  });
+  if(!ok || job !== resizeJobId) return;
   startResizePreview();
 }
 
-function buildScaled(nw, nh, dw, dh){
-  // dw/dh 是画面实际绘制尺寸，nw/nh 是画布；两者不等时画面居中、四周透明
-  scaled = gifFrames.map((fd)=>{
-    const src = document.createElement("canvas");
-    src.width = gifWidth; src.height = gifHeight;
-    src.getContext("2d").putImageData(fd,0,0);
+/* 逐帧重算：按帧切片 await，进度条才能真的跑起来 */
+async function buildScaled(nw, nh, dw, dh, prog, cancelled){
+  const out = [];
+  const N = gifFrames.length;
+  const src = document.createElement("canvas");
+  src.width = gifWidth; src.height = gifHeight;
+  const sctx = src.getContext("2d");
+  for(let i=0;i<N;i++){
+    sctx.putImageData(gifFrames[i], 0, 0);
     const c = document.createElement("canvas");
     c.width = nw; c.height = nh;
-    const sctx = c.getContext("2d");
-    sctx.clearRect(0,0,nw,nh);
+    const octx = c.getContext("2d");
+    octx.clearRect(0,0,nw,nh);
     if(dw === nw && dh === nh){
-      sctx.imageSmoothingEnabled = true;
-      sctx.imageSmoothingQuality = "high";
-      sctx.drawImage(src, 0, 0, nw, nh);
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = "high";
+      octx.drawImage(src, 0, 0, nw, nh);
     }else{
       const sm = hqCanvas(src, dw, dh);
-      sctx.drawImage(sm, Math.round((nw-dw)/2), Math.round((nh-dh)/2));
+      octx.drawImage(sm, Math.round((nw-dw)/2), Math.round((nh-dh)/2));
     }
-    return {canvas:c, delay:0};
-  });
-  scaled.forEach((f,i)=>f.delay=frameDelays[i]);
+    out.push({canvas:c, delay:frameDelays[i]});
+    if(prog) prog((i+1)/N);
+    await calcYield();
+    if(cancelled && cancelled()) return;
+  }
+  scaled = out;
 }
 
 function startResizePreview(){
@@ -4373,11 +4491,17 @@ async function loadSpeedGif(file){
     const total = sDelays.reduce((a,b)=>a+b,0);
     sOrigFps = sFrames.length*1000/Math.max(1,total);
 
-    sCanvases = sFrames.map(fd=>{
-      const c = document.createElement("canvas");
-      c.width = sW; c.height = sH;
-      c.getContext("2d").putImageData(fd,0,0);
-      return c;
+    sCanvases = [];
+    await calcRun(`正在载入 ${sFrames.length} 帧`, async (prog, cx)=>{
+      for(let i=0;i<sFrames.length;i++){
+        const c = document.createElement("canvas");
+        c.width = sW; c.height = sH;
+        c.getContext("2d").putImageData(sFrames[i],0,0);
+        sCanvases.push(c);
+        prog((i+1)/sFrames.length);
+        await calcYield();
+        if(cx && cx()) return;
+      }
     });
 
     $("sMeta").innerHTML =
