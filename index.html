@@ -245,6 +245,31 @@
   }
   .preset.active,.preset:hover{border-color:var(--brand);color:var(--brand);background:#f0f6ff;}
 
+  /* 自定义像素 */
+  .px-row{margin-top:14px;}
+  .px-label{font-size:12px;color:var(--soft);margin-bottom:8px;}
+  .px-fields{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .px-in{position:relative;display:flex;align-items:center;background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:0 30px 0 11px;height:42px;transition:border-color .15s ease;}
+  .px-in:focus-within{border-color:var(--brand);}
+  .px-in input{border:0;outline:0;background:none;width:74px;height:40px;font-size:14px;font-weight:650;
+    color:var(--ink);font-family:inherit;font-variant-numeric:tabular-nums;-moz-appearance:textfield;}
+  .px-in input::-webkit-outer-spin-button,.px-in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .px-in input::placeholder{color:#b6c0cf;font-weight:400;}
+  .px-in i{position:absolute;right:9px;font-style:normal;font-size:11px;color:#9aa8bd;}
+  .px-x{font-size:13px;color:#9aa8bd;}
+  .px-lock{border:1px solid var(--line);background:#fff;border-radius:12px;height:42px;width:42px;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:all .15s ease;}
+  .px-lock svg{width:17px;height:17px;stroke:#9aa8bd;}
+  .px-lock.on{border-color:#cfdcf7;background:#f2f7ff;}
+  .px-lock.on svg{stroke:var(--brand);}
+  .px-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-top:9px;}
+  .px-hint{font-size:11px;color:#94a3b8;line-height:1.6;flex:1;min-width:0;}
+  .px-link{border:0;background:none;padding:0;font-size:11px;color:var(--brand);cursor:pointer;
+    font-family:inherit;flex:none;line-height:1.6;}
+  .px-row + .slider-label{margin-top:20px;}
+  #ratio.dim{opacity:.42;}
+
   /* 滑块 */
   .slider-label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;}
   .slider-label .name{font-size:14px;font-weight:500;}
@@ -1714,6 +1739,22 @@ input[type=range]{height:26px;}
       <div class="section-label" style="margin-top:0;">常用预设</div>
       <div class="presets" id="presets"></div>
 
+      <div class="px-row">
+        <div class="px-label">自定义像素</div>
+        <div class="px-fields">
+          <label class="px-in"><input type="number" id="pxW" inputmode="numeric" min="1" max="4096" placeholder="宽"><i>px</i></label>
+          <span class="px-x">×</span>
+          <label class="px-in"><input type="number" id="pxH" inputmode="numeric" min="1" max="4096" placeholder="高"><i>px</i></label>
+          <button class="px-lock on" id="pxLock" type="button" aria-label="锁定比例">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="9.5" rx="2.5"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/></svg>
+          </button>
+        </div>
+        <div class="px-foot">
+          <span class="px-hint">留空则用上方百分比；填了就按这个尺寸导出</span>
+          <button class="px-link" id="pxClear" type="button">清空</button>
+        </div>
+      </div>
+
       <div class="slider-label">
         <span class="name">画面缩放</span>
         <span class="val" id="ratioVal">100%</span>
@@ -1722,7 +1763,7 @@ input[type=range]{height:26px;}
       <div class="size-out" id="sizeOut"></div>
 
       <div class="preview-stage"><canvas id="preview"></canvas></div>
-      <p class="note">放大时画布与画面一起变大；缩小时画布保持原尺寸，画面居中缩小、四周透明</p>
+      <p class="note">放大时画布与画面一起变大；缩小时画布保持原尺寸，画面居中缩小、四周透明；自定义像素则固定为你填写的尺寸</p>
 
       <div class="actions">
         <button class="btn primary" id="downloadBtn">保存调整后的 GIF</button>
@@ -1854,6 +1895,22 @@ input[type=range]{height:26px;}
         <button class="cp" data-ratio="4:3">4:3</button>
         <button class="cp" data-ratio="2:1">2:1</button>
         <button class="cp" data-ratio="1:2">1:2</button>
+      </div>
+
+      <div class="px-row">
+        <div class="px-label">自定义像素</div>
+        <div class="px-fields">
+          <label class="px-in"><input type="number" id="cpxW" inputmode="numeric" min="1" max="4096" placeholder="宽"><i>px</i></label>
+          <span class="px-x">×</span>
+          <label class="px-in"><input type="number" id="cpxH" inputmode="numeric" min="1" max="4096" placeholder="高"><i>px</i></label>
+          <button class="px-lock on" id="cpxLock" type="button" aria-label="锁定比例">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="9.5" rx="2.5"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/></svg>
+          </button>
+        </div>
+        <div class="px-foot">
+          <span class="px-hint" id="cpxHint">留空则按裁剪区原始像素导出</span>
+          <button class="px-link" id="cpxClear" type="button">清空</button>
+        </div>
       </div>
 
       <div class="actions">
@@ -2795,6 +2852,47 @@ let gifFrames = [], frameDelays = [], gifWidth = 0, gifHeight = 0;
 let srcName = "sticker", scaled = [];
 let rafId = null, playIdx = 0, lastT = 0;
 const PRESETS = [50, 100, 200, 300];
+let rCustom = null, pxTimer = null;   /* 自定义像素：{w,h}，与百分比互斥 */
+const PX_MAX = 4096;
+
+function pxClamp(v){
+  let n = Math.round(Number(v));
+  if(!isFinite(n) || n <= 0) return 0;
+  return Math.max(1, Math.min(PX_MAX, n));
+}
+function pxLocked(){ return $("pxLock").classList.contains("on"); }
+function pxClearCustom(){
+  rCustom = null;
+  $("pxW").value = ""; $("pxH").value = "";
+}
+function pxCommit(){
+  const w = pxClamp($("pxW").value), h = pxClamp($("pxH").value);
+  if(w && h){ rCustom = {w, h}; }
+  else { rCustom = null; }
+  applyRatio();
+}
+function pxOnInput(from){
+  if(!gifWidth) return;
+  const w0 = pxClamp($("pxW").value), h0 = pxClamp($("pxH").value);
+  let w = w0, h = h0;
+  if(pxLocked() && gifWidth && gifHeight){
+    if(from === "w" && w) { h = Math.max(1, Math.round(w * gifHeight / gifWidth)); $("pxH").value = h; }
+    if(from === "h" && h) { w = Math.max(1, Math.round(h * gifWidth / gifHeight)); $("pxW").value = w; }
+  }
+  clearTimeout(pxTimer);
+  pxTimer = setTimeout(()=>{ rCustom = (w && h) ? {w, h} : null; applyRatio(); }, 320);
+}
+["pxW","pxH"].forEach(id=>{
+  const el = $(id);
+  el.addEventListener("input", ()=>pxOnInput(id === "pxW" ? "w" : "h"));
+  el.addEventListener("blur", ()=>{ clearTimeout(pxTimer); pxCommit(); });
+  el.addEventListener("keydown", e=>{ if(e.key === "Enter"){ clearTimeout(pxTimer); pxCommit(); } });
+});
+$("pxLock").addEventListener("click", ()=>{
+  $("pxLock").classList.toggle("on");
+  pxOnInput("w");
+});
+$("pxClear").addEventListener("click", ()=>{ clearTimeout(pxTimer); pxClearCustom(); applyRatio(); });
 
 drop.addEventListener("click", ()=>fileInput.click());
 fileInput.addEventListener("change", e=>{ if(e.target.files[0]) loadFile(e.target.files[0]); });
@@ -2830,32 +2928,51 @@ function buildPresets(){
   PRESETS.forEach(p=>{
     const b=document.createElement("button");
     b.className="preset"; b.textContent=p+"%";
-    b.onclick=()=>{ $("ratio").value=p; applyRatio(); };
+    b.onclick=()=>{ $("ratio").value=p; pxClearCustom(); applyRatio(); };
     box.appendChild(b);
   });
 }
-$("ratio").addEventListener("input", applyRatio);
+$("ratio").addEventListener("input", ()=>{ if(rCustom) pxClearCustom(); applyRatio(); });
 
 function applyRatio(){
+  if(!gifWidth || !gifHeight) return;
   const pct = Number($("ratio").value);
   const ratio = pct/100;
-  $("ratioVal").textContent = pct+"%";
+  $("ratioVal").textContent = rCustom ? "自定义" : pct+"%";
+  $("ratio").classList.toggle("dim", !!rCustom);
   $("ratio").style.setProperty("--fill", ((ratio-0.1)/3.9*100)+"%");
-  const up = pct >= 100;
-  const nw = up ? Math.max(1, Math.round(gifWidth*ratio)) : gifWidth;
-  const nh = up ? Math.max(1, Math.round(gifHeight*ratio)) : gifHeight;
-  const state = pct>100 ? "画布同比放大" : pct<100 ? "画布不变，画面居中缩小" : "原始大小";
-  $("sizeOut").innerHTML = `导出 <b>${nw} × ${nh}</b> 像素 · 画面 ${pct}% · ${state}`;
+
+  let nw, nh, dw, dh, line;
+  if(rCustom){
+    nw = rCustom.w; nh = rCustom.h;
+    const fit = Math.min(nw/gifWidth, nh/gifHeight);
+    dw = Math.max(1, Math.round(gifWidth*fit));
+    dh = Math.max(1, Math.round(gifHeight*fit));
+    const full = (dw === nw && dh === nh);
+    line = `导出 <b>${nw} × ${nh}</b> 像素 · 自定义${full ? "" : " · 画面按比例居中"}`;
+  }else if(pct >= 100){
+    nw = Math.max(1, Math.round(gifWidth*ratio));
+    nh = Math.max(1, Math.round(gifHeight*ratio));
+    dw = nw; dh = nh;
+    line = `导出 <b>${nw} × ${nh}</b> 像素 · 画面 ${pct}% · ${pct>100 ? "画布同比放大" : "原始大小"}`;
+  }else{
+    nw = gifWidth; nh = gifHeight;
+    dw = Math.max(1, Math.round(gifWidth*ratio));
+    dh = Math.max(1, Math.round(gifHeight*ratio));
+    line = `导出 <b>${nw} × ${nh}</b> 像素 · 画面 ${pct}% · 画布不变，画面居中缩小`;
+  }
+  if(rCustom && nw*nh*gifFrames.length > 4e7) line += " · 尺寸较大，处理会慢一些";
+  $("sizeOut").innerHTML = line;
+
   document.querySelectorAll("#view-resize .preset").forEach(b=>{
-    b.classList.toggle("active", Number(b.textContent.replace("%",""))===pct);
+    b.classList.toggle("active", !rCustom && Number(b.textContent.replace("%",""))===pct);
   });
-  buildScaled(ratio, nw, nh);
+  buildScaled(nw, nh, dw, dh);
   startResizePreview();
 }
 
-function buildScaled(ratio, nw, nh){
-  // 放大：画布跟着一起放大，画面铺满整个画布
-  // 缩小：画布保持原图尺寸，画面居中缩小，四周透明
+function buildScaled(nw, nh, dw, dh){
+  // dw/dh 是画面实际绘制尺寸，nw/nh 是画布；两者不等时画面居中、四周透明
   scaled = gifFrames.map((fd)=>{
     const src = document.createElement("canvas");
     src.width = gifWidth; src.height = gifHeight;
@@ -2864,12 +2981,11 @@ function buildScaled(ratio, nw, nh){
     c.width = nw; c.height = nh;
     const sctx = c.getContext("2d");
     sctx.clearRect(0,0,nw,nh);
-    if(ratio >= 1){
+    if(dw === nw && dh === nh){
       sctx.imageSmoothingEnabled = true;
       sctx.imageSmoothingQuality = "high";
       sctx.drawImage(src, 0, 0, nw, nh);
     }else{
-      const dw = Math.round(gifWidth*ratio), dh = Math.round(gifHeight*ratio);
       const sm = hqCanvas(src, dw, dh);
       sctx.drawImage(sm, Math.round((nw-dw)/2), Math.round((nh-dh)/2));
     }
@@ -3243,6 +3359,7 @@ const cDrop=$("cDrop"), cFile=$("cFile"), cWrap=$("cWrap"),
       cBox=$("cBox"), cPreview=$("cPreview");
 let cFrames=[], cDelays=[], cW=0, cH=0, cName="sticker";
 let cCrop={x:0,y:0,w:1,h:1}, cRatio="free";
+let cCustom=null, cpxTimer=null;   /* 自定义输出像素：{w,h}，为空则用裁剪区像素 */
 let cRaf=null, cIdx=0, cLast=0;
 
 cDrop.addEventListener("click", ()=>cFile.click());
@@ -3259,7 +3376,53 @@ function renderCropBox(){
   cBox.style.top=(cCrop.y*100)+"%";
   cBox.style.width=(cCrop.w*100)+"%";
   cBox.style.height=(cCrop.h*100)+"%";
+  cpxHint();
 }
+
+function cCropPx(){
+  return {w:Math.max(1,Math.round(cCrop.w*cW)), h:Math.max(1,Math.round(cCrop.h*cH))};
+}
+function cpxLocked(){ const el=$("cpxLock"); return el ? el.classList.contains("on") : false; }
+function cpxHint(){
+  const el=$("cpxHint"); if(!el) return;
+  if(!cW || !cH){ el.textContent="留空则按裁剪区原始像素导出"; return; }
+  const p=cCropPx();
+  let t=`裁剪区 ${p.w} × ${p.h} 像素`;
+  if(cCustom){
+    const same = Math.abs((cCustom.w/cCustom.h) - (p.w/p.h)) < 0.02;
+    t += ` · 输出 ${cCustom.w} × ${cCustom.h} 像素` + (same ? "" : "（与裁剪比例不同，会拉伸）");
+  }else{
+    t += " · 输出同裁剪区";
+  }
+  if(cCustom && cCustom.w*cCustom.h*cFrames.length > 4e7) t += " · 尺寸较大，处理会慢一些";
+  el.textContent=t;
+}
+function cpxCommit(){
+  const w=pxClamp($("cpxW").value), h=pxClamp($("cpxH").value);
+  cCustom = (w && h) ? {w, h} : null;
+  cpxHint();
+}
+function cpxOnInput(from){
+  if(!cW || !cH) return;
+  const p=cCropPx();
+  let w=pxClamp($("cpxW").value), h=pxClamp($("cpxH").value);
+  if(cpxLocked()){
+    if(from==="w" && w){ h=Math.max(1,Math.round(w*p.h/p.w)); $("cpxH").value=h; }
+    if(from==="h" && h){ w=Math.max(1,Math.round(h*p.w/p.h)); $("cpxW").value=w; }
+  }
+  clearTimeout(cpxTimer);
+  cpxTimer=setTimeout(()=>{ cCustom=(w&&h)?{w,h}:null; cpxHint(); }, 320);
+}
+["cpxW","cpxH"].forEach(id=>{
+  const el=$(id);
+  el.addEventListener("input", ()=>cpxOnInput(id==="cpxW"?"w":"h"));
+  el.addEventListener("blur", ()=>{ clearTimeout(cpxTimer); cpxCommit(); });
+  el.addEventListener("keydown", e=>{ if(e.key==="Enter"){ clearTimeout(cpxTimer); cpxCommit(); } });
+});
+$("cpxLock").addEventListener("click", ()=>{ $("cpxLock").classList.toggle("on"); cpxOnInput("w"); });
+$("cpxClear").addEventListener("click", ()=>{
+  clearTimeout(cpxTimer); cCustom=null; $("cpxW").value=""; $("cpxH").value=""; cpxHint();
+});
 
 function startCropPreview(){
   if(cRaf) cancelAnimationFrame(cRaf);
@@ -3297,6 +3460,7 @@ async function loadCrop(file){
     const p=parseGifFrames(buf);
     cFrames=p.frames; cDelays=p.delays; cW=p.width; cH=p.height;
     cCrop={x:0,y:0,w:1,h:1}; cRatio="free";
+    clearTimeout(cpxTimer); cCustom=null; $("cpxW").value=""; $("cpxH").value="";
     document.querySelectorAll("#cPresets .cp").forEach(x=>x.classList.toggle("active",x.dataset.ratio==="free"));
     $("cMeta").innerHTML =
       `<div class="chip">文件：<b>${escapeHtml(file.name)}</b></div>`+
@@ -3351,7 +3515,7 @@ document.querySelectorAll("#cPresets .cp").forEach(b=>{
 $("cReset").addEventListener("click", ()=>{
   cRatio="free";
   document.querySelectorAll("#cPresets .cp").forEach(x=>x.classList.toggle("active",x.dataset.ratio==="free"));
-  cCrop={x:0,y:0,w:1,h:1}; renderCropBox();
+  cCrop={x:0,y:0,w:1,h:1}; renderCropBox(); cpxHint();
 });
 
 $("cSave").addEventListener("click", async ()=>{
@@ -3361,7 +3525,8 @@ $("cSave").addEventListener("click", async ()=>{
   progWrap.classList.remove("hidden"); progBar.style.width="0%";
   try{
     const sx=cCrop.x*cW, sy=cCrop.y*cH, sw=cCrop.w*cW, sh=cCrop.h*cH;
-    const outW=Math.max(1,Math.round(sw)), outH=Math.max(1,Math.round(sh));
+    const outW=cCustom?cCustom.w:Math.max(1,Math.round(sw));
+    const outH=cCustom?cCustom.h:Math.max(1,Math.round(sh));
     const wUrl=await ensureWorker();
     const cDst=cFrames.map(fd=>{
       const src=document.createElement("canvas");
@@ -3392,7 +3557,7 @@ $("cSave").addEventListener("click", async ()=>{
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),4000);
       const mb=(blob.size/1024/1024).toFixed(1);
-      status.className="status ok"; status.textContent=`✅ 裁剪完成，大小约 ${mb} MB，透明背景已保留。`;
+      status.className="status ok"; status.textContent=`✅ 裁剪完成 ${outW} × ${outH} 像素，大小约 ${mb} MB，透明背景已保留。`;
       btn.disabled=false;
     });
     gif.render();
