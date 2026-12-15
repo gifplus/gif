@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8">
+<title>视频提取音频 · 白菜服务</title>
+<meta name="description" content="在本机把视频里的声音提取成 MP3 或 WAV，文件不上传、不外传，关掉页面即清空。">
+<style>
+:root{
+  --bg:#f5f6f8; --ink:#0f172a; --soft:#6b7280; --line:#ebeef3; --card:#fff;
+  --ok:#12a150; --bad:#e5484d;
+  --r:16px; --sh:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"BaiCai Sans SC","Noto Sans SC","Alibaba PuHuiTi","Source Han Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;height:56px}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:700;letter-spacing:.2px}
+.brand-mark{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:var(--ink);color:#fff;font-size:12px;font-weight:700}
+.tag{font-size:12px;color:var(--soft);border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-top:16px}
+.card h2{margin:0 0 4px;font-size:15px;font-weight:700}
+.card p.sub{margin:0 0 14px;color:var(--soft);font-size:13px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  border:1.5px dashed #d7dce6;border-radius:14px;background:#fafbfd;padding:26px 16px;text-align:center;
+  cursor:pointer;transition:.18s border-color,.18s background}
+.drop:hover,.drop.over{border-color:#b9c4d6;background:#f5f8ff}
+.drop-ico{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh)}
+.drop .t1{font-weight:600;font-size:14px}
+.drop .t2{color:var(--soft);font-size:12px}
+.file{display:none}
+.meta{display:none;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafbfd}
+.meta .row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:3px 0}
+.meta .row span:first-child{color:var(--soft);flex:0 0 auto}
+.meta .row span:last-child{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%}
+.field{margin-top:14px}
+.field .lbl{font-size:13px;color:var(--soft);margin-bottom:8px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);
+  font:inherit;font-size:13px;font-weight:600;padding:10px 8px;border-radius:11px;cursor:pointer;transition:.15s}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sel{width:100%;appearance:none;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink)}
+.two{display:flex;gap:10px;align-items:center}
+.two input{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink)}
+.two input:focus,.sel:focus{outline:none;border-color:#bcc8e6;box-shadow:0 0 0 3px rgba(47,107,255,.08)}
+.unit{color:var(--soft);font-size:12px;white-space:nowrap}
+.hint{font-size:12px;color:var(--soft);margin-top:10px;line-height:1.5}
+.btn{width:100%;margin-top:16px;appearance:none;border:0;border-radius:12px;background:var(--ink);color:#fff;
+  font:inherit;font-size:15px;font-weight:700;padding:14px;cursor:pointer;transition:.15s}
+.btn:hover{background:#1e293b}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.btn.ghost:hover{background:#f8fafc}
+.player{width:100%;margin:14px 0 4px}
+.outfile{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-top:1px solid var(--line)}
+.outfile span:first-child{color:var(--soft);flex:0 0 auto}
+.outfile span:last-child{text-align:right;word-break:break-all}
+.dl{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin-top:14px;
+  background:var(--ink);color:#fff;border-radius:12px;padding:14px;font-weight:700;font-size:15px}
+.notes{margin:16px 0 32px;color:var(--soft);font-size:12px;line-height:1.7}
+.notes b{color:#4b5563;font-weight:600}
+.mask{position:fixed;inset:0;z-index:120;display:none;place-items:center;background:rgba(245,246,248,.92);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.mask.on{display:grid}
+.mask-box{width:min(320px,82vw);text-align:center}
+.ring{width:96px;height:96px;margin:0 auto 16px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .bgc{stroke:#e2e6ee;fill:none;stroke-width:7}
+.ring .fgc{stroke:var(--ink);fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .25s}
+.ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.mask-t{font-weight:700;font-size:15px}
+.mask-s{color:var(--soft);font-size:12px;margin-top:6px;min-height:18px}
+.bar{height:3px;background:#e6e9f0;border-radius:2px;overflow:hidden;margin-top:16px}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .25s}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:130;
+  max-width:86vw;background:#111827;color:#fff;font-size:13px;line-height:1.5;padding:11px 16px;border-radius:12px;
+  opacity:0;pointer-events:none;transition:.22s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><span class="brand-mark">白</span><span>白菜服务</span></a>
+    <span class="tag">视频提取音频</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card">
+    <h2>选择一个视频</h2>
+    <p class="sub">把里面的声音提出来，全程在本机处理，不上传服务器。</p>
+
+    <label class="drop" id="drop" for="file">
+      <span class="drop-ico" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      </span>
+      <span class="t1">点击选择视频</span>
+      <span class="t2">mp4 · mov · m4v · webm 等常见格式</span>
+    </label>
+    <input class="file" type="file" id="file" accept="video/*,audio/*,.mp4,.mov,.m4v,.mkv,.webm,.avi,.aac,.m4a">
+
+    <div class="meta" id="meta">
+      <div class="row"><span>文件</span><span id="mName">—</span></div>
+      <div class="row"><span>大小</span><span id="mSize">—</span></div>
+      <div class="row"><span>时长</span><span id="mDur">—</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="optCard" hidden>
+    <h2>导出设置</h2>
+    <p class="sub">MP3 体积小、到处能放；WAV 无损但文件大。</p>
+
+    <div class="field">
+      <div class="lbl">格式</div>
+      <div class="seg" id="fmtSeg">
+        <button type="button" data-fmt="mp3" aria-pressed="true">MP3</button>
+        <button type="button" data-fmt="wav" aria-pressed="false">WAV 无损</button>
+      </div>
+    </div>
+
+    <div class="field" id="brField">
+      <div class="lbl">音质</div>
+      <select class="sel" id="br">
+        <option value="64">64 kbps · 文件最小</option>
+        <option value="96">96 kbps</option>
+        <option value="128" selected>128 kbps · 推荐</option>
+        <option value="192">192 kbps</option>
+        <option value="320">320 kbps · 最高</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <div class="lbl">声道</div>
+      <select class="sel" id="ch">
+        <option value="orig" selected>保持原样</option>
+        <option value="mono">单声道 · 只提人声/音乐更省</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <div class="lbl">截取时间段（可留空，默认整段）</div>
+      <div class="two">
+        <input type="text" id="tStart" inputmode="decimal" placeholder="起点 0:00">
+        <span class="unit">到</span>
+        <input type="text" id="tEnd" inputmode="decimal" placeholder="终点 结束">
+      </div>
+      <div class="hint">支持 <b>1:23</b> 或 <b>83</b> 两种写法，也能填小数秒。</div>
+    </div>
+
+    <button class="btn" id="go">开始提取</button>
+    <div class="hint" id="goHint">不需要下载解码引擎，点一下就开始；建议单个视频不超过 15 分钟。</div>
+  </section>
+
+  <section class="card" id="outCard" hidden>
+    <h2>提取完成</h2>
+    <p class="sub">可以先试听，满意再保存到手机。</p>
+    <audio class="player" id="player" controls preload="metadata"></audio>
+    <div class="outfile"><span>文件</span><span id="oName">—</span></div>
+    <div class="outfile"><span>大小</span><span id="oSize">—</span></div>
+    <div class="outfile"><span>时长</span><span id="oDur">—</span></div>
+    <a class="dl" id="dl" download>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+      <span>保存到手机</span>
+    </a>
+    <button class="btn ghost" id="again" style="margin-top:10px">再提取一个视频</button>
+  </section>
+
+  <div class="notes">
+    <p><b>全部在本机</b>：文件只在你这台设备的内存里解析，不上传、不写服务器、不留存；关掉页面即清空。</p>
+    <p><b>能读什么</b>：手机拍的 mp4/mov、网页常见的 m4v/webm 都没问题。少数冷门封装（如部分 mkv、avi、flv）系统解不出来，会提示你换 mp4。</p>
+    <p><b>使用范围</b>：请只处理你本人拍摄或已获授权的视频。</p>
+  </div>
+</main>
+
+<div class="mask" id="mask" aria-live="polite">
+  <div class="mask-box">
+    <div class="ring">
+      <svg width="96" height="96" viewBox="0 0 96 96">
+        <circle class="bgc" cx="48" cy="48" r="42"></circle>
+        <circle class="fgc" id="ringFg" cx="48" cy="48" r="42" stroke-dasharray="264" stroke-dashoffset="264"></circle>
+      </svg>
+      <div class="pct" id="pct">0%</div>
+    </div>
+    <div class="mask-t" id="maskT">处理中</div>
+    <div class="mask-s" id="maskS">请稍候</div>
+    <div class="bar"><i id="barI"></i></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ===== 常量 ===== */
+  var LAME_URLS = [
+    'https://fastly.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js',
+    'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js'
+  ];
+  var MAX_MB = 250;          /* 单个文件上限 */
+  var MAX_SEC = 15 * 60;     /* 时长上限 */
+  var SOFT_SEC = 8 * 60;     /* 超过就用提示劝一下 */
+  var MEM_LIMIT = 500 * 1048576;
+  var RING_LEN = 264;
+  var SR_OK = [8000,11025,12000,16000,22050,24000,32000,44100,48000];
+
+  /* ===== DOM ===== */
+  var $ = function(id){ return document.getElementById(id); };
+  var drop=$('drop'), fileEl=$('file'), meta=$('meta'), optCard=$('optCard');
+  var goBtn=$('go'), outCard=$('outCard'), player=$('player'), dlEl=$('dl');
+  var mask=$('mask'), pctEl=$('pct'), ringFg=$('ringFg'), maskT=$('maskT'), maskS=$('maskS'), barI=$('barI');
+  var toastEl=$('toast');
+
+  var curFile=null, curFmt='mp3', busy=false, lastURL=null, lameReady=null;
+
+  /* ===== 小工具 ===== */
+  function fmtSize(n){
+    if(n===null||n===undefined||isNaN(n)) return '—';
+    if(n<1024) return n+' B';
+    if(n<1048576) return (n/1024).toFixed(1)+' KB';
+    if(n<1073741824) return (n/1048576).toFixed(1)+' MB';
+    return (n/1073741824).toFixed(2)+' GB';
+  }
+  function fmtDur(sec){
+    if(!isFinite(sec)||sec<=0) return '—';
+    var h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=Math.floor(sec%60);
+    return (h? h+':'+String(m).padStart(2,'0') : m)+':'+String(s).padStart(2,'0');
+  }
+  function parseTime(str){
+    if(!str) return null;
+    var t=String(str).trim().replace('：',':');
+    if(!t) return null;
+    if(t.indexOf(':')>-1){
+      var p=t.split(':').map(function(x){return parseFloat(x)||0;});
+      if(p.length===3) return p[0]*3600+p[1]*60+p[2];
+      if(p.length===2) return p[0]*60+p[1];
+    }
+    var v=parseFloat(t);
+    return isNaN(v)? null : v;
+  }
+  function baseName(name){
+    return (name||'audio').replace(/\.[a-z0-9]{2,5}$/i,'') || 'audio';
+  }
+  var toastTimer=null;
+  function toast(msg){
+    toastEl.textContent=msg; toastEl.classList.add('on');
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){ toastEl.classList.remove('on'); }, 3000);
+  }
+
+  /* ===== 进度层 ===== */
+  var shownAt=0;
+  function maskShow(title, sub){
+    shownAt=Date.now();
+    maskT.textContent=title||'处理中';
+    maskS.textContent=sub||'请稍候';
+    setPct(0); mask.classList.add('on');
+  }
+  function setPct(p){
+    var v=Math.max(0,Math.min(99,Math.round(p)));
+    pctEl.textContent=v+'%';
+    ringFg.style.strokeDashoffset=String(RING_LEN - RING_LEN*v/100);
+    barI.style.width=v+'%';
+  }
+  function maskStep(t){ maskS.textContent=t; }
+  function maskHide(ok){
+    setPct(100); pctEl.textContent='100%'; barI.style.width='100%';
+    var wait=Math.max(0, 650-(Date.now()-shownAt));
+    setTimeout(function(){
+      mask.classList.remove('on');
+      setPct(0); barI.style.width='0%'; pctEl.textContent='0%';
+    }, wait + (ok?170:0));
+  }
+  function yieldUI(){ return new Promise(function(r){ requestAnimationFrame(function(){ setTimeout(r,0); }); }); }
+
+  /* ===== MP3 编码器（按需加载，156KB） ===== */
+  function loadScript(src){
+    return new Promise(function(res,rej){
+      var s=document.createElement('script');
+      s.src=src; s.async=true; s.onload=res; s.onerror=function(){ rej(new Error('加载失败')); };
+      document.head.appendChild(s);
+    });
+  }
+  function ensureLame(){
+    if(window.lamejs) return Promise.resolve(window.lamejs);
+    if(lameReady) return lameReady;
+    lameReady=(async function(){
+      for(var i=0;i<LAME_URLS.length;i++){
+        try{
+          await loadScript(LAME_URLS[i]);
+          if(window.lamejs) return window.lamejs;
+        }catch(e){}
+      }
+      throw new Error('MP3 编码器加载失败');
+    })();
+    lameReady.catch(function(){ lameReady=null; });
+    return lameReady;
+  }
+
+  /* ===== 解码 ===== */
+  function decodeAudio(file){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return Promise.reject(new Error('这台设备不支持音频解码'));
+    var ctx = new AC();
+    return new Promise(function(res,rej){
+      file.arrayBuffer().then(function(buf){
+        ctx.decodeAudioData(buf, function(audio){
+          try{ ctx.close(); }catch(e){}
+          res(audio);
+        }, function(){ try{ ctx.close(); }catch(e){} ; rej(new Error('DECODE_FAIL')); });
+      }, rej);
+    });
+  }
+
+  /* 取某声道在 [from,to) 区间，转成 Int16Array（可缩小到 1 声道） */
+  function toInt16(audio, chIdx, from, to){
+    var buf = audio.getChannelData(chIdx);
+    var n = to-from, out = new Int16Array(n);
+    for(var i=0;i<n;i++){
+      var v = buf[from+i];
+      if(v>1) v=1; else if(v<-1) v=-1;
+      out[i] = v<0 ? v*0x8000 : v*0x7fff;
+    }
+    return out;
+  }
+
+  /* 简单线性重采样到 44100（仅在原采样率不被 MP3 支持时使用） */
+  function resample(audio, target){
+    var ch=audio.numberOfChannels, sr=audio.sampleRate;
+    var ratio=target/sr, newLen=Math.floor(audio.length*ratio);
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var ctx = new AC();
+    var out = ctx.createBuffer(ch, newLen, target);
+    for(var c=0;c<ch;c++){
+      var src=audio.getChannelData(c), dst=out.getChannelData(c);
+      for(var i=0;i<newLen;i++){
+        var pos=i/ratio, i0=Math.floor(pos), i1=Math.min(src.length-1, i0+1), t=pos-i0;
+        dst[i]=src[i0]*(1-t)+src[i1]*t;
+      }
+    }
+    try{ ctx.close(); }catch(e){}
+    return out;
+  }
+
+  /* ===== MP3 编码（分块让出主线程） ===== */
+  async function encodeMp3(audio, opts){
+    var lame = await ensureLame();
+    var sr = audio.sampleRate;
+    if(SR_OK.indexOf(sr)<0){ audio = resample(audio, 44100); sr = 44100; }
+
+    var srcCh = audio.numberOfChannels;
+    var ch = opts.mono ? 1 : Math.min(2, srcCh);
+    var from = Math.max(0, Math.floor(opts.start*sr));
+    var to = opts.end ? Math.min(audio.length, Math.floor(opts.end*sr)) : audio.length;
+    if(to<=from) throw new Error('截取时间段为空');
+
+    var enc;
+    try{
+      enc = new lame.Mp3Encoder(ch, sr, opts.bitrate);
+    }catch(e){
+      throw new Error('MP3 编码器不支持该采样率');
+    }
+
+    var total = to-from;
+    var L = toInt16(audio, 0, from, to);
+    var R = (ch===2) ? toInt16(audio, Math.min(1, srcCh-1), from, to) : null;
+
+    var frames = Math.ceil(total/1152);
+    var parts=[], done=0, CHUNK=40;   /* 每 40 帧（约 1 秒音频）让出一次 */
+    for(var f=0; f<frames; f+=CHUNK){
+      var fEnd=Math.min(frames, f+CHUNK);
+      for(var k=f;k<fEnd;k++){
+        var s=k*1152, e=Math.min(total, s+1152);
+        var lb = new Int16Array(1152), rb = ch===2 ? new Int16Array(1152) : null;
+        for(var i=0;i<e-s;i++){ lb[i]=L[s+i]; if(rb) rb[i]=R[s+i]; }
+        var out = ch===2 ? enc.encodeBuffer(lb, rb) : enc.encodeBuffer(lb);
+        if(out.length) parts.push(out);
+        done += (e-s);
+      }
+      setPct(45 + 54*Math.min(1, done/total));
+      await yieldUI();
+    }
+    var tail = enc.flush();
+    if(tail.length) parts.push(tail);
+
+    /* 合并 Int8 片段为一个连续数组 */
+    var bytes=0;
+    for(var p=0;p<parts.length;p++) bytes += parts[p].length;
+    var merged = new Int8Array(bytes), off=0;
+    for(var p2=0;p2<parts.length;p2++){ merged.set(parts[p2], off); off += parts[p2].length; }
+    return new Blob([merged.buffer], {type:'audio/mpeg'});
+  }
+
+  /* ===== WAV 写出 ===== */
+  function encodeWav(audio, opts){
+    var sr = audio.sampleRate;
+    var srcCh = audio.numberOfChannels;
+    var ch = opts.mono ? 1 : Math.min(2, srcCh);
+    var from = Math.max(0, Math.floor(opts.start*sr));
+    var to = opts.end ? Math.min(audio.length, Math.floor(opts.end*sr)) : audio.length;
+    if(to<=from) throw new Error('截取时间段为空');
+    var len = to-from, bytes = 44 + len*ch*2;
+    if(bytes > MEM_LIMIT) throw new Error('输出太大，改用 MP3 或缩短时间段');
+    var dv = new DataView(new ArrayBuffer(bytes));
+    var str=function(o,s){ for(var i=0;i<s.length;i++) dv.setUint8(o+i, s.charCodeAt(i)); };
+    str(0,'RIFF'); dv.setUint32(4, bytes-8, true); str(8,'WAVE');
+    str(12,'fmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,ch,true);
+    dv.setUint32(24,sr,true); dv.setUint32(28,sr*ch*2,true); dv.setUint16(32,ch*2,true); dv.setUint16(34,16,true);
+    str(36,'data'); dv.setUint32(40, len*ch*2, true);
+    var dc=[];
+    for(var c=0;c<ch;c++) dc.push(audio.getChannelData(Math.min(c, srcCh-1)));
+    var o=44;
+    for(var i=0;i<len;i++){
+      for(var c2=0;c2<ch;c2++){
+        var v=dc[c2][from+i];
+        if(v>1) v=1; else if(v<-1) v=-1;
+        dv.setInt16(o, v<0 ? v*0x8000 : v*0x7fff, true);
+        o+=2;
+      }
+    }
+    return new Blob([dv], {type:'audio/wav'});
+  }
+
+  /* ===== 选文件 ===== */
+  function showFileInfo(f){
+    curFile=f; f.duration=0;
+    meta.style.display='block';
+    $('mName').textContent=f.name;
+    $('mName').title=f.name;
+    $('mSize').textContent=fmtSize(f.size);
+    $('mDur').textContent='读取中…';
+
+    var v=document.createElement('video');
+    v.preload='metadata';
+    var u=URL.createObjectURL(f);
+    v.src=u;
+    var settled=false;
+    v.onloadedmetadata=function(){
+      if(settled) return; settled=true;
+      var d=v.duration||0;
+      f.duration=d;
+      $('mDur').textContent=fmtDur(d);
+      URL.revokeObjectURL(u);
+    };
+    v.onerror=function(){
+      if(settled) return; settled=true;
+      $('mDur').textContent='—（容器信息读不出来，仍可尝试）';
+      URL.revokeObjectURL(u);
+    };
+    setTimeout(function(){
+      if(!settled){ settled=true; $('mDur').textContent='—'; try{URL.revokeObjectURL(u);}catch(e){} }
+    }, 6000);
+
+    optCard.hidden=false;
+    outCard.hidden=true;
+    goBtn.disabled=false;
+    if(f.size > 100*1048576) toast('文件较大（'+fmtSize(f.size)+'），手机上解析会慢一些');
+    optCard.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  /* ===== 主流程 ===== */
+  async function runExtract(){
+    if(busy || !curFile) return;
+    var f=curFile;
+
+    if(f.size > MAX_MB*1048576){ toast('文件超过 '+MAX_MB+'MB，先用别的工具剪短一点'); return; }
+    var dur=f.duration||0;
+    if(dur > MAX_SEC){ toast('视频超过 15 分钟，请先剪短（手机内存有限）'); return; }
+    if(dur > SOFT_SEC) toast('视频较长，处理时请先别切到别的应用');
+
+    var s=parseTime($('tStart').value), e=parseTime($('tEnd').value);
+    if(s!==null && s<0) s=0;
+    if(e!==null && e<=0) e=null;
+    if(s!==null && e!==null && e<=s){ toast('终点时间要晚于起点'); return; }
+    if(dur && s!==null && s>=dur){ toast('起点超出视频时长'); return; }
+
+    busy=true; goBtn.disabled=true;
+    maskShow('正在读取文件','准备中');
+    await yieldUI();
+
+    var blob=null, ext=curFmt;
+    try{
+      /* 1) 解码 */
+      maskT.textContent='解析音频';
+      maskStep('读取文件到内存');
+      setPct(6);
+      await yieldUI();
+
+      var audio;
+      try{
+        audio = await decodeAudio(f);
+      }catch(err){
+        throw new Error('没读到音轨：可能是纯画面视频，或这个封装系统解不了——换 mp4 再试');
+      }
+
+      if(audio.length*(audio.numberOfChannels||1)*4 > MEM_LIMIT){
+        throw new Error('音频太长，内存吃不下，请用时间段只截一段');
+      }
+      if(!audio.length) throw new Error('这个视频里没有音轨');
+
+      maskStep('解码完成 · 原采样率 '+audio.sampleRate+'Hz');
+      setPct(45);
+      await yieldUI();
+
+      /* 2) 编码 */
+      var opts={ mono: $('ch').value==='mono', start: s===null?0:s, end: e, bitrate: parseInt($('br').value,10) };
+
+      if(curFmt==='mp3'){
+        maskT.textContent='编码 MP3';
+        blob = await encodeMp3(audio, opts);
+        ext='mp3';
+      }else{
+        maskT.textContent='写出 WAV';
+        maskStep('按 PCM 打包');
+        blob = encodeWav(audio, opts);
+        ext='wav';
+        setPct(90);
+        await yieldUI();
+      }
+
+      if(!blob || blob.size < 512) throw new Error('输出为空，可能没有可用的声音');
+
+      /* 3) 结果 */
+      if(lastURL) URL.revokeObjectURL(lastURL);
+      lastURL = URL.createObjectURL(blob);
+      var fn = baseName(f.name)+'.'+ext;
+      $('oName').textContent = fn;
+      $('oSize').textContent = fmtSize(blob.size);
+      $('oDur').textContent = (opts.end ? (opts.end-opts.start) : ((audio.length/audio.sampleRate) - opts.start)) ? fmtDur(opts.end ? (opts.end-opts.start) : (audio.length/audio.sampleRate - opts.start)) : '—';
+      player.src = lastURL;
+      dlEl.href = lastURL;
+      dlEl.setAttribute('download', fn);
+      outCard.hidden=false;
+      maskHide(true);
+      setTimeout(function(){ outCard.scrollIntoView({behavior:'smooth', block:'start'}); }, 260);
+    }catch(err){
+      if(window.console) console.warn('[extract]', err);
+      maskHide(false);
+      var m = (err && err.message) ? err.message : '处理失败';
+      if(m==='MP3 编码器加载失败'){
+        toast('MP3 编码器没下下来，已切到 WAV 无损导出，再点一次即可');
+        curFmt='wav';
+        setFmt('wav');
+      }else{
+        toast(m);
+      }
+    }finally{
+      busy=false; goBtn.disabled=false;
+    }
+  }
+
+  function setFmt(fmt){
+    curFmt=fmt;
+    var btns=$('fmtSeg').children;
+    for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed', String(btns[i].dataset.fmt===fmt));
+    $('brField').style.display = fmt==='wav' ? 'none' : '';
+  }
+
+  /* ===== 事件 ===== */
+  fileEl.addEventListener('change', function(ev){
+    var f=ev.target.files && ev.target.files[0];
+    if(f) showFileInfo(f);
+    ev.target.value='';
+  });
+  ['dragenter','dragover'].forEach(function(t){
+    drop.addEventListener(t, function(e){ e.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave','drop'].forEach(function(t){
+    drop.addEventListener(t, function(e){ e.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function(e){
+    var f=e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) showFileInfo(f);
+  });
+  $('fmtSeg').addEventListener('click', function(e){
+    var b=e.target.closest('button[data-fmt]');
+    if(!b) return;
+    setFmt(b.dataset.fmt);
+  });
+  goBtn.addEventListener('click', runExtract);
+  $('again').addEventListener('click', function(){
+    outCard.hidden=true;
+    optCard.hidden=true;
+    meta.style.display='none';
+    curFile=null;
+    player.pause(); player.removeAttribute('src'); player.load();
+    $('tStart').value=''; $('tEnd').value='';
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+  window.addEventListener('beforeunload', function(){ if(lastURL) URL.revokeObjectURL(lastURL); });
+})();
+</script>
+</body>
+</html>
