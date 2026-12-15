@@ -8,20 +8,15 @@
 <link rel="icon" type="image/png" href="./favicon-32.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>视频提取音频 · 白菜服务</title>
-<meta name="description" content="在本机把视频里的声音提取成 MP3 或 WAV，文件不上传、不外传，关掉页面即清空。">
+<meta name="description" content="在手机本地把视频里的声音提取成 MP3，文件不上传。">
 <style>
-:root{
-  --bg:#f5f6f8; --ink:#0f172a; --soft:#6b7280; --line:#ebeef3; --card:#fff;
-  --ok:#12a150; --bad:#e5484d;
-  --r:16px; --sh:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05);
-}
+:root{--bg:#f5f6f8;--ink:#0f172a;--soft:#6b7280;--line:#ebeef3;--card:#fff;
+  --r:16px;--sh:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05);}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
-body{
-  background:var(--bg); color:var(--ink);
+body{background:var(--bg);color:var(--ink);
   font-family:"BaiCai Sans SC","Noto Sans SC","Alibaba PuHuiTi","Source Han Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-  font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
-}
+  font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:10px;height:56px}
@@ -29,10 +24,8 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
 .brand-mark{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:var(--ink);color:#fff;font-size:12px;font-weight:700}
 .tag{font-size:12px;color:var(--soft);border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px;white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-top:16px}
-.card h2{margin:0 0 4px;font-size:15px;font-weight:700}
-.card p.sub{margin:0 0 14px;color:var(--soft);font-size:13px}
 .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
-  border:1.5px dashed #d7dce6;border-radius:14px;background:#fafbfd;padding:26px 16px;text-align:center;
+  border:1.5px dashed #d7dce6;border-radius:14px;background:#fafbfd;padding:30px 16px;text-align:center;
   cursor:pointer;transition:.18s border-color,.18s background}
 .drop:hover,.drop.over{border-color:#b9c4d6;background:#f5f8ff}
 .drop-ico{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh)}
@@ -43,16 +36,11 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
 .meta .row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:3px 0}
 .meta .row span:first-child{color:var(--soft);flex:0 0 auto}
 .meta .row span:last-child{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%}
-.field{margin-top:14px}
+.field{margin-top:2px}
 .field .lbl{font-size:13px;color:var(--soft);margin-bottom:8px}
-.seg{display:flex;gap:8px}
-.seg button{flex:1;appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);
-  font:inherit;font-size:13px;font-weight:600;padding:10px 8px;border-radius:11px;cursor:pointer;transition:.15s}
-.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.sel{width:100%;appearance:none;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink)}
 .two{display:flex;gap:10px;align-items:center}
 .two input{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink)}
-.two input:focus,.sel:focus{outline:none;border-color:#bcc8e6;box-shadow:0 0 0 3px rgba(47,107,255,.08)}
+.two input:focus{outline:none;border-color:#bcc8e6;box-shadow:0 0 0 3px rgba(47,107,255,.08)}
 .unit{color:var(--soft);font-size:12px;white-space:nowrap}
 .hint{font-size:12px;color:var(--soft);margin-top:10px;line-height:1.5}
 .btn{width:100%;margin-top:16px;appearance:none;border:0;border-radius:12px;background:var(--ink);color:#fff;
@@ -101,9 +89,6 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
 <main class="wrap">
 
   <section class="card">
-    <h2>选择一个视频</h2>
-    <p class="sub">把里面的声音提出来，全程在本机处理，不上传服务器。</p>
-
     <label class="drop" id="drop" for="file">
       <span class="drop-ico" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
@@ -111,7 +96,7 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
       <span class="t1">点击选择视频</span>
       <span class="t2">mp4 · mov · m4v · webm 等常见格式</span>
     </label>
-    <input class="file" type="file" id="file" accept="video/*,audio/*,.mp4,.mov,.m4v,.mkv,.webm,.avi,.aac,.m4a">
+    <input class="file" type="file" id="file" accept="video/*,.mp4,.mov,.m4v,.mkv,.webm">
 
     <div class="meta" id="meta">
       <div class="row"><span>文件</span><span id="mName">—</span></div>
@@ -121,36 +106,6 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
   </section>
 
   <section class="card" id="optCard" hidden>
-    <h2>导出设置</h2>
-    <p class="sub">MP3 体积小、到处能放；WAV 无损但文件大。</p>
-
-    <div class="field">
-      <div class="lbl">格式</div>
-      <div class="seg" id="fmtSeg">
-        <button type="button" data-fmt="mp3" aria-pressed="true">MP3</button>
-        <button type="button" data-fmt="wav" aria-pressed="false">WAV 无损</button>
-      </div>
-    </div>
-
-    <div class="field" id="brField">
-      <div class="lbl">音质</div>
-      <select class="sel" id="br">
-        <option value="64">64 kbps · 文件最小</option>
-        <option value="96">96 kbps</option>
-        <option value="128" selected>128 kbps · 推荐</option>
-        <option value="192">192 kbps</option>
-        <option value="320">320 kbps · 最高</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <div class="lbl">声道</div>
-      <select class="sel" id="ch">
-        <option value="orig" selected>保持原样</option>
-        <option value="mono">单声道 · 只提人声/音乐更省</option>
-      </select>
-    </div>
-
     <div class="field">
       <div class="lbl">截取时间段（可留空，默认整段）</div>
       <div class="two">
@@ -158,16 +113,13 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
         <span class="unit">到</span>
         <input type="text" id="tEnd" inputmode="decimal" placeholder="终点 结束">
       </div>
-      <div class="hint">支持 <b>1:23</b> 或 <b>83</b> 两种写法，也能填小数秒。</div>
     </div>
 
     <button class="btn" id="go">开始提取</button>
-    <div class="hint" id="goHint">不需要下载解码引擎，点一下就开始；建议单个视频不超过 15 分钟。</div>
+    <div class="hint">输出 MP3，首次需加载编码器（156KB）。</div>
   </section>
 
   <section class="card" id="outCard" hidden>
-    <h2>提取完成</h2>
-    <p class="sub">可以先试听，满意再保存到手机。</p>
     <audio class="player" id="player" controls preload="metadata"></audio>
     <div class="outfile"><span>文件</span><span id="oName">—</span></div>
     <div class="outfile"><span>大小</span><span id="oSize">—</span></div>
@@ -180,8 +132,6 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
   </section>
 
   <div class="notes">
-    <p><b>全部在本机</b>：文件只在你这台设备的内存里解析，不上传、不写服务器、不留存；关掉页面即清空。</p>
-    <p><b>能读什么</b>：手机拍的 mp4/mov、网页常见的 m4v/webm 都没问题。少数冷门封装（如部分 mkv、avi、flv）系统解不出来，会提示你换 mp4。</p>
     <p><b>使用范围</b>：请只处理你本人拍摄或已获授权的视频。</p>
   </div>
 </main>
@@ -207,28 +157,26 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
 (function(){
   'use strict';
 
-  /* ===== 常量 ===== */
   var LAME_URLS = [
     'https://fastly.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js',
     'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js'
   ];
-  var MAX_MB = 250;          /* 单个文件上限 */
-  var MAX_SEC = 15 * 60;     /* 时长上限 */
-  var SOFT_SEC = 8 * 60;     /* 超过就用提示劝一下 */
+  var MAX_MB = 250;
+  var MAX_SEC = 15 * 60;
+  var SOFT_SEC = 8 * 60;
   var MEM_LIMIT = 500 * 1048576;
   var RING_LEN = 264;
   var SR_OK = [8000,11025,12000,16000,22050,24000,32000,44100,48000];
+  var BITRATE = 128;
 
-  /* ===== DOM ===== */
   var $ = function(id){ return document.getElementById(id); };
   var drop=$('drop'), fileEl=$('file'), meta=$('meta'), optCard=$('optCard');
   var goBtn=$('go'), outCard=$('outCard'), player=$('player'), dlEl=$('dl');
   var mask=$('mask'), pctEl=$('pct'), ringFg=$('ringFg'), maskT=$('maskT'), maskS=$('maskS'), barI=$('barI');
   var toastEl=$('toast');
 
-  var curFile=null, curFmt='mp3', busy=false, lastURL=null, lameReady=null;
+  var curFile=null, busy=false, lastURL=null, lameReady=null;
 
-  /* ===== 小工具 ===== */
   function fmtSize(n){
     if(n===null||n===undefined||isNaN(n)) return '—';
     if(n<1024) return n+' B';
@@ -253,16 +201,14 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
     var v=parseFloat(t);
     return isNaN(v)? null : v;
   }
-  function baseName(name){
-    return (name||'audio').replace(/\.[a-z0-9]{2,5}$/i,'') || 'audio';
-  }
+  function baseName(name){ return (name||'audio').replace(/\.[a-z0-9]{2,5}$/i,'') || 'audio'; }
+
   var toastTimer=null;
   function toast(msg){
     toastEl.textContent=msg; toastEl.classList.add('on');
     clearTimeout(toastTimer); toastTimer=setTimeout(function(){ toastEl.classList.remove('on'); }, 3000);
   }
 
-  /* ===== 进度层 ===== */
   var shownAt=0;
   function maskShow(title, sub){
     shownAt=Date.now();
@@ -287,7 +233,6 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
   }
   function yieldUI(){ return new Promise(function(r){ requestAnimationFrame(function(){ setTimeout(r,0); }); }); }
 
-  /* ===== MP3 编码器（按需加载，156KB） ===== */
   function loadScript(src){
     return new Promise(function(res,rej){
       var s=document.createElement('script');
@@ -305,13 +250,12 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
           if(window.lamejs) return window.lamejs;
         }catch(e){}
       }
-      throw new Error('MP3 编码器加载失败');
+      throw new Error('MP3 编码器加载失败，请检查网络后重试');
     })();
     lameReady.catch(function(){ lameReady=null; });
     return lameReady;
   }
 
-  /* ===== 解码 ===== */
   function decodeAudio(file){
     var AC = window.AudioContext || window.webkitAudioContext;
     if(!AC) return Promise.reject(new Error('这台设备不支持音频解码'));
@@ -321,12 +265,11 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
         ctx.decodeAudioData(buf, function(audio){
           try{ ctx.close(); }catch(e){}
           res(audio);
-        }, function(){ try{ ctx.close(); }catch(e){} ; rej(new Error('DECODE_FAIL')); });
+        }, function(){ try{ ctx.close(); }catch(e){}; rej(new Error('DECODE_FAIL')); });
       }, rej);
     });
   }
 
-  /* 取某声道在 [from,to) 区间，转成 Int16Array（可缩小到 1 声道） */
   function toInt16(audio, chIdx, from, to){
     var buf = audio.getChannelData(chIdx);
     var n = to-from, out = new Int16Array(n);
@@ -338,7 +281,6 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
     return out;
   }
 
-  /* 简单线性重采样到 44100（仅在原采样率不被 MP3 支持时使用） */
   function resample(audio, target){
     var ch=audio.numberOfChannels, sr=audio.sampleRate;
     var ratio=target/sr, newLen=Math.floor(audio.length*ratio);
@@ -356,31 +298,27 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
     return out;
   }
 
-  /* ===== MP3 编码（分块让出主线程） ===== */
   async function encodeMp3(audio, opts){
     var lame = await ensureLame();
     var sr = audio.sampleRate;
     if(SR_OK.indexOf(sr)<0){ audio = resample(audio, 44100); sr = 44100; }
 
     var srcCh = audio.numberOfChannels;
-    var ch = opts.mono ? 1 : Math.min(2, srcCh);
+    var ch = Math.min(2, srcCh);
     var from = Math.max(0, Math.floor(opts.start*sr));
     var to = opts.end ? Math.min(audio.length, Math.floor(opts.end*sr)) : audio.length;
     if(to<=from) throw new Error('截取时间段为空');
 
     var enc;
-    try{
-      enc = new lame.Mp3Encoder(ch, sr, opts.bitrate);
-    }catch(e){
-      throw new Error('MP3 编码器不支持该采样率');
-    }
+    try{ enc = new lame.Mp3Encoder(ch, sr, BITRATE); }
+    catch(e){ throw new Error('MP3 编码器不支持该采样率'); }
 
     var total = to-from;
     var L = toInt16(audio, 0, from, to);
-    var R = (ch===2) ? toInt16(audio, Math.min(1, srcCh-1), from, to) : null;
+    var R = ch===2 ? toInt16(audio, Math.min(1, srcCh-1), from, to) : null;
 
     var frames = Math.ceil(total/1152);
-    var parts=[], done=0, CHUNK=40;   /* 每 40 帧（约 1 秒音频）让出一次 */
+    var parts=[], done=0, CHUNK=40;
     for(var f=0; f<frames; f+=CHUNK){
       var fEnd=Math.min(frames, f+CHUNK);
       for(var k=f;k<fEnd;k++){
@@ -397,7 +335,6 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
     var tail = enc.flush();
     if(tail.length) parts.push(tail);
 
-    /* 合并 Int8 片段为一个连续数组 */
     var bytes=0;
     for(var p=0;p<parts.length;p++) bytes += parts[p].length;
     var merged = new Int8Array(bytes), off=0;
@@ -405,37 +342,6 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
     return new Blob([merged.buffer], {type:'audio/mpeg'});
   }
 
-  /* ===== WAV 写出 ===== */
-  function encodeWav(audio, opts){
-    var sr = audio.sampleRate;
-    var srcCh = audio.numberOfChannels;
-    var ch = opts.mono ? 1 : Math.min(2, srcCh);
-    var from = Math.max(0, Math.floor(opts.start*sr));
-    var to = opts.end ? Math.min(audio.length, Math.floor(opts.end*sr)) : audio.length;
-    if(to<=from) throw new Error('截取时间段为空');
-    var len = to-from, bytes = 44 + len*ch*2;
-    if(bytes > MEM_LIMIT) throw new Error('输出太大，改用 MP3 或缩短时间段');
-    var dv = new DataView(new ArrayBuffer(bytes));
-    var str=function(o,s){ for(var i=0;i<s.length;i++) dv.setUint8(o+i, s.charCodeAt(i)); };
-    str(0,'RIFF'); dv.setUint32(4, bytes-8, true); str(8,'WAVE');
-    str(12,'fmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,ch,true);
-    dv.setUint32(24,sr,true); dv.setUint32(28,sr*ch*2,true); dv.setUint16(32,ch*2,true); dv.setUint16(34,16,true);
-    str(36,'data'); dv.setUint32(40, len*ch*2, true);
-    var dc=[];
-    for(var c=0;c<ch;c++) dc.push(audio.getChannelData(Math.min(c, srcCh-1)));
-    var o=44;
-    for(var i=0;i<len;i++){
-      for(var c2=0;c2<ch;c2++){
-        var v=dc[c2][from+i];
-        if(v>1) v=1; else if(v<-1) v=-1;
-        dv.setInt16(o, v<0 ? v*0x8000 : v*0x7fff, true);
-        o+=2;
-      }
-    }
-    return new Blob([dv], {type:'audio/wav'});
-  }
-
-  /* ===== 选文件 ===== */
   function showFileInfo(f){
     curFile=f; f.duration=0;
     meta.style.display='block';
@@ -458,7 +364,7 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
     };
     v.onerror=function(){
       if(settled) return; settled=true;
-      $('mDur').textContent='—（容器信息读不出来，仍可尝试）';
+      $('mDur').textContent='—（仍可尝试提取）';
       URL.revokeObjectURL(u);
     };
     setTimeout(function(){
@@ -472,7 +378,6 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
     optCard.scrollIntoView({behavior:'smooth', block:'start'});
   }
 
-  /* ===== 主流程 ===== */
   async function runExtract(){
     if(busy || !curFile) return;
     var f=curFile;
@@ -492,9 +397,8 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
     maskShow('正在读取文件','准备中');
     await yieldUI();
 
-    var blob=null, ext=curFmt;
+    var blob=null;
     try{
-      /* 1) 解码 */
       maskT.textContent='解析音频';
       maskStep('读取文件到内存');
       setPct(6);
@@ -504,7 +408,7 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
       try{
         audio = await decodeAudio(f);
       }catch(err){
-        throw new Error('没读到音轨：可能是纯画面视频，或这个封装系统解不了——换 mp4 再试');
+        throw new Error('没读到音轨：可能是纯画面视频，或这个格式系统解不了——换 mp4 再试');
       }
 
       if(audio.length*(audio.numberOfChannels||1)*4 > MEM_LIMIT){
@@ -512,35 +416,21 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
       }
       if(!audio.length) throw new Error('这个视频里没有音轨');
 
-      maskStep('解码完成 · 原采样率 '+audio.sampleRate+'Hz');
+      maskStep('解码完成 · '+audio.sampleRate+'Hz');
       setPct(45);
       await yieldUI();
 
-      /* 2) 编码 */
-      var opts={ mono: $('ch').value==='mono', start: s===null?0:s, end: e, bitrate: parseInt($('br').value,10) };
-
-      if(curFmt==='mp3'){
-        maskT.textContent='编码 MP3';
-        blob = await encodeMp3(audio, opts);
-        ext='mp3';
-      }else{
-        maskT.textContent='写出 WAV';
-        maskStep('按 PCM 打包');
-        blob = encodeWav(audio, opts);
-        ext='wav';
-        setPct(90);
-        await yieldUI();
-      }
+      maskT.textContent='编码 MP3';
+      blob = await encodeMp3(audio, { start: s===null?0:s, end: e });
 
       if(!blob || blob.size < 512) throw new Error('输出为空，可能没有可用的声音');
 
-      /* 3) 结果 */
       if(lastURL) URL.revokeObjectURL(lastURL);
       lastURL = URL.createObjectURL(blob);
-      var fn = baseName(f.name)+'.'+ext;
+      var fn = baseName(f.name)+'.mp3';
       $('oName').textContent = fn;
       $('oSize').textContent = fmtSize(blob.size);
-      $('oDur').textContent = (opts.end ? (opts.end-opts.start) : ((audio.length/audio.sampleRate) - opts.start)) ? fmtDur(opts.end ? (opts.end-opts.start) : (audio.length/audio.sampleRate - opts.start)) : '—';
+      $('oDur').textContent = fmtDur(e ? (e - (s||0)) : (audio.length/audio.sampleRate - (s||0)));
       player.src = lastURL;
       dlEl.href = lastURL;
       dlEl.setAttribute('download', fn);
@@ -550,27 +440,12 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
     }catch(err){
       if(window.console) console.warn('[extract]', err);
       maskHide(false);
-      var m = (err && err.message) ? err.message : '处理失败';
-      if(m==='MP3 编码器加载失败'){
-        toast('MP3 编码器没下下来，已切到 WAV 无损导出，再点一次即可');
-        curFmt='wav';
-        setFmt('wav');
-      }else{
-        toast(m);
-      }
+      toast((err && err.message) ? err.message : '处理失败');
     }finally{
       busy=false; goBtn.disabled=false;
     }
   }
 
-  function setFmt(fmt){
-    curFmt=fmt;
-    var btns=$('fmtSeg').children;
-    for(var i=0;i<btns.length;i++) btns[i].setAttribute('aria-pressed', String(btns[i].dataset.fmt===fmt));
-    $('brField').style.display = fmt==='wav' ? 'none' : '';
-  }
-
-  /* ===== 事件 ===== */
   fileEl.addEventListener('change', function(ev){
     var f=ev.target.files && ev.target.files[0];
     if(f) showFileInfo(f);
@@ -585,11 +460,6 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.86);bac
   drop.addEventListener('drop', function(e){
     var f=e.dataTransfer.files && e.dataTransfer.files[0];
     if(f) showFileInfo(f);
-  });
-  $('fmtSeg').addEventListener('click', function(e){
-    var b=e.target.closest('button[data-fmt]');
-    if(!b) return;
-    setFmt(b.dataset.fmt);
   });
   goBtn.addEventListener('click', runExtract);
   $('again').addEventListener('click', function(){
