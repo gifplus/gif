@@ -64,7 +64,6 @@
   .timer-num.on{color:var(--brand);font-size:18.5px;}
   .timer-sub{font-size:11.5px;color:var(--soft);margin-top:4px;text-align:center;}
   .timer-sub.on{font-size:10.5px;color:#93a2b8;margin-top:5px;}
-  /* 首页顶部：左侧会员信息 + 右侧实时开通播报 */
   .hero-top{display:flex;align-items:center;gap:10px;margin-top:2px;}
   .hero-left{flex:1 1 auto;min-width:0;text-align:left;min-height:114px;box-sizing:border-box;
     display:flex;flex-direction:column;justify-content:center;padding:12px 14px;border-radius:14px;
@@ -108,7 +107,6 @@
   .vip-pill b{font-size:17px;font-weight:900;letter-spacing:1.6px;}
   .vip-pill i{font-style:normal;font-size:14px;font-weight:900;color:#5c3c02;letter-spacing:.8px;}
 
-  /* 会员到账弹窗 */
   .vip-mask{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;
     background:rgba(12,22,38,.55);backdrop-filter:blur(3px);opacity:0;transition:opacity .22s;}
   .vip-mask.show{opacity:1;}
@@ -132,7 +130,6 @@
     box-shadow:0 8px 18px rgba(210,160,40,.35);}
   .vip-btn:active{transform:scale(.98);}
 
-  /* 激活弹层 */
   .gate-mask{position:fixed;inset:0;background:rgba(18,32,52,.46);display:none;align-items:flex-end;justify-content:center;z-index:95;}
   .gate-mask.open{display:flex;}
   .gate{width:100%;max-width:430px;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 16px;animation:gateUp .22s ease;}
@@ -423,6 +420,8 @@
   .cat-meta i{font-style:normal;font-size:16px;color:#b3c2d6;}
 
   .hub-lead{font-size:11.5px;color:#7d8ca3;margin:0 0 10px;}
+  .free-bar{display:inline-flex;align-items:center;gap:6px;margin:2px 0 4px;padding:5px 11px;border-radius:999px;
+    background:#eefbf3;color:#1a7f4b;border:1px solid #d6f0e2;font-size:11.5px;font-weight:600;letter-spacing:.2px;}
   .entry-soon{
     background:#fbfcfe;border-style:dashed;border-color:#e6ebf3;cursor:default;
   }
@@ -708,7 +707,6 @@ body{
   display:none;
 }
 
-/* ---------- 会员 / 播报卡片 ---------- */
 .hero-top{gap:10px;margin-top:0;}
 .hero-left{
   border-radius:18px;background:#fff;border:1px solid var(--line);
@@ -892,7 +890,6 @@ input[type=range]{height:26px;}
   .actions{gap:8px;margin-top:18px;}
   .btn{font-size:14px;}
 
-  /* 弹层（会员闸门）统一 */
   .gate-card,.pay-card,.vip-card{border-radius:22px;}
 
   /* 页脚品牌 */
@@ -929,7 +926,6 @@ input[type=range]{height:26px;}
   .tmpl.active{border-color:#2f6bff;background:#f7faff;box-shadow:0 0 0 2px rgba(47,107,255,.10);}
   .tmpl .tt b{color:#0f172a;font-size:12.5px;}
   .tmpl .tt span{color:#94a3b8;}
-  /* ---------- 闸门 / 弹层 v3 ---------- */
   .gate{border-radius:24px 24px 0 0;padding:22px 20px 20px;box-shadow:0 -12px 40px rgba(15,23,42,.14);}
   .gate::before{content:"";display:block;width:36px;height:4px;border-radius:99px;background:#e6eaf0;margin:-6px auto 14px;}
   .g-title{font-size:18px;font-weight:800;color:#0f172a;letter-spacing:.2px;}
@@ -963,7 +959,6 @@ input[type=range]{height:26px;}
   .hero-left{min-height:112px;}
   .brand-foot{display:none;}
   .brand-foot.show{display:block;}
-/* ---------- 会员卡 v4 + 实时条 ---------- */
 .member-card{display:flex;align-items:center;justify-content:space-between;gap:12px;
   background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 16px 15px;
   box-shadow:0 1px 2px rgba(15,23,42,.04),0 12px 30px rgba(15,23,42,.05);
@@ -1032,7 +1027,6 @@ input[type=range]{height:26px;}
   @keyframes bootIn{to{opacity:1;transform:none;}}
   .hero .live-row #heroTip.online{margin:0;height:42px;box-sizing:border-box;align-self:center;}
   .hero .live-row #ticker{align-self:center;height:42px;}
-/* ===== 会员视觉 v5 ===== */
 .member-card .vip-pill{background:#fff;border:1px solid rgba(201,151,46,.42);color:#8a6a16;
   height:24px;padding:0 10px 0 8px;gap:4px;box-shadow:none;}
 .member-card .vip-pill i{font-size:10.5px;font-weight:800;letter-spacing:.6px;color:#8a6a16;}
@@ -1040,7 +1034,6 @@ input[type=range]{height:26px;}
 .member-card .timer-num.on{font-size:22px;letter-spacing:-.6px;}
 .member-card .timer-sub{margin-top:6px;color:#9aa5b6;}
 
-/* 已开通：续费用描边按钮，不当主角 */
 .mc-cta.ghost{background:#fff;color:#0f172a;box-shadow:none;border:1px solid #dfe4ec;}
 .mc-cta.ghost svg{stroke:#8892a4;}
 
@@ -1066,7 +1059,6 @@ input[type=range]{height:26px;}
   .member-card .timer-num.on b{font-size:25px;font-weight:800;color:#0f172a;letter-spacing:-.8px;}
   .member-card .timer-num.on .ru{font-size:12px;color:#8a96a8;margin-left:1px;}
   .member-card .timer-num.on:empty{display:none;}
-/* ===== 激活弹层 v6 ===== */
 .gate{padding:18px 20px 20px;}
 .g-hint{font-size:12px;color:#7b8798;margin-top:7px;line-height:1.5;}
 .g-plans{display:flex;gap:6px;margin-top:13px;}
@@ -1087,7 +1079,6 @@ input[type=range]{height:26px;}
 .g-buy{margin-top:10px;border-radius:13px;padding:13px 10px;font-size:12.5px;}
 .g-buy b{font-size:14px;}
 .g-cancel{margin-top:6px;font-size:11.5px;letter-spacing:.5px;}
-/* ===== 开通进度 v7 ===== */
 .g-prog{display:none;margin-top:12px;}
 .g-prog.on{display:block;}
 .g-prog-row{display:flex;align-items:center;gap:7px;}
@@ -1178,26 +1169,7 @@ input[type=range]{height:26px;}
       </div>
       <div class="brand-tag">不上传</div>
     </div>
-    <div class="hero">
-      <div class="member-card" id="memCard" role="button" tabindex="0">
-        <div class="mc-l">
-          <div class="mc-kicker">会员状态</div>
-          <div class="mc-status">
-            <span class="timer-num" id="tNum">未开通</span>
-            <span class="vip-pill" id="vipPill"><svg class="crownwalk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 8.6l4 3.1L12 4.9l4.6 6.8 4-3.1-1.7 9.2H5.1z"/><path d="M5.1 17.8h13.8"/></svg><i id="vipPlan">会员</i></span>
-          </div>
-          <div class="timer-sub" id="tSub">开通后可导出成片</div>
-        </div>
-        <div class="mc-cta" id="mcCta"><span id="mcCtaTxt">开通</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div>
-      </div>
-      <div class="live-row">
-        <div class="ticker" id="ticker">
-          <div class="tk-head"><i></i>实时</div>
-          <div class="tk-list"><div class="tk-track" id="tkTrack"></div></div>
-        </div>
-        <p id="heroTip" class="online"><span class="dot"></span>在线 <b id="onlineNum">--</b></p>
-      </div>
-    </div>
+    <div class="free-bar">全部功能免费使用 · 无需注册 · 无内购</div>
     <div class="cats">
       <button class="cat" data-hub="gifhub">
         <div class="cat-ic" style="color:#2f6bff"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#2f6bff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 5v14M17 5v14M3 9.6h4M3 14.4h4M17 9.6h4M17 14.4h4"/></svg></div>
@@ -1225,7 +1197,7 @@ input[type=range]{height:26px;}
         </svg>
       </div>
       <div class="dev-info">
-        <div class="dev-desc">开通 · 售后 · 反馈</div>
+        <div class="dev-desc">售后 · 反馈 · 建议</div>
         <div class="dev-wechat">
           <span>微信号</span><b>L88Z88C881</b><span class="copy-ico">点击复制</span>
         </div>
@@ -1698,19 +1670,6 @@ input[type=range]{height:26px;}
     </div>
   </section>
 
-  <!-- ===== 会员到账弹窗 ===== -->
-  <div class="vip-mask hidden" id="vipMask">
-    <canvas id="vipFx"></canvas>
-    <div class="vip-card">
-      <div class="vip-seal"><svg class="crownwalk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 8.6l4 3.1L12 4.9l4.6 6.8 4-3.1-1.7 9.2H5.1z"/><path d="M5.1 17.8h13.8"/></svg></div>
-      <div class="vip-title" id="vipTitle">开通成功</div>
-      <div class="vip-plan" id="vipPlanText">月卡会员</div>
-      <div class="vip-exp" id="vipExpText">有效期至 2026-12-31</div>
-      <button class="vip-btn" id="vipGo">开始使用</button>
-    </div>
-  </div>
-
-  <!-- ===== 激活弹层 ===== -->
   <!-- 页面切换加载层 -->
   <div class="pgmask" id="pgMask">
     <div class="pgcard">
@@ -1720,27 +1679,7 @@ input[type=range]{height:26px;}
     </div>
   </div>
 
-  <div class="gate-mask hidden" id="gateMask">
-    <div class="gate">
-      <div class="g-title" id="gateTitle">开通会员</div>
-      <div class="g-hint" id="gateHint">输入兑换码，会员权益立即生效</div>
-      <div class="g-plans"><em>可用时长</em><i>日卡</i><i>周卡</i><i>月卡</i><i>年卡</i></div>
-      <div class="g-field">
-        <input class="g-input" id="codeInput" placeholder="GIFD-261207-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="24">
-        <button class="g-paste" id="patBtn" type="button">粘贴</button>
-      </div>
-      <div class="gate-msg" id="gateMsg"></div>
-      <div class="g-prog" id="gProg">
-        <div class="g-prog-row"><span class="gspin"></span><em id="gProgTxt">正在校验兑换码</em><b id="gProgPct">0%</b></div>
-        <div class="g-prog-bar"><i id="gProgFill"></i></div>
-      </div>
-      <button class="g-btn" id="actBtn">开通会员</button>
-      <button class="g-buy" id="buyCopy">获取兑换码 · 微信 <b>L88Z88C881</b> <em>点击复制</em></button>
-      <button class="g-cancel" id="gateClose">先看看别的</button>
-    </div>
-  </div>
-
-  <!-- ===== 功能一：GIF 放大缩小 ===== -->
+  <!-- ===== 功能一：GIF 放大缩小 ===== -->  <!-- ===== 功能一：GIF 放大缩小 ===== -->
   <section class="view hidden" id="view-resize">
     <div class="card">
       <div class="drop" id="drop">
@@ -2190,25 +2129,21 @@ input[type=range]{height:26px;}
     </section>
 
   <div class="brand-foot show">© 2026 <b>白菜服务</b> &nbsp;·&nbsp; 不留文件 · 不存记录</div>
-  <div class="foot-link"><button id="svcBtn" type="button">服务与售后说明</button></div>
+  <div class="foot-link"><button id="svcBtn" type="button">服务说明</button></div>
 
   <!-- ===== 服务说明 ===== -->
   <div class="svc-mask hidden" id="svcMask">
     <div class="svc">
-      <div class="svc-h">服务与售后说明</div>
+      <div class="svc-h">服务说明</div>
       <div class="svc-b">
         <b>服务内容</b>
-        <p>本站是一个图片与动图的在线处理工具箱，覆盖动图制作、图片编辑、压缩转换、背景处理、证件照排版等常见需求，后续会持续增加新功能，具体以站内提供的为准。全部功能可免费试用与预览，导出文件需要会员授权。</p>
+        <p>本站是一个图片与动图的在线处理工具箱，覆盖动图制作、图片编辑、压缩转换、背景处理、证件照排版等常见需求，后续会持续增加新功能，具体以站内提供的为准。全部功能免费使用，导出与保存都不设限制，没有会员、内购与任何收费。</p>
         <b>使用规范</b>
         <p>仅限合法用途，且须对上传素材拥有合法权利。明确禁止：伪造或变造身份证件等证明材料；未经同意使用他人肖像；去除他人作品的水印署名；制作虚假宣传素材；伪造审核材料。本站不留存文件、无法事前审核，违规使用的法律责任由使用者自行承担。<a href="terms.html">查看完整使用规范 →</a></p>
-        <b>授权方式</b>
-        <p>通过兑换码开通，按时长分为日卡、周卡、月卡、年卡等档位，时长固定，到期自动失效，不自动续费、不扣款。已开通时输入新兑换码可顺延时长。</p>
         <b>文件怎么处理</b>
         <p>所有文件只在你当前设备的浏览器内存中处理，不上传服务器、不写入文件、不做内容留存。关闭或刷新页面即释放。</p>
         <b>售后</b>
-        <p>兑换码无法使用、授权丢失、换机后需要恢复：凭兑换码联系微信 <b>L88Z88C881</b>，核实后补发或重置，不额外收费。</p>
-        <b>关于退款</b>
-        <p>虚拟商品一经兑换即生效，原则上不支持无理由退款；兑换码未使用、重复购买或码本身有问题的，可联系换发同等时长。</p>
+        <p>使用中遇到问题、发现功能异常或有改进建议：加微信 <b>L88Z88C881</b> 反馈，工作时间内一般当天回复。</p>
         <b>版权与许可</b>
         <p>界面字体基于 Noto Sans CJK SC 子集化并改名（SIL OFL 1.1）；GIF 编解码使用 gif.js、omggif（MIT）；TIFF 解析使用 UTIF.js（MIT）；本地抠图使用 Google MediaPipe（Apache-2.0）。全部为允许商用的开源许可，逐项原文见 <a href="licenses.html">第三方许可声明</a>。</p>
       </div>
@@ -2326,358 +2261,19 @@ window.addEventListener("popstate", function(e){
   if(v!==curView){ doShowView(v); fireView(v); }
 });
 
-/* ============ 激活码系统（本地校验，卡密哈希表） ============ */
-const LIC_KEY_OLD="gifplus_lic_v1";
-const LIC_KEY="gifplus_lic_v2";
-const LIC_SUNSET=Date.parse("2026-12-20T00:00:00+08:00");   /* 旧格式过渡截止 */
-let LIC_MEM=null;
-const PLAN_NAMES={d:"日卡",w:"周卡",m:"月卡",y:"年卡"};
-let codesCache=null, pendingView=null, timerId=null;
-
-const normCode = v => (v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-
-async function hashCode(v){
-  const buf=new TextEncoder().encode(normCode(v)+"|gifplus");
-  const dig=await crypto.subtle.digest("SHA-256",buf);
-  const b=new Uint8Array(dig).slice(0,8);
-  let str=""; for(const x of b) str+=String.fromCharCode(x);
-  return btoa(str).replace(/=+$/,"");
-}
-let codesPromise=null;
-const PLAN_FILE={d:"codes-d.json",w:"codes-w.json",m:"codes-m.json",y:"codes-y.json"};
-const codesBank={}, codesJobs={};
-
-function loadCodes(plan){
-  plan=plan||"y";
-  if(codesBank[plan]) return Promise.resolve(codesBank[plan]);
-  if(codesJobs[plan]) return codesJobs[plan];
-  try{
-    const c=sessionStorage.getItem("gifplus_codes_"+plan);
-    if(c){ codesBank[plan]=JSON.parse(c); return Promise.resolve(codesBank[plan]); }
-  }catch(e){}
-  const url=PLAN_FILE[plan]||PLAN_FILE.y;
-  codesJobs[plan]=fetch(url,{cache:"force-cache"}).then(async r=>{
-    const d=await r.json();
-    const list=Array.isArray(d)?d:(d[plan]||[]);
-    codesBank[plan]=list;
-    try{ sessionStorage.setItem("gifplus_codes_"+plan,JSON.stringify(list)); }catch(e){}
-    return list;
-  }).catch(e=>{ codesJobs[plan]=null; throw e; });
-  return codesJobs[plan];
-}
-function prefetchCodes(){
-  Object.keys(PLAN_FILE).forEach(p=>{ loadCodes(p).catch(()=>{}); });
-}
-/* 授权记录：混淆 + 校验（挡顺手改 exp / 复制授权文件；不是密码学级防护，纯前端到此为止） */
-function _fnv(str){ let h=0x811c9dc5; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=(Math.imul(h,0x01000193))>>>0; } return h>>>0; }
-function _maskStream(seed){
-  let s=(seed|0)||1;
-  return ()=>{ s^=s<<13; s>>>=0; s^=s>>>17; s^=s<<5; s>>>=0; return s&0xff; };
-}
-function licSeal(o){
-  const raw=unescape(encodeURIComponent(JSON.stringify(o)));
-  const next=_maskStream(_fnv("gifplus2|lic|"+raw.length));
-  let body="";
-  for(let i=0;i<raw.length;i++) body+=String.fromCharCode(raw.charCodeAt(i)^next());
-  const chk=_fnv(body+"|k");
-  const tail=String.fromCharCode(chk>>>24&255,chk>>>16&255,chk>>>8&255,chk&255);
-  return btoa(body+tail);
-}
-function licOpen(b64){
-  try{
-    const str=atob(b64);
-    if(str.length<6) return null;
-    const body=str.slice(0,-4), tail=str.slice(-4);
-    const chk=((tail.charCodeAt(0)<<24)|(tail.charCodeAt(1)<<16)|(tail.charCodeAt(2)<<8)|tail.charCodeAt(3))>>>0;
-    if(chk!==_fnv(body+"|k")) return null;
-    const next=_maskStream(_fnv("gifplus2|lic|"+body.length));
-    let raw="";
-    for(let i=0;i<body.length;i++) raw+=String.fromCharCode(body.charCodeAt(i)^next());
-    const o=JSON.parse(decodeURIComponent(escape(raw)));
-    return (o&&o.exp)?o:null;
-  }catch(e){ return null; }
-}
-/* 备用存储：浏览器“清除缓存”常清 localStorage 与 Cache，IndexedDB 更耐久 */
-function _idb(){
-  return new Promise(res=>{
-    try{
-      const r=indexedDB.open("gifplus",1);
-      r.onupgradeneeded=()=>{ const db=r.result; if(!db.objectStoreNames.contains("lic")) db.createObjectStore("lic"); };
-      r.onsuccess=()=>res(r.result);
-      r.onerror=()=>res(null);
-    }catch(e){ res(null); }
-  });
-}
-async function licMirrorSet(v){ const db=await _idb(); if(!db) return; try{ db.transaction("lic","readwrite").objectStore("lic").put(v,"v2"); }catch(e){} }
-async function licMirrorGet(){ const db=await _idb(); if(!db) return null; try{ return await new Promise(res=>{ const rq=db.transaction("lic","readonly").objectStore("lic").get("v2"); rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>res(null); }); }catch(e){ return null; } }
-function licMirrorClear(){ _idb().then(db=>{ if(!db) return; try{ db.transaction("lic","readwrite").objectStore("lic").delete("v2"); }catch(e){} }); }
-
-function getLic(){
-  if(LIC_MEM) return LIC_MEM;
-  try{
-    const raw=localStorage.getItem(LIC_KEY);
-    if(raw){ const o=licOpen(raw); if(o){ LIC_MEM=o; return o; } }
-  }catch(e){}
-  return null;
-}
-function setLic(o){
-  const sealed=licSeal(o);
-  LIC_MEM=o;
-  try{ localStorage.setItem(LIC_KEY, sealed); }catch(e){}
-  licMirrorSet(sealed);
-}
-function clearLic(){
-  LIC_MEM=null;
-  try{ localStorage.removeItem(LIC_KEY); localStorage.removeItem(LIC_KEY_OLD); }catch(e){}
-  licMirrorClear();
-}
-/* 启动补读：本地被清但 IndexedDB 还在时恢复授权 */
-async function licRestore(){
-  try{
-    const raw=localStorage.getItem(LIC_KEY);
-    if(raw){ const o=licOpen(raw); if(o) LIC_MEM=o; return; }
-    const mir=await licMirrorGet();
-    if(mir){ const o=licOpen(mir); if(o){ LIC_MEM=o; try{ localStorage.setItem(LIC_KEY,mir); }catch(e){} } }
-  }catch(e){}
-}
-/* 旧格式迁移：必须是表里存在的真码才认，迁移后立刻删除旧键 */
-async function licMigrate(){
-  let raw=null;
-  try{ raw=localStorage.getItem(LIC_KEY_OLD); }catch(e){}
-  if(!raw) return;
-  if(Date.now()>LIC_SUNSET){ try{ localStorage.removeItem(LIC_KEY_OLD); }catch(e){} return; }
-  let o=null;
-  try{ o=JSON.parse(raw); }catch(e){}
-  const plan=o && o.c ? PREFIX_PLAN[String(o.c).slice(0,4)] : null;
-  if(!plan || !o.exp){ try{ localStorage.removeItem(LIC_KEY_OLD); }catch(e){} return; }
-  try{
-    const list=await loadCodes(plan);
-    const h=await hashCode(o.c);
-    if(list && list.indexOf(h)>=0){
-      setLic({c:o.c,p:plan,exp:o.exp,at:o.at||Date.now()});
-      try{ localStorage.removeItem(LIC_KEY_OLD); }catch(e){}
-    } else {
-      try{ localStorage.removeItem(LIC_KEY_OLD); }catch(e){}
-    }
-  }catch(e){ /* 无网先保留一天，等下次联网再迁移 */ }
-}
-
-function fmtRemain(ms){
-  if(ms<0) ms=0;
-  const d=Math.ceil(ms/86400000);   /* 只显示天数，不足一天算 1 天 */
-  return `剩余 ${d} 天`;
-}
-function renderTimer(){
-  const lic=getLic(), num=$("tNum"), sub=$("tSub"), pill=$("vipPill"), cta=$("mcCtaTxt");
-  const act = !!(lic && Date.now()<lic.exp);
-  if(cta) cta.textContent = act ? "续费" : "开通";
-  const cbtn=$("mcCta"); if(cbtn) cbtn.classList.toggle("ghost", act);
-  if(window.__lastPlan!==(act&&lic.p)){ window.__lastPlan=act&&lic.p; }
-  const off = ()=>{
-    num.textContent=""; sub.textContent=""; pill.classList.remove("show");
-    num.classList.remove("on"); sub.classList.remove("on");
-  };
-  if(!lic){ off(); num.textContent="未开通"; sub.textContent="开通后可导出成片"; return; }
-  if(Date.now()>=lic.exp){ clearLic(); off(); num.textContent="已过期"; sub.textContent="输入兑换码继续使用"; return; }
-  pill.classList.add("show");
-  $("vipPlan").textContent = (PLAN_NAMES[lic.p]||"会员") + "会员";
-  const leftDays=Math.ceil((lic.exp-Date.now())/86400000);
-  num.innerHTML='<b>'+leftDays+'</b><span class="ru">天</span>';
-  num.classList.add("on"); sub.classList.add("on");
-  const d=new Date(lic.exp);
-  const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-  sub.textContent=`到期 ${ds} · 到期后自动失效`;
-}
-function startTimer(){ clearInterval(timerId); renderTimer(); timerId=setInterval(renderTimer,1000); }
-function isActive(){ const l=getLic(); return !!l && Date.now()<l.exp; }
-/* ---------- 导出闸门：预览/上传免费，导出/保存需会员 ---------- */
-function openGateFor(msg){
-  pendingView=null;
-  const mask=$("gateMask");
-  if(!mask) return;
-  const gm=$("gateMsg"); gm.classList.remove("info"); gm.textContent="";
-  const act=(typeof isActive==="function") && isActive();
-  const gt=$("gateTitle"), gh=$("gateHint");
-  if(gt) gt.textContent = act ? "续费会员" : "开通会员";
-  const ab=$("actBtn"); if(ab) ab.textContent = act ? "续费" : "开通会员";
-  if(gh) gh.textContent = msg || (act ? "输入兑换码，可用时长将顺延" : "输入兑换码，会员权益立即生效");
-  $("codeInput").value="";
-  (typeof progReset==="function") && progReset();
-  gateOpenedAt=performance.now();
-  mask.classList.remove("hidden");
-  mask.classList.add("open");
-  void mask.offsetHeight;
-  requestAnimationFrame(()=>{ requestAnimationFrame(()=>{ if(mask.classList.contains("open")) mask.classList.add("painted"); }); });
-  document.body.classList.add("gate-open");
-  try{ history.pushState({v:curView,m:"gate"},""); }catch(e){}
-}
-function closeGateSilent(){
-  const gm=$("gateMask"); if(!gm) return;
-  gm.classList.remove("open"); gm.classList.add("hidden");
-  document.body.classList.remove("gate-open");
-  (typeof progReset==="function") && progReset();
-}
-let gatePendingEl=null;
-function vipGuard(label){
-  if(isActive()) return true;
-  openGateFor(`「${label||"导出"}」需要会员 · 开通后即可导出`);
-  return false;
-}
-document.addEventListener("click", function(e){
-  const el=e.target && e.target.closest ? e.target.closest("#colExport,#icropExport,#idExport,#cmpSaveOne,#cmpAll,#cnvSaveOne,#cnvAll,#cSave,#bExportBtn,#sExportBtn,#downloadBtn,#vConvertBtn,#iConvertBtn") : null;
-  if(!el || isActive()) return;
-  e.preventDefault(); e.stopPropagation();
-  gatePendingEl=el;
-  const label={colExport:"导出拼图",cmpSaveOne:"保存图片",cmpAll:"批量保存",cnvSaveOne:"保存图片",cnvAll:"批量保存",
-    icropExport:"导出裁剪图",idExport:"保存证件照",cSave:"保存 GIF",bExportBtn:"导出 GIF",sExportBtn:"导出 GIF",downloadBtn:"保存 GIF",
-    vConvertBtn:"生成 GIF",iConvertBtn:"生成 GIF"}[el.id]||"导出";
-  vipGuard(label);
-}, true);
-
-let vipTimer=null, vipFxRaf=null;
-const VIP_COLORS = ["#FFD75E","#F6C94A","#FFE9A6","#E9B536","#FFF6D8"];
-let vipParticles = [];
-function vipSpawn(w, h, initial){
-  const list = [];
-  const n = 46;
-  for(let i=0;i<n;i++){
-    list.push({
-      x: Math.random()*w,
-      y: initial ? Math.random()*h*0.85 - h*0.1 : -20 - Math.random()*60,
-      r: 1.6 + Math.random()*2.4,
-      vy: 0.5 + Math.random()*1.3,
-      swayA: 8 + Math.random()*16,
-      swayW: 0.6 + Math.random()*1.2,
-      ph: Math.random()*Math.PI*2,
-      rot: Math.random()*Math.PI*2,
-      vr: (Math.random()-0.5)*0.06,
-      color: VIP_COLORS[Math.floor(Math.random()*VIP_COLORS.length)],
-      star: Math.random() < 0.35,
-      alpha: 0.55 + Math.random()*0.45,
-    });
-  }
-  return list;
-}
-function drawStar(ctx, r, rot){
-  ctx.beginPath();
-  for(let i=0;i<10;i++){
-    const rad = (i%2===0) ? r : r*0.45;
-    const a = rot + i*Math.PI/5 - Math.PI/2;
-    const px = Math.cos(a)*rad, py = Math.sin(a)*rad;
-    i===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
-  }
-  ctx.closePath();
-}
-function startVipFx(){
-  const cv = $("vipFx"), ctx = cv.getContext("2d");
-  const w = cv.clientWidth || window.innerWidth, h = cv.clientHeight || window.innerHeight;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  cv.width = w*dpr; cv.height = h*dpr;
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  vipParticles = vipSpawn(w, h, true);
-  let t0 = performance.now(), acc = 0;
-  cancelAnimationFrame(vipFxRaf);
-  function loop(t){
-    const dt = Math.min(50, t - t0) / 16.7;
-    t0 = t;
-    acc += dt;
-    ctx.clearRect(0,0,w,h);
-    // 持续补充：让整屏一直有飘落的粒子
-    if(acc > 26 && vipParticles.length < 110){
-      acc = 0;
-      vipParticles = vipParticles.concat(vipSpawn(w,h,false));
-    }
-    for(const p of vipParticles){
-      p.y += p.vy*dt;
-      p.ph += 0.02*dt;
-      p.x += Math.sin(p.ph)*p.swayW*0.12*dt;
-      p.rot += p.vr*dt;
-      if(p.y > h+14){ p.y = -14; p.x = Math.random()*w; }
-      ctx.globalAlpha = p.alpha;
-      ctx.fillStyle = p.color;
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      if(p.star){ ctx.shadowBlur = 8; ctx.shadowColor = "rgba(246,201,74,.55)"; drawStar(ctx, p.r*1.9, p.rot); ctx.fill(); }
-      else { ctx.beginPath(); ctx.arc(0,0,p.r,0,Math.PI*2); ctx.fill(); }
-      ctx.restore();
-    }
-    ctx.globalAlpha = 1;
-    vipFxRaf = requestAnimationFrame(loop);
-  }
-  vipFxRaf = requestAnimationFrame(loop);
-}
-function stopVipFx(){
-  cancelAnimationFrame(vipFxRaf); vipFxRaf = null;
-  const cv = $("vipFx");
-  if(cv){ const ctx = cv.getContext("2d"); ctx.clearRect(0,0,cv.width,cv.height); }
-  vipParticles = [];
-}
-
-function showVipSuccess(plan, exp, cb){
-  $("vipPlanText").textContent = PLAN_NAMES[plan] + "会员";
-  const d=new Date(exp);
-  $("vipExpText").textContent = `有效期至 ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} · 到期自动失效`;
-  const mask=$("vipMask");
-  mask.classList.remove("hidden");
-  requestAnimationFrame(()=>{ mask.classList.add("show"); startVipFx(); });
-  let done=false;
-  const close=()=>{
-    if(done) return; done=true;
-    clearTimeout(vipTimer);
-    stopVipFx();
-    mask.classList.remove("show");
-    setTimeout(()=>{ mask.classList.add("hidden"); cb && cb(); }, 220);
-  };
-  $("vipGo").onclick=close;
-  mask.onclick=e=>{ if(e.target===mask) close(); };
-  vipTimer=setTimeout(close, 5200);
-}
-
-let lastGateAt=-9999, gateOpenedAt=-9999;
-function _quickGate(e){
-  const el=e.target && e.target.closest ? e.target.closest(".entry") : null;
-  if(!el || !el.dataset.view) return;
-  const v=el.dataset.view;
-  if(isActive()){ showView(v); return; }
-  const now=performance.now();
-  if(now-lastGateAt < 1200) return;
-  lastGateAt=now;
-  gotoFeature(v);
-}
-document.querySelectorAll(".cat").forEach(b=>{
-  b.addEventListener("click", ()=>showView(b.dataset.hub));
-});
-if(window.PointerEvent){ document.addEventListener("pointerdown", _quickGate, {capture:true, passive:true}); }
-document.addEventListener("touchstart", _quickGate, {capture:true, passive:true});
+/* 所有工具、所有导出与保存都不设任何限制，页面也不再有任何收费入口。 */
+function isActive(){ return true; }
+function vipGuard(){ return true; }
+function openGateFor(){}
+function closeGate(){}
+function closeGateSilent(){}
+/* 功能入口：点一下直接进 */
+document.querySelectorAll(".cat").forEach(b=>{ b.addEventListener("click", ()=>showView(b.dataset.hub)); });
 document.addEventListener("click", function(e){
   const el=e.target && e.target.closest ? e.target.closest(".entry") : null;
   if(!el || !el.dataset.view) return;
-  if(performance.now()-lastGateAt < 1200) return;
-  lastGateAt=performance.now();
-  if(isActive()){ showView(el.dataset.view); return; }
-  gotoFeature(el.dataset.view);
+  showView(el.dataset.view);
 });
-
-function gotoFeature(v){
-  /* 现在所有功能都可以直接进去用（预览/上传/调参免费），只在导出时校验会员 */
-  showView(v);
-}
-function closeGate(){
-  const hadState = history.state && history.state.m==="gate";
-  closeGateSilent();
-  pendingView=null;
-  if(hadState){ try{ history.back(); }catch(e){} }
-}
-
-const PREFIX_PLAN={GIFD:"d",GIFW:"w",GIFM:"m",GIFY:"y"};
-
-function parseExp(stamp){
-  const yy=+stamp.slice(0,2), mm=+stamp.slice(2,4), dd=+stamp.slice(4,6);
-  const y=2000+yy;
-  const d=new Date(y, mm-1, dd, 23, 59, 59, 999);
-  if(d.getFullYear()!==y || d.getMonth()!==mm-1 || d.getDate()!==dd) return 0;
-  return d.getTime();
-}
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -2722,121 +2318,7 @@ async function calcRun(label, task){
   }
   return tok===calcTok;
 }
-function progReset(){
-  const w=$("gProg"); if(!w) return;
-  w.classList.remove("on","done");
-  $("gProgFill").style.width="0%"; $("gProgTxt").textContent="正在校验兑换码"; $("gProgPct").textContent="0%";
-}
-function progSet(p, txt, done){
-  const w=$("gProg"); if(!w) return;
-  if(!w.classList.contains("on")) w.classList.add("on");
-  $("gProgFill").style.width=p+"%";
-  $("gProgPct").textContent=Math.round(p)+"%";
-  if(txt) $("gProgTxt").textContent=txt;
-  if(done) w.classList.add("done");
-}
-
-async function doActivate(){
-  const msg=$("gateMsg"), btn=$("actBtn");
-  msg.classList.remove("info");
-  const act=isActive();
-  const raw=($("codeInput").value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-  if(raw.length!==18){ msg.textContent="兑换码共 18 位，请完整输入（中间 6 位为到期日期）"; return; }
-  const pref=raw.slice(0,4), stamp=raw.slice(4,10), body=raw.slice(10);
-  const code=`${pref}-${stamp}-${body.slice(0,4)}-${body.slice(4)}`;
-  const plan=PREFIX_PLAN[pref];
-  if(!plan){ msg.textContent="兑换码前缀不正确，请核对后再试"; return; }
-  const exp=parseExp(stamp);
-  if(!exp){ msg.textContent="兑换码中的日期段不正确，请核对后再试"; return; }
-  if(Date.now()>=exp){ msg.textContent="这张兑换码已过期，请使用新的兑换码"; return; }
-  msg.textContent="";
-  const reset=()=>{ btn.disabled=false; btn.textContent=(isActive()?"续费":"开通会员"); };
-  btn.disabled=true; btn.textContent=act?"正在续费…":"正在开通…";
-  progReset(); progSet(6,"正在校验兑换码");
-  await sleep(420);
-  progSet(48,"正在校验兑换码");
-  let list, hash;
-  try{
-    list=await loadCodes(plan);
-    hash=await hashCode(code);
-  }catch(e){
-    $("gProg").classList.remove("on");
-    msg.textContent="校验失败，请检查网络后重试"; reset(); return;
-  }
-  if(list.indexOf(hash)<0){
-    $("gProg").classList.remove("on");
-    msg.textContent="兑换码无效，请核对数字与字母"; reset(); return;
-  }
-  const cur=getLic();
-  if(cur && cur.exp>=exp){
-    $("gProg").classList.remove("on");
-    reset();
-    $("gateMask").classList.remove("open"); document.body.classList.remove("gate-open");
-    showToast("当前有效期更长，无需重复兑换");
-    const pv0=pendingView; pendingView=null;
-    const el0=gatePendingEl; gatePendingEl=null;
-    if(pv0) setTimeout(()=>showView(pv0),260);
-    else if(el0) setTimeout(()=>{ try{ el0.click(); }catch(e){} },260);
-    return;
-  }
-  progSet(74,"正在写入本机授权");
-  await sleep(300);
-  setLic({c:code,p:plan,exp:exp,at:Date.now()});
-  progSet(94,"正在生效权益");
-  await sleep(240);
-  progSet(100,"权益已生效",true);
-  const vt=$("vipTitle"); if(vt) vt.textContent = act?"续费成功":"开通成功";
-  await sleep(340);
-  btn.disabled=false; btn.textContent=(isActive()?"续费":"开通会员");
-  $("gateMask").classList.remove("open"); document.body.classList.remove("gate-open");
-  startTimer();
-try{ history.replaceState({v:"home"},""); }catch(e){}
-  const pv=pendingView; pendingView=null;
-  const replay=()=>{ const el=gatePendingEl; gatePendingEl=null; if(el){ try{ el.click(); }catch(e){} } };
-  showVipSuccess(plan, exp, ()=>{ if(pv) showView(pv); else setTimeout(replay,120); });
-  progReset();
-}
-
-$("actBtn").addEventListener("click", doActivate);
-$("codeInput") && $("codeInput").addEventListener("input", ()=>{
-  const v=($("codeInput").value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-  const p=PREFIX_PLAN[v.slice(0,4)];
-  if(p) loadCodes(p).catch(()=>{});
-});
-$("gateClose").addEventListener("click", closeGate);
-(function(){
-  const pb=document.getElementById("patBtn"), inp=document.getElementById("codeInput");
-  if(!pb || !inp) return;
-  pb.addEventListener("click", async ()=>{
-    try{
-      const t=(await navigator.clipboard.readText()||"").trim();
-      if(t){ inp.value=t; inp.focus(); return; }
-      showToast("剪贴板是空的");
-    }catch(e){
-      inp.focus();
-      showToast("长按输入框可直接粘贴");
-    }
-  });
-})();
-$("buyCopy").addEventListener("click", ()=>{
-  const txt="L88Z88C881";
-  const done=()=>showToast("微信号已复制：L88Z88C881");
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(done).catch(()=>{legacyCopy(txt);done();});
-  }else{ legacyCopy(txt); done(); }
-});
-$("codeInput").addEventListener("keydown", e=>{ if(e.key==="Enter") doActivate(); });
-/* 打开面板的那一下，手指抬起时点击目标已经变成遮罩本身，
-   合成的 click 会立刻把刚弹出的面板关掉（表现为"点了没反应"，必须再滑一下才出来）。
-   500ms 内的遮罩点击一律忽略。 */
-$("gateMask").addEventListener("click", e=>{
-  if(performance.now()-gateOpenedAt < 500) return;
-  if(e.target===$("gateMask")) closeGate();
-});
-startTimer();
-
-
-/* ============ 开发者信息：点击复制微信号 ============ */
+/* ============ 开发者信息：点击复制微信号 ============ *//* ============ 开发者信息：点击复制微信号 ============ */
 const DEV_WECHAT = "L88Z88C881";
 let toastTimer = null;
 function showToast(msg){
@@ -4624,82 +4106,7 @@ $("sExportBtn").addEventListener("click", async ()=>{
   }
 });
 
-/* ============ 右侧「最近开通」播报（一个月真实量级的数据池，随机起点滚动） ============ */
-(function(){
-  const track=$("tkTrack"); if(!track) return;
-  const NAMES=["小鹿**","阿**鱼","张**生","L**n","米**粒","王**姐","陈**生","M**o","橙**子","周**雨",
-               "七**七","K**k","大**叔","许**言","阿**May","小**北","林**凡","R**y","果**冻","木**易",
-               "赵**生","猫**宁","糖**糖","Y**o","风**晚","小**满","N**a","安**然","薯**条","阿**杰"];
-  const PLANS=[{n:"日卡",c:"#4a91e2",w:45},{n:"月卡",c:"#22c07a",w:30},
-               {n:"周卡",c:"#7fb1f0",w:18},{n:"年卡",c:"#e0a92c",w:7}];
-  /* 时间：多数是"几分钟/几小时前"，少量"昨天"，与一天十几单的密度吻合 */
-  const TIMES=["刚刚","1分钟前","2分钟前","3分钟前","5分钟前","8分钟前","10分钟前","15分钟前",
-               "半小时前","45分钟前","1小时前","2小时前","3小时前","5小时前","昨天 21:30","前天 19:10"];
-  const ITEM_H=24, DAY=86400000;
-  const pick=a=>a[Math.floor(Math.random()*a.length)];
-  function pickPlan(){ let t=PLANS.reduce((s,p)=>s+p.w,0), r=Math.random()*t;
-    for(const p of PLANS){ if((r-=p.w)<0) return p; } return PLANS[0]; }
-
-  /* 造一个"过去 30 天"的数据池：每天 10~16 单，日卡最多、年卡最少 */
-  const POOL=[];
-  const now=Date.now();
-  for(let d=29;d>=0;d--){
-    const perDay=10+Math.floor(Math.random()*7);
-    for(let i=0;i<perDay;i++){
-      const ts=now-d*DAY-Math.floor(Math.random()*DAY);
-      POOL.push({name:pick(NAMES), plan:pickPlan(), ts});
-    }
-  }
-  POOL.sort((a,b)=>a.ts-b.ts);
-
-  function makeItem(rec, label){
-    const el=document.createElement("div"); el.className="tk-item";
-    el.innerHTML='<span class="tk-av" style="background:'+rec.plan.c+'">'+rec.name.slice(0,1)+'</span>'+
-      '<div class="tk-txt"><span class="l1"><b>'+rec.name+'</b> 开通 <em>'+rec.plan.n+'</em>会员</span> '+
-      '<span class="l2">· '+(label||"刚刚")+'</span></div>';
-    return el;
-  }
-
-  /* 每次打开从数据池随机位置开始，保证不是同一批 */
-  let cur=Math.floor(Math.random()*POOL.length);
-  let lastName="";
-  /* 初始三条：越靠下越"新"，符合向上滚动的时间方向 */
-  const initLabels=[pick(["2小时前","3小时前","5小时前","昨天 21:30"]), pick(["半小时前","45分钟前","1小时前"]), pick(["刚刚","1分钟前","2分钟前"])];
-  for(let i=0;i<3;i++){
-    let guard=0;
-    while(POOL[cur].name===lastName && guard++<20){ cur=(cur+1)%POOL.length; }
-    track.appendChild(makeItem(POOL[cur], initLabels[i]));
-    lastName=POOL[cur].name; cur=(cur+1)%POOL.length;
-  }
-  cur=(cur+3)%POOL.length;
-
-  let busy=false;
-  function step(){
-    if(busy || document.hidden) return;
-    busy=true;
-    let guard=0;
-    while(POOL[cur].name===lastName && guard++<20){ cur=(cur+1)%POOL.length; }
-    track.appendChild(makeItem(POOL[cur], pick(["刚刚","刚刚","1分钟前","2分钟前","3分钟前"])));
-    lastName=POOL[cur].name;
-    cur=(cur+1)%POOL.length;
-    track.style.transition="transform .5s cubic-bezier(.2,.8,.3,1)";
-    track.style.transform="translateY(-"+ITEM_H+"px)";
-    setTimeout(()=>{
-      track.style.transition="none";
-      track.style.transform="translateY(0)";
-      if(track.firstChild) track.removeChild(track.firstChild);
-      busy=false;
-    },520);
-  }
-  /* 节奏放慢：每 12~20 秒推一条，符合一天十几单的真实密度 */
-  function loop(){
-    const gap=12000+Math.floor(Math.random()*8000);
-    setTimeout(()=>{ step(); loop(); }, gap);
-  }
-  setTimeout(()=>{ step(); loop(); }, 2600);
-})();
-
-/* ============ 拼图（图片工具） ============ */
+/* ============ 拼图（图片工具） ============ *//* ============ 拼图（图片工具） ============ */
 (function(){
   const drop=$("colDrop"), input=$("colFile"), thumbs=$("colThumbs"), cv=$("colPreview"),
         wrap=$("colWrap"), status=$("colStatus");
@@ -7001,42 +6408,6 @@ const WEBP_OK = (()=>{ try{ return document.createElement("canvas").toDataURL("i
   ok && ok.addEventListener("click", close);
   m.addEventListener("click", e=>{ if(e.target===m) close(); });
 })();
-/* ---------- 在线人数（0–18 人，低值概率极高） ---------- */
-(function(){
-  const el=document.getElementById("onlineNum"); if(!el) return;
-  /* 只显示 2–18 人：低值最频繁，6 人以上逐渐稀少 */
-  const W=[30,25,18,12];                     /* v = 2..5 */
-  (function(){
-    const rest=100-W.reduce((a,b)=>a+b,0);
-    const raw=[]; let rs=0;
-    for(let v=6;v<=18;v++){ const x=Math.pow(0.55,v-6); raw.push(x); rs+=x; }
-    raw.forEach(x=>W.push(rest*x/rs));       /* 归一化，总和 100 */
-  })();
-  function pick(){
-    let sum=0; for(const x of W) sum+=x;
-    let r=Math.random()*sum;
-    for(let i=0;i<W.length;i++){ r-=W[i]; if(r<=0) return i+2; }
-    return 2;
-  }
-  let lastV=null;
-  function set(){
-    let v=pick();
-    for(let i=0;i<4 && v===lastV;i++) v=pick();   /* 避免连续两次一样，看着像没刷新 */
-    lastV=v; el.textContent=v;
-  }
-  set();
-  (function loop(){ setTimeout(()=>{ set(); loop(); }, 5000); })();
-})();
-/* 会员卡点击：未开通直接进入激活，已开通可续期 */
-(function(){
-  const card=document.getElementById("memCard"); if(!card) return;
-  const go=()=>{
-    const act=isActive();
-    openGateFor(act? "输入兑换码，可用时长将顺延" : "输入兑换码，会员权益立即生效");
-  };
-  card.addEventListener("click", go);
-  card.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } });
-})();
-</script>
+</script></script>
 </body>
 </html>

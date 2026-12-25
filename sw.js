@@ -1,7 +1,7 @@
 /* 白菜服务 · 离线与缓存层
-   策略：导航网络优先（2.5s 超时回退缓存）；重资源缓存优先；卡密表网络优先（离线仍可校验）；
+   策略：导航网络优先（2.5s 超时回退缓存）；重资源缓存优先；其余静态缓存优先。
    目的：复访不再重复下载 9.4MB 抠图引擎，突发流量下 Pages 回源压力大幅下降。 */
-const VER = 'v8';
+const VER = 'v9';
 const CORE = 'core-' + VER;
 
 const STATIC = [
@@ -27,7 +27,6 @@ self.addEventListener('activate', event => {
 function isHeavy(path) {
   return /vision_wasm_internal\.(wasm|js)|vision_bundle\.mjs|selfie_segmenter\.tflite|font-(regular|bold|black)\.woff2|brand-logo\.png|icon-512\.png|apple-touch-icon\.png|crown\.webp/.test(path);
 }
-function isCodes(path) { return /codes-[dwmy]\.json/.test(path); }
 
 async function put(cacheName, req, resp) {
   if (!resp || resp.status !== 200 || resp.type === 'opaque') return;
@@ -65,23 +64,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  /* 3) 卡密表：网络优先，失败用缓存（离线也能开通） */
-  if (isCodes(url.pathname)) {
-    event.respondWith((async () => {
-      try {
-        const r = await fetch(req);
-        put('data-' + VER, req, r);
-        return r;
-      } catch (e) {
-        const hit = await caches.match(req);
-        if (hit) return hit;
-        throw e;
-      }
-    })());
-    return;
-  }
-
-  /* 4) 其余静态：缓存优先 + 后台更新 */
+  /* 3) 其余静态：缓存优先 + 后台更新 */
   event.respondWith((async () => {
     const hit = await caches.match(req);
     const net = fetch(req).then(r => { put('misc-' + VER, req, r); return r; }).catch(() => null);
