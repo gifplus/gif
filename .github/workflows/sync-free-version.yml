@@ -1,0 +1,31 @@
+name: sync-free-version
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-free-version.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download new files
+        run: |
+          set -e
+          curl -fsSL "https://aka.doubaocdn.com/s/FYTP5afKyH" -o index.html
+          curl -fsSL "https://aka.doubaocdn.com/s/9Td0y5Sag9" -o terms.html
+          curl -fsSL "https://aka.doubaocdn.com/s/OJC7DOhNdn" -o sw.js
+          curl -fsSL "https://aka.ms/8g1rrmuES1" -o README.md || curl -fsSL "https://aka.doubaocdn.com/s/8g1rrmuES1" -o README.md
+          rm -f codes.json codes-d.json codes-m.json codes-w.json codes-y.json
+      - name: Commit and push
+        run: |
+          git config user.name "gifplus"
+          git config user.email "gifplus@users.noreply.github.com"
+          git add -A
+          git commit -m "免费版上线：下线会员与兑换码，全站免费" || echo "no changes"
+          git push
